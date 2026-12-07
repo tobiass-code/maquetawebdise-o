@@ -11,6 +11,8 @@ Lista completa para trabajar con Mica. Sale del relevamiento de la web actual (`
 
 ---
 
+> **Estructura**: el orden de bloques de cada pantalla (home, listado, ficha, encabezado, pie) sigue `ESTRUCTURA.md`, tomado de Despegar y adaptado a la venta con asesor. El checkout (§4.3) depende de la decisión sobre la compra online.
+
 ## 1. Fundamentos
 
 Las reglas base. Van antes que cualquier pantalla.
