@@ -2,14 +2,14 @@
    El mapa sale de argentina.js (límites oficiales del IGN) y se dibuja acá; las estampillas también son dibujo propio. */
 window.SUCURSALES = h => {
 const { esc, ic, WA } = h;
-/* dir: null = no figura en la web actual. c = [longitud, latitud], aproximada a escala de país */
+/* dir: null = no figura en la web actual. hora: solo Paraná publica la del local; las demás hay que pedirlas y cargarlas acá. c = [longitud, latitud], aproximada a escala de país */
 const LISTA = [
   { n: 'CABA', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', c: [-58.39, -34.6], k: '#E9A92B' },
   { n: 'Pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', c: [-58.86, -34.45], k: '#4E9A63' },
   { n: 'Tortugas Open Mall', prov: 'Buenos Aires', dir: null, c: [-58.72, -34.45], k: '#19888E' },
   { n: 'La Plata', prov: 'Buenos Aires', dir: 'Diagonal 74 n.º 1648, entre 49 y 50', c: [-57.96, -34.92], k: '#7DB6DC' },
   { n: 'Córdoba', prov: 'Córdoba', dir: 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', c: [-64.19, -31.43], k: '#E2703A' },
-  { n: 'Paraná', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86. Todos los días de 10 a 21', c: [-60.49, -31.75], k: '#F0C9A0' },
+  { n: 'Paraná', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86', hora: 'Todos los días de 10 a 21', c: [-60.49, -31.75], k: '#F0C9A0' },
   { n: 'Mendoza', prov: 'Mendoza', dir: 'General Espejo 143, Ciudad de Mendoza', c: [-68.85, -32.89], k: '#B9D3E8' },
   { n: 'Salta', prov: 'Salta', dir: null, c: [-65.41, -24.79], k: '#D9502E' },
 ];
@@ -55,7 +55,7 @@ function mapa(cual) {
   const olas = (cual === 'ancha' ? [[840, 610], [935, 690], [1060, 690], [480, 700], [360, 640], [1130, 560], [760, 720], [60, 500], [300, 330], [230, 420]] : [[300, 520], [330, 590], [250, 560], [40, 400], [30, 500], [350, 150], [60, 590]]).map(([x, y]) => `<path d="M${x} ${y}q${7 * e} ${-6 * e} ${14 * e} 0t${14 * e} 0t${14 * e} 0"/>`).join('');
   return `<div class="su-mapa ${cual}" style="aspect-ratio:${v.W}/${v.H}"><svg class="su-svg" viewBox="0 0 ${v.W} ${v.H}" aria-hidden="true"><g class="sm-olas">${olas}</g>
     <defs><path id="su-suelo" d="${suelo}"/></defs><use href="#su-suelo" class="sm-sombra" transform="translate(${-14 * e} ${v.alto + 16 * e})"/><g class="sm-tierra">${Array.from({ length: v.alto }, (_, i) => `<use href="#su-suelo" class="sm-canto" y="${v.alto - i}"/>`).join('')}<use href="#su-suelo" class="sm-suelo"/><path class="sm-limites" d="${Object.values(A.prov).map(a => camino(a, p)).join('')}"/>${orden.map(bloque).join('')}${CERROS.map(cerro).join('')}${MONTE.map(copa).join('')}</g>${hilos}</svg>
-    ${LISTA.map((s, i) => `<${s.dir ? `a target="_blank" rel="noopener" href="${enMapa(s)}"` : 'button'} class="se" data-suc="${esc(s.n)}" aria-label="Sucursal ${esc(s.n)}${s.dir ? ': ver en Google Maps' : ''}" style="left:${v.en[s.n][0]}%;top:${v.en[s.n][1]}%;width:${v.sello}%;--g:${[-4, 3, -2, 5, -5, 2, 4, -3][i]}deg;--d:${i * 90}ms">${estampilla(s)}</${s.dir ? 'a' : 'button'}>`).join('')}</div>`;
+    ${LISTA.map((s, i) => `<${s.dir ? `a target="_blank" rel="noopener" href="${enMapa(s)}"` : 'button'} class="se" data-suc="${esc(s.n)}" aria-label="Sucursal ${esc(s.n)}${s.dir ? `, ${esc(s.dir)}. ${esc(s.hora || '')} Ver en Google Maps` : ''}" style="left:${v.en[s.n][0]}%;top:${v.en[s.n][1]}%;width:${v.sello}%;--g:${[-4, 3, -2, 5, -5, 2, 4, -3][i]}deg;--d:${i * 90}ms">${estampilla(s)}</${s.dir ? 'a' : 'button'}>`).join('')}</div>`;
 }
 const lugarDe = s => encodeURIComponent(`${s.dir.replace(/\. Todos los días.*/, '')}, ${s.n}, Argentina`); const enMapa = s => `https://www.google.com/maps/search/?api=1&query=${lugarDe(s)}`, ruta = s => `https://www.google.com/maps/dir/?api=1&destination=${lugarDe(s)}`;
 const HORARIO = 'de lunes a viernes de 9 a 20 y los sábados de 9 a 18';
@@ -63,13 +63,27 @@ const acciones = s => `${s.dir ? `<a class="boton borde chico" target="_blank" r
 const donde = s => esc(s.dir || 'Escribinos y te pasamos la dirección.');
 let carga; const traer = () => window.ARGENTINA ? Promise.resolve() : carga ||= new Promise((si, no) => { const x = document.createElement('script'); x.src = 'argentina.js'; x.onload = si; x.onerror = () => { carga = null; x.remove(); no(); }; document.head.append(x); });
 function pagina(app) {
-  app.innerHTML = `<section class="su"><div class="envase su-in"><div class="su-t"><h1 class="titulo-k">Sucursales</h1><p>Tocá una estampilla y te lleva a Google Maps. Por teléfono te atendemos en el <a href="tel:08102202222">0810 220 2222</a>, ${HORARIO}.</p></div><div class="su-ficha" role="status"></div><div class="su-lugar"></div></div></section>
-    <section class="envase su-lista"><h2 class="titulo-k">Todas las direcciones</h2><ul>${LISTA.map(s => `<li><div class="su-mini">${estampilla(s)}</div><div><h3>${esc(s.n)}</h3><p>${donde(s)}</p></div><div class="su-acc">${acciones(s)}</div></li>`).join('')}</ul></section>`;
-  const lugar = app.querySelector('.su-lugar'), ficha = app.querySelector('.su-ficha'), mq = matchMedia('(max-width: 760px)'); let elegida = null;
+  app.innerHTML = `<section class="su"><div class="envase su-in"><div class="su-t"><h1 class="titulo-k">Sucursales</h1><p>Elegí una estampilla para ver dónde queda y cómo llegar. Por teléfono te atendemos en el <a href="tel:08102202222">0810 220 2222</a>, ${HORARIO}.</p></div><div class="su-lugar"></div><div class="su-pop" role="status"></div></div></section>`;
+  const lugar = app.querySelector('.su-lugar'), pop = app.querySelector('.su-pop'), zona = app.querySelector('.su-in'), mq = matchMedia('(max-width: 760px)'); let elegida = null;
   const pintar = () => { lugar.querySelectorAll('.se').forEach(b => b.classList.toggle('si', b.dataset.suc === elegida)); const s = LISTA.find(x => x.n === elegida); lugar.querySelectorAll('.sm-hilo').forEach(g => g.classList.toggle('si', g.dataset.de === elegida)); lugar.querySelectorAll('.sm-prov').forEach(g => g.classList.toggle('si', !!s && g.dataset.prov === s.prov)); };
-  const elegir = n => { elegida = n; const s = LISTA.find(x => x.n === n); ficha.innerHTML = `<div><h2>${esc(s.n)}</h2><p>${donde(s)}</p></div><div class="su-acc">${acciones(s)}</div>`; ficha.classList.add('si'); pintar(); };
-  const armar = () => { if (!app.contains(lugar)) return; lugar.innerHTML = mapa(mq.matches ? 'alta' : 'ancha'); pintar(); requestAnimationFrame(() => requestAnimationFrame(() => lugar.firstElementChild?.classList.add('ya'))); };
-  lugar.onclick = e => { const b = e.target.closest('[data-suc]'); if (b) elegir(b.dataset.suc); };
+  /* el cartel sale al lado de la estampilla: con el mouse encima, con el teclado o con el primer toque en el celular (el segundo abre Google Maps) */
+  let reloj, dedo = false;
+  const ubicar = b => { if (mq.matches) { pop.style.left = pop.style.top = ''; return; } const z = zona.getBoundingClientRect(), r = b.getBoundingClientRect(), w = pop.offsetWidth, a = pop.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const otras = [...lugar.querySelectorAll('.se')].filter(x => x !== b).map(x => x.getBoundingClientRect()); const tapa = (x, y) => otras.reduce((t, o) => t + Math.max(0, Math.min(x + w, o.right) - Math.max(x, o.left)) * Math.max(0, Math.min(y + a, o.bottom) - Math.max(y, o.top)), 0);
+    const fx = x => Math.max(z.left + 8, Math.min(x, z.right - 8 - w)), fy = y => Math.max(84, Math.min(y, innerHeight - a - 12)); const L = [r.right + 14, r.left - 14 - w].filter(x => x === fx(x)), V = [r.top - 14 - a, r.bottom + 14].filter(y => y === fy(y));
+    const op = [...L.flatMap(x => [cy - a / 2, r.top, r.bottom - a].map(y => [x, fy(y)])), ...V.flatMap(y => [cx - w / 2, r.left, r.right - w].map(x => [fx(x), y]))]; const [x, y] = op.map(o => [...o, tapa(...o)]).sort((p, q) => p[2] - q[2])[0] || [fx(r.right + 14), fy(cy)]; // donde tape menos a las demás estampillas
+    pop.style.left = x - z.left + 'px'; pop.style.top = y - z.top + 'px'; pop.style.transformOrigin = `${Math.max(0, Math.min(w, cx - x))}px ${Math.max(0, Math.min(a, cy - y))}px`; };
+  const elegir = n => { clearTimeout(reloj); if (elegida === n) return; elegida = n; const s = LISTA.find(x => x.n === n); pop.innerHTML = `<h2>${esc(s.n)}</h2><p>${ic('pin', 'ch')}<span>${donde(s)}</span></p><p>${ic('reloj', 'ch')}<span>${s.hora ? esc(s.hora) : 'Consultá el horario del local al <a class="enlace" href="tel:08102202222">0810 220 2222</a>'}</span></p><div class="su-acc">${acciones(s)}</div>`; ubicar([...lugar.querySelectorAll('.se')].find(b => b.dataset.suc === n)); pop.classList.remove('si'); void pop.offsetWidth; pop.classList.add('si'); pintar(); };
+  const cerrar = () => { clearTimeout(reloj); if (!elegida) return; elegida = null; pop.classList.remove('si'); pintar(); }; const irse = () => { clearTimeout(reloj); reloj = setTimeout(cerrar, 220); };
+  lugar.addEventListener('pointerover', e => { const b = e.pointerType === 'mouse' && e.target.closest('[data-suc]'); if (b) elegir(b.dataset.suc); });
+  lugar.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('[data-suc]')) irse(); });
+  pop.addEventListener('pointerenter', () => clearTimeout(reloj)); pop.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') irse(); });
+  lugar.addEventListener('focusin', e => { const b = e.target.closest('[data-suc]'); if (b?.matches(':focus-visible')) elegir(b.dataset.suc); });
+  zona.addEventListener('focusout', e => { if (e.relatedTarget && !pop.contains(e.relatedTarget) && !e.relatedTarget.closest('[data-suc]')) cerrar(); });
+  zona.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+  zona.addEventListener('pointerdown', e => { dedo = e.pointerType !== 'mouse'; if (dedo && !e.target.closest('[data-suc], .su-pop')) cerrar(); });
+  const armar = () => { if (!app.contains(lugar)) return; cerrar(); lugar.innerHTML = mapa(mq.matches ? 'alta' : 'ancha'); pintar(); requestAnimationFrame(() => requestAnimationFrame(() => lugar.firstElementChild?.classList.add('ya'))); };
+  lugar.onclick = e => { const b = e.target.closest('[data-suc]'); if (!b) return; if (dedo && elegida !== b.dataset.suc) e.preventDefault(); elegir(b.dataset.suc); if (b.tagName === 'BUTTON' && !dedo && !e.detail) pop.querySelector('a')?.focus(); };
   traer().then(armar, () => lugar.remove());
   const cambio = () => { if (!app.contains(lugar)) return mq.removeEventListener('change', cambio); if (window.ARGENTINA) armar(); }; mq.addEventListener('change', cambio);
 }

@@ -300,3 +300,7 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 /* regiones: solo la tarjeta grande invita a entrar */
 .g-ir { display: none; align-items: center; gap: 6px; margin-top: 10px; font: 600 14px Poppins, sans-serif; } .g-card:first-child .g-ir { display: inline-flex; } .g-card:first-child:hover .g-ir { text-decoration: underline; text-underline-offset: 4px; }
 .flujo.espera .fl-gigante { opacity: 0; }
+
+/* mapa: de dónde sos y a dónde vas */
+.gl-sels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; } .gl-sels .gl-sel { margin: 0; } .gl.elegido .gl-sels { margin-top: 14px; } .gl.elegido .gl-sels .gl-sel { margin: 0; } .gl-sel select { min-width: 0; text-overflow: ellipsis; }
+.gl-ficha .gl-f { display: block; font-size: 12.5px; color: var(--gris); font-weight: 400; } .gl-aviso { margin: 0 0 8px; font-size: 14px; color: var(--gris); line-height: 1.45; } .gl-pies { display: grid; gap: 4px; justify-items: start; border-top: 1px solid var(--borde); padding-top: 10px; font-size: 14px; } .gl-pies .enlace { text-align: left; min-height: 32px; display: inline-flex; align-items: center; }

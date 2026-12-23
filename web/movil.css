@@ -240,7 +240,7 @@
   details.cp > summary, .plega summary, .cond summary { min-height: 44px; align-items: center; }
   .op input, .medio input { width: 20px; height: 20px; flex: none; }
   .d-mas { min-height: 44px; }
-  } @media (max-width: 600px) { .su-lista .su-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .su-lista .su-acc .boton { padding-inline: 4px; font-size: 13px; white-space: nowrap; gap: 5px; } }
+  }
 @media (max-width: 900px) {
   .eq-nombres button, .eq-areas button { min-height: 44px; }
   .pp-fuentes a { display: inline-block; padding: 11px 0; } .p-contacto .mini .enlace { display: inline-block; padding: 9px 0; }

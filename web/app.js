@@ -63,6 +63,9 @@ const desde = unaVez(p => {
   return { ars: m.ars, usd: m.usd, cuotas: m.cuotas, cuota: m.cuota, hab: HAB_DE.get(m) };
 });
 function proxima(p) { return salidasVigentes(p)[0]; }
+/* de qué ciudad sale cada fecha: manda el primer vuelo cargado; la lista del paquete a veces nombra ciudades sin ninguna salida */
+const saleDe = (p, s) => { const v = [...(s.vuelos || [])].sort((a, b) => (a.sale || '').localeCompare(b.sale || ''))[0]; return v?.de ? LINDO[v.de] || (v.de === 'Cordoba' ? 'Córdoba' : v.de) : p.ciudades_salida[0]; };
+const salidasDesde = (p, ciudad) => salidasVigentes(p).filter(s => saleDe(p, s) === ciudad);
 function avisos(p) {
   const s = salidasVigentes(p); const a = [];
   if (esGrupal(p)) a.push(['Salida grupal', 'morado']);
@@ -206,7 +209,7 @@ function pintarPie() {
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
-const UTIL = { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
+const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
 const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
@@ -353,7 +356,7 @@ function filtrar(q) {
   if (q.cat) r = r.filter(p => p.categorias.includes(q.cat));
   if (q.q) { const t = quitarTildes(q.q.trim()); r = r.filter(p => quitarTildes(p.titulo + ' ' + p.destinos.join(' ') + ' ' + p.region).includes(t)); }
   if (q.mes) r = r.filter(p => salidasVigentes(p).some(s => mesDe(s.fecha) === q.mes));
-  if (q.desde) r = r.filter(p => p.ciudades_salida.includes(q.desde));
+  if (q.desde) r = r.filter(p => salidasDesde(p, q.desde).length);
   if (q.tipo) r = r.filter(p => q.tipo.split(',').includes(tipoDe(p)));
   if (q.noches) { const [a, b] = q.noches.split('-').map(Number); r = r.filter(p => { const [x, y] = nRango(p); return x && x <= b && y >= a; }); }
   if (q.max) r = r.filter(p => (desde(p).ars || 0) <= +q.max);
@@ -380,7 +383,7 @@ function listado(q) {
     <div class="filtro"><h4>Tipo de viaje</h4>${['Paquete', 'Salida grupal', 'Argentina', 'Evento', 'Solo vuelo'].map(t => { const n = cuenta('tipo', p => tipoDe(p) === t); const act = (q.tipo || '').split(',').includes(t); if (!n && !act) return ''; const nuevo = act ? (q.tipo || '').split(',').filter(x => x !== t).join(',') : [q.tipo, t].filter(Boolean).join(','); return `<label class="op"><input type="checkbox" ${act ? 'checked' : ''} data-ir="${link({ tipo: nuevo })}"> ${t}<span class="n">${n}</span></label>`; }).join('')}</div>
     <div class="filtro"><h4>Precio por persona hasta</h4><input class="rango" type="range" min="${pmin}" max="${pmax}" step="50000" value="${esc(q.max || pmax)}" data-rango aria-label="Precio máximo por persona" aria-valuetext="${ars(+(q.max || pmax))}"><div class="mini suave" style="display:flex;justify-content:space-between"><span>${ars(pmin)}</span><b data-valor>${ars(q.max || pmax)}</b></div></div>
     <div class="filtro"><h4>Duración</h4><label class="op"><input type="radio" name="noc" ${q.noches ? '' : 'checked'} data-ir="${link({ noches: '' })}"> Cualquiera</label>${[['1-5', 'Hasta 5 noches'], ['6-9', '6 a 9 noches'], ['10-14', '10 a 14 noches'], ['15-40', '15 noches o más']].map(([v, t]) => { const [a, b] = v.split('-').map(Number); const n = cuenta('noches', p => { const [x, y] = nRango(p); return x && x <= b && y >= a; }); return n || q.noches === v ? `<label class="op"><input type="radio" name="noc" ${q.noches === v ? 'checked' : ''} data-ir="${link({ noches: q.noches === v ? '' : v })}"> ${t}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
-    <div class="filtro"><h4>Saliendo desde</h4><label class="op"><input type="radio" name="des" ${q.desde ? '' : 'checked'} data-ir="${link({ desde: '' })}"> Cualquier ciudad</label>${['Buenos Aires', 'Córdoba', 'Mendoza', 'Rosario', 'Salta'].map(c => { const n = cuenta('desde', p => p.ciudades_salida.includes(c)); return n || q.desde === c ? `<label class="op"><input type="radio" name="des" ${q.desde === c ? 'checked' : ''} data-ir="${link({ desde: q.desde === c ? '' : c })}"> ${c}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
+    <div class="filtro"><h4>Saliendo desde</h4><label class="op"><input type="radio" name="des" ${q.desde ? '' : 'checked'} data-ir="${link({ desde: '' })}"> Cualquier ciudad</label>${['Buenos Aires', 'Córdoba', 'Mendoza', 'Rosario', 'Salta'].map(c => { const n = cuenta('desde', p => salidasDesde(p, c).length); return n || q.desde === c ? `<label class="op"><input type="radio" name="des" ${q.desde === c ? 'checked' : ''} data-ir="${link({ desde: q.desde === c ? '' : c })}"> ${c}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
     <div class="filtro"><h4>Cómo se reserva</h4><label class="op"><input type="checkbox" ${q.online ? 'checked' : ''} data-ir="${link({ online: q.online ? '' : '1' })}"> Se puede reservar online<span class="n">${cuenta('online', p => p.se_compra)}</span></label></div>
     ${q.region ? '' : `<div class="filtro"><h4>Región</h4>${REGIONES.map(rg => { const n = cuenta('region', p => enRegion(p, rg)); return n ? `<label class="op"><input type="radio" name="reg" data-ir="${link({ region: rg })}"> ${NOMBRE_REGION[rg] || rg}<span class="n">${n}</span></label>` : ''; }).join('')}</div>`}`;
   const aplicados = [['mes', q.mes && nombreMes(q.mes)], ['desde', q.desde && `Desde ${q.desde}`], ['tipo', q.tipo && q.tipo.split(',').join(' o ')], ['noches', q.noches && (q.noches === '15-40' ? '15 noches o más' : `${q.noches.replace('-', ' a ')} noches`)], ['max', q.max && `Hasta ${ars(+q.max)}`], ['online', q.online && 'Reserva online']].filter(x => x[1]);
