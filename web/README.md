@@ -19,7 +19,7 @@ cd web && python3 -m http.server 8123   # y abrir http://localhost:8123
 - `fuentes/`: Knockout y Poppins (las mismas del Hub).
 
 ## Lo que falta para la real
-Ilustraciones de El Paper (Magnific, proyecto «REDISEÑO WEB»), número de WhatsApp, cupones, pago con Mercado Pago, legales.
+Número de WhatsApp, cupones, pago con Mercado Pago, legales.
 
 ## Fotos y marca
 - **Fotos**: salen del Catálogo Meta (el mismo stock del Hub y del cotizador), solo lectura. `python3 web/scripts/fotos.py` arma `web/fotos.js` y toma únicamente las aprobadas en `web/scripts/fotos-revision.json` (se miraron una por una; las descartadas están mal ubicadas en el catálogo). Las imágenes no se copian al repo: se cargan del banco de origen.
@@ -29,7 +29,7 @@ Ilustraciones de El Paper (Magnific, proyecto «REDISEÑO WEB»), número de Wha
 - `vitrina.js` / `vitrina.css`: portada que rota, coverflow, regiones, cards y el cambio de card a panel con todas las salidas (el contenedor lleva `data-cambia`; el botón, `data-salidas=ID`).
 - `viaje.js`, `mapa.js`, `recorridos.js`: mapa del recorrido y día por día. `scripts/lugares.json` tiene las coordenadas y `scripts/mapa.py` arma los datos.
 - `animaciones.js` / `animaciones.css`: movimientos (`window.MOV`); con «reducir movimiento» no hay ninguno.
-- `revista.js` / `revista.css`: **El Paper** (`#/revista`). Seis notas, cada una con su diseño. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
+- `revista.js` / `revista.css`: **El Paper** (`#/revista`). Seis notas, cada una con su diseño. Las tapas son ilustraciones propias (`img/ilus/`, generadas con IA en Magnific, proyecto «REDISEÑO WEB»); adentro van fotos reales. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
 
 - `siluetas.js`: paisajes del borde del pie y de las giftcards. `giftcards.js`: `#/giftcards` (montos y cotización publicados el 23/12/2026; no cobra).
 - `ustedes.js`: álbum 3D de pasajeros (`#/revista/ustedes`) y reseñas (`#/revista/resenas`). Todo lo que muestran es ejemplo y está marcado así hasta tener material real.

@@ -7,7 +7,7 @@ const im = (f, tam) => `<span class="foto con-foto pp-im">${imagen(f, tam)}</spa
 const fig = (f, pie, cls = '', tam = '(max-width:900px) 100vw, 40vw') => `<figure class="${cls}">${im(f, tam)}${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 
 const NOTAS = [
-{ id: 'perito-moreno', seccion: 'Paisajes', lugar: 'El Calafate, Argentina', titulo: 'El glaciar que arma su propio puente y después lo rompe', bajada: 'Cinco kilómetros de frente, 74 metros sobre el agua y un ciclo que nadie puede poner en agenda.', tapa: F.gla5, tono: '#0E6C86', region: 'Argentina', destinos: ['El Calafate'], paquetes: [1179, 2187],
+{ id: 'perito-moreno', ilus: 'glaciar', seccion: 'Paisajes', lugar: 'El Calafate, Argentina', titulo: 'El glaciar que arma su propio puente y después lo rompe', bajada: 'Cinco kilómetros de frente, 74 metros sobre el agua y un ciclo que nadie puede poner en agenda.', tapa: F.gla5, tono: '#0E6C86', region: 'Argentina', destinos: ['El Calafate'], paquetes: [1179, 2187],
   fuentes: [['Wikipedia, «Perito Moreno Glacier»', 'https://en.wikipedia.org/wiki/Perito_Moreno_Glacier']], cuerpo: n => `
   <article class="pp-diario">
     <div class="pd-foto">${im(F.gla5, '100vw')}<p class="pd-cabezal"><b>Paisajes</b><span>El Calafate · Santa Cruz</span></p></div>
@@ -30,7 +30,7 @@ const NOTAS = [
     </div>
   </article>` },
 
-{ id: 'cafayate', seccion: 'Rutas', lugar: 'Cafayate, Salta', titulo: 'Tierra colorada', bajada: 'Un camino de piedra roja que termina en una copa de torrontés.', tapa: F.caf0, tono: '#A8431F', region: 'Argentina', destinos: ['Cafayate', 'Salta'], paquetes: [2182, 2059, 2300],
+{ id: 'cafayate', ilus: 'cafayate', seccion: 'Rutas', lugar: 'Cafayate, Salta', titulo: 'Tierra colorada', bajada: 'Un camino de piedra roja que termina en una copa de torrontés.', tapa: F.caf0, tono: '#A8431F', region: 'Argentina', destinos: ['Cafayate', 'Salta'], paquetes: [2182, 2059, 2300],
   fuentes: [['Interpatagonia, «Quebrada de las Conchas»', 'https://www.interpatagonia.com/cafayate/quebrada-de-las-conchas-geologia-a-cielo-abierto.html'], ['Wikipedia, «Cafayate»', 'https://es.wikipedia.org/wiki/Cafayate']], cuerpo: n => `
   <article class="pp-lugares">
     <div class="pl-tapa">${im(F.caf0, '100vw')}<div class="envase"><p class="pl-sec">Rutas</p><h1><span>Tierra</span> colorada</h1><p class="pl-baj"><span>Entre Salta y Cafayate, la Ruta 68 cruza la Quebrada de las Conchas: un camino de piedra roja que termina en una copa de torrontés.</span></p></div></div>
@@ -46,7 +46,7 @@ const NOTAS = [
     </div>
   </article>` },
 
-{ id: 'cenotes', seccion: 'Excursiones', lugar: 'Riviera Maya, México', titulo: 'Abajo de la selva hay otro mar', bajada: 'Qué es un cenote, qué tipos hay y por qué para los mayas eran una puerta.', tapa: F.cen0, tono: '#0B6E8F', region: 'Caribe', destinos: ['Riviera Maya', 'Cancún', 'Playa Del Carmen'], paquetes: [1619, 1706],
+{ id: 'cenotes', ilus: 'cenotes', seccion: 'Excursiones', lugar: 'Riviera Maya, México', titulo: 'Abajo de la selva hay otro mar', bajada: 'Qué es un cenote, qué tipos hay y por qué para los mayas eran una puerta.', tapa: F.cen0, tono: '#0B6E8F', region: 'Caribe', destinos: ['Riviera Maya', 'Cancún', 'Playa Del Carmen'], paquetes: [1619, 1706],
   fuentes: [['Wikipedia, «Cenote»', 'https://en.wikipedia.org/wiki/Cenote'], ['Wikipedia, «Mesoamerican Barrier Reef System»', 'https://en.wikipedia.org/wiki/Mesoamerican_Barrier_Reef_System']], cuerpo: n => `
   <article class="pp-ondas">
     <svg width="0" height="0" aria-hidden="true" style="position:absolute"><clipPath id="onda-a" clipPathUnits="objectBoundingBox"><path d="M.32 0H1V1H.18C.02 .9 .3 .8 .22 .66S-.04 .5 .1 .36 .42 .16 .32 0Z"/></clipPath></svg>
@@ -66,7 +66,7 @@ const NOTAS = [
     </div>
   </article>` },
 
-{ id: 'fushimi-inari', seccion: 'Rituales', lugar: 'Kioto, Japón', titulo: 'Diez mil puertas rojas', bajada: 'Quién las paga, qué hace un zorro con una llave en la boca y cuánto se camina.', tapa: F.tor2, tono: '#C7361B', region: 'Exóticos', destinos: ['Kyoto'], paquetes: [2072],
+{ id: 'fushimi-inari', ilus: 'toriis', seccion: 'Rituales', lugar: 'Kioto, Japón', titulo: 'Diez mil puertas rojas', bajada: 'Quién las paga, qué hace un zorro con una llave en la boca y cuánto se camina.', tapa: F.tor2, tono: '#C7361B', region: 'Exóticos', destinos: ['Kyoto'], paquetes: [2072],
   fuentes: [['Wikipedia, «Fushimi Inari-taisha»', 'https://en.wikipedia.org/wiki/Fushimi_Inari-taisha']], cuerpo: n => `
   <article class="pp-puertas">
     <header class="envase"><p>Rituales<br>Kioto, Japón</p><h1>Diez<br>mil<br>puertas<br>rojas</h1>${im(F.tor2, '(max-width:900px) 100vw, 46vw')}</header>
@@ -82,7 +82,7 @@ const NOTAS = [
     </div>
   </article>` },
 
-{ id: 'auroras', seccion: 'Cuándo ir', lugar: 'Laponia, Finlandia', titulo: 'Cómo se caza una aurora', bajada: 'Los meses que rinden, qué mirar en el pronóstico y qué nadie te puede prometer.', tapa: F.levi2, tono: '#0F7A4E', region: 'Europa', destinos: ['Levi', 'Tromsø'], paquetes: [2202],
+{ id: 'auroras', ilus: 'auroras', seccion: 'Cuándo ir', lugar: 'Laponia, Finlandia', titulo: 'Cómo se caza una aurora', bajada: 'Los meses que rinden, qué mirar en el pronóstico y qué nadie te puede prometer.', tapa: F.levi2, tono: '#0F7A4E', region: 'Europa', destinos: ['Levi', 'Tromsø'], paquetes: [2202],
   fuentes: [['Visit Finland, «Best times to see the Northern Lights»', 'https://www.visitfinland.com/en/articles/the-best-times-to-see-northern-lights/'], ['Visit Finland, «Northern lights»', 'https://www.visitfinland.com/en/things-to-do/northern-lights/']], cuerpo: n => `
   <article class="pp-noche">
     <header>${im(F.aur4, '100vw')}<div class="envase"><p>Cuándo ir · Laponia</p><h1>Cómo se caza una aurora</h1></div></header>
@@ -98,7 +98,7 @@ const NOTAS = [
     </div>
   </article>` },
 
-{ id: 'estambul', seccion: 'Ciudades', lugar: 'Estambul, Turquía', titulo: 'Desayunar en Europa, almorzar en Asia', bajada: 'Una ciudad, dos continentes, tres nombres.', tapa: F.ort, tono: '#1F3A5F', region: 'Exóticos', destinos: ['Estambul'], paquetes: [1621, 1959, 2122, 2170, 2237],
+{ id: 'estambul', ilus: 'estambul', seccion: 'Ciudades', lugar: 'Estambul, Turquía', titulo: 'Desayunar en Europa, almorzar en Asia', bajada: 'Una ciudad, dos continentes, tres nombres.', tapa: F.ort, tono: '#1F3A5F', region: 'Exóticos', destinos: ['Estambul'], paquetes: [1621, 1959, 2122, 2170, 2237],
   fuentes: [['Wikipedia, «Istanbul»', 'https://en.wikipedia.org/wiki/Istanbul'], ['Wikipedia, «Hagia Sophia»', 'https://en.wikipedia.org/wiki/Hagia_Sophia'], ['Wikipedia, «Grand Bazaar»', 'https://en.wikipedia.org/wiki/Grand_Bazaar,_Istanbul'], ['Wikipedia, «Bosporus»', 'https://en.wikipedia.org/wiki/Bosporus']], cuerpo: n => `
   <article class="pp-dos">
     <h1 class="solo-lector">${n.titulo}</h1>
@@ -116,7 +116,7 @@ const NOTAS = [
 const porNota = Object.fromEntries(NOTAS.map(n => [n.id, n]));
 const url = n => `#/revista/${n.id}`;
 const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo">El Paper</a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="El Paper">${[['notas', 'Notas', '#/revista'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
-const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}" style="--t:${n.tono}">${im(n.tapa, tam || '(max-width:900px) 100vw, 40vw')}<div><p class="ceja">${n.seccion} · ${esc(n.lugar)}</p><h3>${n.titulo}</h3><p class="pp-b">${n.bajada}</p></div></a>`;
+const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}" style="--t:${n.tono}">${im({ p: 'propia', u: `img/ilus/${n.ilus}.webp` }, tam || '(max-width:900px) 100vw, 40vw')}<div><p class="ceja">${n.seccion} · ${esc(n.lugar)}</p><h3>${n.titulo}</h3><p class="pp-b">${n.bajada}</p></div></a>`;
 
 function indice() {
   const [a, b, c, d, e, f] = NOTAS;

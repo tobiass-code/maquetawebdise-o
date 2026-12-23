@@ -47,7 +47,7 @@
   .pp-trio, .pp-mas { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; align-items: stretch; }
   .pp-trio > *, .pp-mas > * { flex: 0 0 min(80%, 330px); scroll-snap-align: start; min-width: 0; }
   .pp-trio .tapa h3 { font-size: 30px; }
-  .pp-trio .pp-im, .pp-trio .tapa .pp-im, .pp-trio .color .pp-im, .pp-trio .noche .pp-im { flex: none; min-height: 0; aspect-ratio: 4/3; }
+  .pp-trio .pp-im, .pp-trio .tapa .pp-im, .pp-trio .color .pp-im, .pp-trio .noche .pp-im { flex: none; min-height: 0; aspect-ratio: 4/5; }
   .gc-casa .envase { padding-block: 36px; gap: 20px; }
   .gc-pila { height: 230px; }
   .tq-foto { min-height: 200px; }

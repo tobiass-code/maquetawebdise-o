@@ -79,3 +79,12 @@ article[class^="pp-"] { overflow: clip; }
 .pp-trio .color .pp-im, .pp-trio .noche .pp-im { flex: 1 1 auto; aspect-ratio: auto; min-height: 260px; }
 @media (max-width: 900px) { .pd-fotos figure { display: block; } .pd-fotos { grid-template-columns: repeat(3, minmax(0,1fr)); } }
 @media (max-width: 600px) { .pd-fotos { grid-template-columns: minmax(0,1fr); } }
+
+/* --- tapas ilustradas (papel recortado, 4:5): se ven enteras --- */
+.pp-indice .pp-n .pp-im, .pp-trio .pp-n .pp-im, .pp-mas .pp-n .pp-im, .pp-n.enficha .pp-im { aspect-ratio: 4/5; height: auto; min-height: 0; flex: none; }
+@media (min-width: 901px) {
+  .pp-indice .tapa, .pp-indice .ancha, .pp-trio .tapa { display: grid; grid-template-columns: 1.08fr 1fr; gap: 30px; align-items: end; border-top: 1px solid var(--negro); padding-top: 14px; }
+  .pp-indice .tapa h3 { font-size: clamp(34px, 3.9vw, 56px); } .pp-trio { grid-template-columns: 2.1fr 1fr 1fr; align-items: stretch; } .pp-trio .tapa h3 { font-size: clamp(30px, 3.1vw, 44px); } .pp-trio .tapa { gap: 24px; }
+  .pp-indice .noche { display: grid; grid-template-columns: 1.08fr 1fr; align-items: end; } .pp-indice .color { align-self: start; }
+}
+@media (min-width: 901px) { .pp-indice .tapa .pp-im, .pp-indice .ancha .pp-im, .pp-indice .noche .pp-im, .pp-trio .tapa .pp-im { align-self: stretch; aspect-ratio: auto; height: 100%; min-height: 420px; } }
