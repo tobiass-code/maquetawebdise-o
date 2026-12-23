@@ -18,3 +18,7 @@ cd web && python3 -m http.server 8123   # y abrir http://localhost:8123
 
 ## Lo que falta para la real
 Fotos (API / Magnific), mapa con coordenadas, número de WhatsApp, sucursales con dirección, cupones, pago con Mercado Pago, legales.
+
+## Fotos y marca
+- **Fotos**: salen del Catálogo Meta (el mismo stock del Hub y del cotizador), solo lectura. `python3 web/scripts/fotos.py` arma `web/fotos.js` y toma únicamente las aprobadas en `web/scripts/fotos-revision.json` (se miraron una por una; las descartadas están mal ubicadas en el catálogo). Las imágenes no se copian al repo: se cargan del banco de origen.
+- **Logo**: `img/logo.png`, el del Hub (`public/pantallas/logo-blanco.png`), pintado de morado o blanco con CSS según el manual de marca. Falta el SVG original.

@@ -56,11 +56,27 @@ function iconosIncluye(p) {
 }
 const lugar = p => p.destinos.find(d => !p.ciudades_salida.includes(d) && !/eventos/i.test(d)) || p.destinos[0] || p.titulo;
 const ruta = p => p.destinos.slice(0, 4).join(' · ') + (p.destinos.length > 4 ? ` +${p.destinos.length - 4}` : '');
-function foto(p, extra = '', marcas = true, pie = '', titulo = '') {
-  const nombre = titulo || lugar(p);
-  return `<div class="foto ${claseRegion(p)} ${extra}" style="--tono:${tono(nombre)}deg">
+/* fotos del Catálogo Meta (web/fotos.js, lo arma scripts/fotos.py) */
+const FOTOS = window.FOTOS || {};
+const urlFoto = (f, w) => f.p === 'unsplash' ? `${f.u}?w=${w}&q=70&auto=format&fit=max` : f.p === 'pexels' ? `${f.u}?auto=compress&cs=tinysrgb&w=${w}` : f.u;
+const imagen = (f, tam = '(max-width:900px) 100vw, 33vw', pronto = false) => f ? `<img class="im" src="${urlFoto(f, 640)}" srcset="${f.p === 'propia' ? '' : [400, 640, 960, 1600].map(w => `${urlFoto(f, w)} ${w}w`).join(', ')}" sizes="${tam}" alt="" ${pronto ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.closest('.foto')?.classList.remove('con-foto');this.remove()">` : '';
+/* el lugar que representa al paquete: el primero, y si no tiene foto, otro del recorrido */
+const lugarFoto = p => FOTOS[lugar(p)] ? lugar(p) : p.destinos.find(d => FOTOS[d] && !p.ciudades_salida.includes(d)) || lugar(p);
+/* dos paquetes al mismo lugar no repiten foto mientras haya otra */
+const TURNO = {}; { const van = {}; P.forEach(p => { const l = lugarFoto(p); TURNO[p.id] = van[l] = (van[l] ?? -1) + 1; }); }
+const fotoDe = p => { const l = FOTOS[lugarFoto(p)]; return l && l[TURNO[p.id] % l.length]; };
+function foto(p, extra = '', marcas = true, pie = '', titulo = '', tam) {
+  const nombre = titulo || lugarFoto(p); const f = titulo ? (FOTOS[titulo] || [])[0] : fotoDe(p);
+  return `<div class="foto ${claseRegion(p)} ${f ? 'con-foto' : ''} ${extra}" style="--tono:${tono(nombre)}deg">${imagen(f, tam)}
     ${marcas ? `<div class="marcas">${avisos(p).slice(0, 2).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}</div>` : ''}
     <span class="nombre" aria-hidden="true">${esc(nombre)}${pie}</span></div>`;
+}
+function galeria(p) {
+  const ls = [lugarFoto(p), ...p.destinos.filter(d => d !== lugarFoto(p) && FOTOS[d] && !p.ciudades_salida.includes(d))]; const fs = [];
+  for (let v = 0; v < 5 && fs.length < 5; v++) for (const l of ls) { const f = (FOTOS[l] || [])[(v + (l === ls[0] ? TURNO[p.id] : 0)) % (FOTOS[l] || [1]).length]; if (f && fs.length < 5 && !fs.some(x => x.f.u === f.u)) fs.push({ l, f }); }
+  if (!fs.length) return `<div class="galeria n1">${foto(p, '', false)}</div>`;
+  const n = fs.length >= 5 ? 5 : fs.length >= 3 ? 3 : 1;
+  return `<div class="galeria n${n}">${fs.slice(0, n).map(({ l, f }, i) => `<div class="foto con-foto ${claseRegion(p)}">${imagen(f, i ? '(max-width:900px) 1px, 25vw' : '(max-width:900px) 100vw, 50vw', !i)}<span class="nombre" aria-hidden="true">${esc(l)}</span></div>`).join('')}</div><p class="credito">Fotos: ${[...new Set(fs.slice(0, n).map(x => x.f.a).filter(Boolean))].map(esc).join(', ')}</p>`;
 }
 const textoNoches = p => {
   if (!p.noches) return '';
@@ -96,7 +112,7 @@ function pintarEncabezado() {
   document.getElementById('encabezado').innerHTML = `
   <div class="envase">
     <div class="enc-1">
-      <a href="#/" class="logo" aria-label="DeTurista, inicio">de<b>turista</b></a>
+      <a href="#/" class="logo" aria-label="DeTurista, inicio"><span class="sr">DeTurista</span></a>
       <div class="enc-acc">
         <a href="#/sucursales" class="solo-esc">${ic('sucursal')} Sucursales</a>
         <a href="#/contacto" class="solo-esc">${ic('tel')} Contacto</a>
@@ -116,7 +132,7 @@ function pintarPie() {
   document.getElementById('pie').innerHTML = `
   <div class="envase">
     <div class="cols">
-      <div><a href="#/" class="logo">de<b>turista</b></a><p style="max-width:280px">Viajes resueltos para que solo disfrutes. Te acompañamos antes, durante y después del viaje.</p></div>
+      <div><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p style="max-width:280px">Viajes resueltos para que solo disfrutes. Te acompañamos antes, durante y después del viaje.</p></div>
       <div><h4>Regiones</h4><ul>${reg}</ul></div>
       <div><h4>Destinos</h4><ul>${top}</ul></div>
       <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/contacto">Quiénes somos</a></li><li><a href="#/contacto">Giftcards</a></li></ul></div>
@@ -239,7 +255,7 @@ function home() {
   const arg = P.filter(p => p.region === 'Argentina').slice(0, 8);
   const pestH = ['Caribe', 'Europa', 'Sudamérica'];
   const html = `
-  <section class="hero"><div class="envase">
+  <section class="hero">${imagen((FOTOS.Capadocia || [])[4], '100vw', true)}<div class="envase">
     <p class="volanta" style="color:#FF9BD3">Agencia de viajes · Sucursales en todo el país</p>
     <h1 class="titulo-k">Viajes resueltos para que <em>solo disfrutes</em></h1>
     <p>Paquetes con vuelo, hotel y traslados, en cuotas y con un asesor que te acompaña de principio a fin.</p>
@@ -250,8 +266,8 @@ function home() {
     <div class="banners">
       <a class="banner b1" href="#/buscar?cat=Travel%20Sale"><div><p class="volanta" style="color:#fff;opacity:.85">Campaña activa</p><div class="titulo-k">Travel Sale</div><p>${P.filter(p => p.categorias.includes('Travel Sale')).length} paquetes con precio especial, en cuotas.</p></div><span class="boton chico">Ver ofertas ${ic('flecha', 'ch')}</span></a>
       <div class="banner-lado">
-        <a class="banner b2" href="#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s"><div class="titulo-k">Argentina en <span class="n-p">12</span> cuotas</div><span class="mini">Sin interés · ${P.filter(p => p.categorias.includes('Argentina en 12 cuotas sin interés')).length} escapadas</span></a>
-        <a class="banner b3" href="#/buscar?cat=Salidas%20Grupales"><div class="titulo-k">Salidas grupales</div><span class="mini">Viajá acompañado, con fecha fija</span></a>
+        <a class="banner b2" href="#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s">${imagen((FOTOS.Bariloche || [])[0])}<div class="titulo-k">Argentina en <span class="n-p">12</span> cuotas</div><span class="mini">Sin interés · ${P.filter(p => p.categorias.includes('Argentina en 12 cuotas sin interés')).length} escapadas</span></a>
+        <a class="banner b3" href="#/buscar?cat=Salidas%20Grupales">${imagen((FOTOS.Estambul || [])[1])}<div class="titulo-k">Salidas grupales</div><span class="mini">Viajá acompañado, con fecha fija</span></a>
       </div>
     </div>
   </div></section>
@@ -403,7 +419,7 @@ function ficha(id, q) {
   $app.innerHTML = `
   <div class="envase">
     <nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> › <a href="#/buscar?region=${encodeURIComponent(p.region)}">${NOMBRE_REGION[p.region] || p.region}</a> › <span>${esc(lugar(p))}</span></nav>
-    <div class="galeria">${foto(p, "", false)}${[...new Set(p.destinos.filter(d => d !== lugar(p) && !p.ciudades_salida.includes(d)).concat((p.salidas[0]?.opciones[0]?.hoteles || []).map(h => h.nombre)).concat(['Tu hotel', 'Excursiones', 'Paisajes', 'La ciudad']))].slice(0, 4).map(n => `<div class="foto ${claseRegion(p)}" style="--tono:${tono(n)}deg" aria-hidden="true"><span class="nombre">${esc(n)}</span></div>`).join('')}</div>
+    ${galeria(p)}
     <div class="cab-ficha">
       <div class="chips">${avisos(p).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}${p.tipo !== 'Paquete' && p.tipo !== 'Salida grupal' ? `<span class="sello morado">${esc(p.tipo)}</span>` : ''}</div>
       <h1 class="${p.titulo.length > 45 ? 'largo' : ''}">${esc(p.titulo)}</h1>
@@ -455,7 +471,7 @@ function ficha(id, q) {
     const ops = s.opciones;
     el.innerHTML = `${ops.length > 1 ? `<p class="chico suave" style="margin:0 0 10px">Esta salida tiene ${ops.length} opciones de hotel. Elegí la que más te guste:</p><div class="opciones-hotel">${ops.map((o, i) => `<button class="chip ${i === estado.opcion ? 'activo' : ''}" data-op="${i}">Opción ${i + 1} · ${o.montos.DOUBLE ? ars(o.montos.DOUBLE.ars) : ''}</button>`).join('')}</div>` : ''}
       ${d.hoteles ? `<p class="chico suave" style="margin:0 0 10px">Hoteles previstos o similares:</p><ul class="lista-ic info" style="margin-bottom:16px">${d.hoteles.map(h => { const [c, ...r] = h.split(':'); return `<li>${ic('cama')}<span><b>${esc(c)}</b>${r.length ? ': ' + esc(r.join(':')) : ''}</span></li>`; }).join('')}</ul>` : ''}
-      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="foto ${claseRegion(p)}" role="img" aria-label="Foto del hotel"><span class="nombre">${esc(h.destino || '')}</span></div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${esc(h.regimen)}</span>` : ''}${h.noches ? `<span>${plural(h.noches, 'noche', 'noches')}</span>` : ''}</div>${h.texto ? `<p>${esc(h.texto)}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
+      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="sin-foto" aria-hidden="true">${ic('cama')}</div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${esc(h.regimen)}</span>` : ''}${h.noches ? `<span>${plural(h.noches, 'noche', 'noches')}</span>` : ''}</div>${h.texto ? `<p>${esc(h.texto)}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
     el.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { estado.opcion = +b.dataset.op; todo(); });
   };
   const pintarVue = () => {
@@ -704,7 +720,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-accion]'); if (!b) return;
-  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo">de<b>turista</b></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${PESTANAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/sucursales">${ic('sucursal')}Sucursales</a><a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Mi viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
+  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${PESTANAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/sucursales">${ic('sucursal')}Sucursales</a><a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Mi viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
   if (b.dataset.accion === 'filtros') {
     abrirHoja(`<div class="cab"><h2 class="titulo-k" style="font-size:32px">Filtrar</h2><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><div class="filtros" style="display:block;position:static;box-shadow:none;padding:0;max-height:none">${window._filtrosHTML}</div><button class="boton primario ancho" data-cerrar style="margin-top:12px;position:sticky;bottom:0">Ver ${plural(window._nRes || 0, 'paquete', 'paquetes')}</button>`);
     const h = document.getElementById('hoja'); h.querySelector('.panel').setAttribute('aria-label', 'Filtros');
