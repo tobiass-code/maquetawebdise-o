@@ -2,6 +2,10 @@
    Datos reales (window.DATOS, armado por scripts/construir.py). Sin fotos. */
 (() => {
 const P = window.DATOS.paquetes;
+/* nombres como se escriben; los de la API vienen sin tilde o en minúscula */
+const LINDO = { Paris: 'París', Amsterdam: 'Ámsterdam', Berlin: 'Berlín', Milan: 'Milán', Napoles: 'Nápoles', Dublin: 'Dublín', Munich: 'Múnich', Tanger: 'Tánger', Asis: 'Asís', Atitlan: 'Atitlán', Curacao: 'Curazao', Dubai: 'Dubái', 'Sao Paulo': 'San Pablo', 'Joao Pessoa': 'João Pessoa', 'San Martin de los Andes': 'San Martín de los Andes', Male: 'Malé', Zurich: 'Zúrich', 'Tromsö': 'Tromsø', 'Xi´an': 'Xi’an', MUMBAI: 'Mumbai', 'Hoi an': 'Hoi An', 'Chiang rai': 'Chiang Rai', 'Playa Del Carmen': 'Playa del Carmen', 'Cape Town': 'Ciudad del Cabo', Imbassai: 'Imbassaí', athlone: 'Athlone', belfast: 'Belfast', clonmacnoise: 'Clonmacnoise', galway: 'Galway', liverpool: 'Liverpool', oxford: 'Oxford', stratford: 'Stratford' };
+P.forEach(p => { p.destinos = [...new Set(p.destinos.map(d => LINDO[d] || d))]; p.ciudades_salida = p.ciudades_salida.map(d => LINDO[d] || d); });
+Object.entries(LINDO).forEach(([a, b]) => { if (window.FOTOS?.[a] && !window.FOTOS[b]) window.FOTOS[b] = window.FOTOS[a]; });
 const porId = Object.fromEntries(P.map(p => [p.id, p]));
 const $app = document.getElementById('app');
 const ic = window.ic;
@@ -29,7 +33,7 @@ const esGrupal = p => p.categorias.includes('Salidas Grupales') || p.tipo === 'S
 const tipoDe = p => esGrupal(p) ? 'Salida grupal' : p.tipo;
 const DOCE = 'Argentina en 12 cuotas sin interés'; const cuotasDe = p => p.categorias.includes(DOCE) ? 'Hasta 12 cuotas sin interés' : desde(p).cuotas > 1 ? `Hasta ${desde(p).cuotas} cuotas` : '';
 
-function salidasVigentes(p) { return p.salidas.filter(s => !s.fecha || s.fecha >= hoy); }
+function salidasVigentes(p) { return p.salidas.filter(s => !s.fecha || s.fecha > hoy); }
 function precioSalida(s, hab = 'DOUBLE') {
   let mejor = null;
   for (const o of s.opciones) { const m = o.montos[hab] || o.montos.DOUBLE || Object.values(o.montos)[0]; if (m && m.ars && (!mejor || m.ars < mejor.ars)) mejor = m; }
@@ -46,7 +50,7 @@ function avisos(p) {
   const s = salidasVigentes(p); const a = [];
   if (esGrupal(p)) a.push(['Salida grupal', 'morado']);
   if (p.family) a.push(['Family Plan', 'verde']);
-  if (p.se_compra) a.push(['Reservá online', 'rosa']);
+  if (p.se_compra && s.length) a.push(['Reservá online', 'rosa']);
   return a;
 }
 function claseRegion(p) { return 'reg-' + p.region; }
@@ -58,7 +62,7 @@ function iconosIncluye(p) {
   return i;
 }
 const lugar = p => p.destinos.find(d => !p.ciudades_salida.includes(d) && !/eventos/i.test(d)) || p.destinos[0] || p.titulo;
-const ruta = p => p.destinos.slice(0, 4).join(' · ') + (p.destinos.length > 4 ? ` +${p.destinos.length - 4}` : '');
+const ruta = p => { const l = p.destinos.filter(d => !/^(eventos|experiencias|cruceros)/i.test(d)), ds = l.length ? l : p.destinos; return ds.slice(0, 4).join(' · ') + (ds.length > 4 ? ` +${ds.length - 4}` : ''); };
 /* fotos del Catálogo Meta (web/fotos.js, lo arma scripts/fotos.py) */
 const FOTOS = window.FOTOS || {};
 const urlFoto = (f, w) => f.p === 'unsplash' ? `${f.u}?w=${w}&q=70&auto=format&fit=max` : f.p === 'pexels' ? `${f.u}?auto=compress&cs=tinysrgb&w=${w}` : f.u;
@@ -105,12 +109,12 @@ function setCarrito(c) { carrito = c; guardar('dt_carrito', c); pintarEncabezado
 
 /* ---------- encabezado y pie ---------- */
 const PESTANAS = [
-  ['Paquetes', '#/buscar', 'brujula'], ['Salidas grupales', '#/buscar?cat=Salidas%20Grupales', 'grupo'],
-  ['Caribe', '#/buscar?region=Caribe', 'palmera'], ['Europa', '#/buscar?region=Europa', 'edificio'],
+  ['Todos los paquetes', '#/buscar', 'brujula'], ['Salidas grupales', '#/buscar?cat=Salidas%20Grupales', 'grupo'], ['Ofertas', '#/buscar?cat=Travel%20Sale', 'etiqueta'],
+  ['Caribe', '#/buscar?region=Caribe', 'palmera'], ['Europa y exóticos', '#/buscar?region=Europa', 'edificio'],
   ['Brasil y Sudamérica', '#/buscar?region=Sudam%C3%A9rica', 'sol'], ['Argentina', '#/buscar?region=Argentina', 'montana'],
-  ['Ofertas', '#/buscar?cat=Travel%20Sale', 'etiqueta'],
-  ['El Paper', '#/revista', 'diario'],
 ];
+const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['El Paper', '#/revista', 'diario']];
+const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)]]; // cómo viajar / a dónde
 function pintarEncabezado() {
   const h = location.hash || '#/';
   const n = carrito.length;
@@ -119,6 +123,7 @@ function pintarEncabezado() {
     <div class="enc-1">
       <a href="#/" class="logo" aria-label="DeTurista, inicio"><span class="sr">DeTurista</span></a>
       <div class="enc-acc">
+        ${EXTRAS.map(([t, u, i]) => `<a href="${u}" class="solo-esc">${ic(i)} ${t}</a>`).join('')}
         <a href="#/sucursales" class="solo-esc">${ic('sucursal')} Sucursales</a>
         <a href="#/contacto" class="solo-esc">${ic('tel')} Contacto</a>
         <a href="${WA('Hola, quiero consultar por un viaje')}" target="_blank" rel="noopener" class="wa-top solo-esc">${ic('whatsapp')} WhatsApp</a>
@@ -127,29 +132,29 @@ function pintarEncabezado() {
       </div>
     </div>
     <nav class="pestanas" aria-label="Tipos de viaje">
-      ${PESTANAS.map(([t, u, i]) => `<a href="${u}" class="${h === u || (u.includes('?') && h.startsWith(u + '&')) ? 'activa' : ''}">${ic(i, 'ch')}${t}</a>`).join('')}
+      ${GRUPOS.map(([g, ls]) => `<div class="pe-grupo" role="group" aria-label="${g}"><span aria-hidden="true">${g}</span>${ls.map(([t, u, i]) => { const act = h === u || (u.includes('?') && h.startsWith(u + '&')); return `<a href="${u}" ${act ? 'class="activa" aria-current="page"' : ''}>${ic(i, 'ch')}${t}</a>`; }).join('')}</div>`).join('')}
     </nav>
   </div>`;
 }
 function pintarPie() {
   const reg = REGIONES.map(r => `<li><a href="#/buscar?region=${encodeURIComponent(r)}">${NOMBRE_REGION[r] || r}</a></li>`).join('');
-  const top = [...new Set(P.flatMap(p => p.destinos))].slice(0, 6).map(d => `<li><a href="#/buscar?q=${encodeURIComponent(d)}">${esc(d)}</a></li>`).join('');
+  const top = ['Punta Cana', 'Río de Janeiro', 'Bariloche', 'Cancún', 'París', 'Estambul'].filter(d => filtrar({ q: d }).length).map(d => `<li><a href="#/buscar?q=${encodeURIComponent(d)}">${esc(d)}</a></li>`).join('');
   document.getElementById('pie').innerHTML = `
-  <div class="envase">
+  <div class="pie-borde" id="pie-borde"></div><div class="envase">
     <div class="cols">
       <div><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p style="max-width:280px">Viajes resueltos para que solo disfrutes. Te acompañamos antes, durante y después del viaje.</p></div>
       <div><h4>Regiones</h4><ul>${reg}</ul></div>
       <div><h4>Destinos</h4><ul>${top}</ul></div>
-      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/revista">El Paper, la revista</a></li><li><a href="#/ayuda/quienes-somos">Quiénes somos</a></li><li><a href="#/ayuda/giftcards">Giftcards</a></li></ul></div>
+      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/revista">El Paper, la revista</a></li><li><a href="#/ayuda/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#/ayuda/preguntas-frecuentes">Preguntas frecuentes</a></li><li><a href="#/ayuda/arrepentimiento">Botón de arrepentimiento</a></li><li><a href="#/ayuda/terminos">Términos y condiciones</a></li><li><a href="#/ayuda/defensa-del-consumidor">Defensa del consumidor</a></li></ul></div>
     </div>
-    <div class="legal"><span>© 2026 DeTurista · Legajo EVT a completar</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
+    <div class="legal"><span>© 2026 DeTurista · Aterrizando S.A. · Leg. 16952 · CUIT 30-71486922-8</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
   </div>`;
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -225,12 +230,15 @@ function home() {
   const grupales = P.filter(p => p.categorias.includes('Salidas Grupales') && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9')).slice(0, 8);
   const arg = P.filter(p => p.region === 'Argentina' && proxima(p)).slice(0, 8);
   const pestH = ['Caribe', 'Europa', 'Sudamérica'];
-  const enCat = c => P.filter(p => p.categorias.includes(c)).length; const f0 = (l, n = 0) => (FOTOS[l] || [])[n];
+  const enCat = c => filtrar({ cat: c }).length; const f0 = (l, n = 0) => (FOTOS[l] || [])[n];
   const slides = [
     { foto: f0('Capadocia', 4), corto: 'Solo disfrutá', pildoras: ['Vuelo', 'Hotel', 'Traslados', 'En cuotas'], titulo: 'Viajes resueltos para que solo disfrutes', texto: 'Con un asesor que te acompaña de principio a fin.', cta: 'Ver paquetes', href: '#/buscar' },
     { foto: f0('Aruba'), corto: 'Travel Sale', pildoras: ['Campaña activa', plural(enCat('Travel Sale'), 'paquete', 'paquetes')], titulo: 'Travel Sale', texto: 'Todos los viajes de la campaña, en un solo lugar.', cta: 'Ver ofertas', href: '#/buscar?cat=Travel%20Sale' },
     { foto: f0('Bariloche'), corto: 'Argentina en 12 cuotas', pildoras: ['Sin interés', plural(enCat('Argentina en 12 cuotas sin interés'), 'escapada', 'escapadas')], titulo: 'Argentina en <span class="n-p">12</span> cuotas', texto: 'Escapadas en pesos, sin interés.', cta: 'Ver escapadas', href: '#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s' },
+    { foto: f0('Punta Cana', 1), corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
     { foto: f0('Estambul', 1), corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
+    { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
+    { foto: f0('El Calafate', 1), corto: 'El Paper', pildoras: ['La revista'], titulo: 'El glaciar que se rompe solo', texto: 'Cosas para saber antes de ir. Empezá por el Perito Moreno.', cta: 'Leer la nota', href: '#/revista/perito-moreno' },
   ];
   const html = `
   ${V.portada(slides, buscadorHTML())}
@@ -250,16 +258,18 @@ function home() {
   ${V.regiones()}
 
   <section class="vitrina" id="grupales"><div class="v-fondo"></div><div class="envase">
-    <div class="cab-seccion"><div><p class="volanta">Con fecha de salida</p><h2 class="titulo-k">Salidas grupales</h2></div><a class="enlace" href="#/buscar?cat=Salidas%20Grupales">Ver las ${P.filter(p => p.categorias.includes('Salidas Grupales')).length} ${ic('flecha', 'ch')}</a></div>
+    <div class="cab-seccion"><div><p class="volanta">Con fecha de salida</p><h2 class="titulo-k">Salidas grupales</h2></div><a class="enlace" href="#/buscar?cat=Salidas%20Grupales">Ver las ${enCat('Salidas Grupales')} ${ic('flecha', 'ch')}</a></div>
     ${V.flujo('fl-grupales', grupales, 'foto')}
   </div></section>
 
   ${RV.inicio()}
 
+  ${GC.inicio()}
+
   <section class="tranqui"><div class="tq-foto">${imagen(f0('San Martin de los Andes') || f0('Bariloche', 1), '(max-width:900px) 100vw, 50vw')}</div>
     <div class="tq-txt"><h2 class="titulo-k">Viajá<br>tranquilo</h2>
       <dl><div><dt>Un asesor de principio a fin</dt><dd>Una persona real arma tu viaje y te acompaña hasta que volvés.</dd></div>
-      <div><dt>Sucursales en todo el país</dt><dd>CABA, Córdoba, Mendoza, Salta, La Plata, Paraná y Tortuguitas. <a class="enlace" href="#/sucursales">Ver la tuya</a></dd></div>
+      <div><dt>Sucursales en todo el país</dt><dd>CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza, entre otras. <a class="enlace" href="#/sucursales">Ver la tuya</a></dd></div>
       <div><dt>Seña hoy, el resto antes de viajar</dt><dd>Reservás tu lugar y pagás lo que falta en cuotas.</dd></div>
       <div><dt>Pagás como te quede mejor</dt><dd>Online con Mercado Pago, por transferencia o en la sucursal.</dd></div></dl></div></section>
 
@@ -283,7 +293,7 @@ function home() {
 }
 
 function filtrar(q) {
-  let r = P.slice();
+  let r = P.filter(p => proxima(p) || !p.destinos.some(d => /^eventos/i.test(d))); // un recital sin fechas ya pasó
   if (q.region) r = r.filter(p => p.region === q.region);
   if (q.cat) r = r.filter(p => p.categorias.includes(q.cat));
   if (q.q) { const t = quitarTildes(q.q); r = r.filter(p => quitarTildes(p.titulo + ' ' + p.destinos.join(' ') + ' ' + p.region).includes(t)); }
@@ -299,13 +309,13 @@ function filtrar(q) {
   if (o === 'fecha') r.sort((a, b) => ((proxima(a) || {}).fecha || '9').localeCompare((proxima(b) || {}).fecha || '9'));
   if (o === 'noches') r.sort((a, b) => (nRango(a)[0] || 99) - (nRango(b)[0] || 99));
   if (o === 'rec') r.sort((a, b) => (salidasVigentes(b).length ? 1 : 0) - (salidasVigentes(a).length ? 1 : 0));
-  return r;
+  return [...r.filter(proxima), ...r.filter(p => !proxima(p))]; // lo que no tiene fechas, al final
 }
 function listado(q) {
   const r = filtrar(q);
   const titulo = q.cat || (q.region ? (NOMBRE_REGION[q.region] || q.region) : q.q ? `Viajes a ${q.q.trim().replace(/(^|\s)\S/g, x => x.toUpperCase())}` : 'Todos los paquetes');
   paxBuscado = +q.pax || 0;
-  const base = filtrar({ region: q.region, cat: q.cat, q: q.q });
+  const base = filtrar({ region: q.region, cat: q.cat, q: q.q }); const seccion = V.seccion(q, filtrar({ region: q.region, cat: q.cat }));
   const cuenta = (k, f) => filtrar({ ...q, [k]: '' }).filter(f).length;
   const link = (cambios) => { const n = { ...q, ...cambios }; for (const k in n) if (!n[k]) delete n[k]; return '#/buscar?' + new URLSearchParams(n); };
   const precios = base.map(p => desde(p).ars).filter(Boolean); const pmax = precios.length ? Math.ceil(Math.max(...precios) / 50000) * 50000 : 0; const pmin = precios.length ? Math.floor(Math.min(...precios) / 50000) * 50000 : 0;
@@ -322,10 +332,11 @@ function listado(q) {
   if (items.length > 6) items.splice(6, 0, `<div class="ayuda-fila"><div><b>¿No encontrás lo que buscás?</b><div class="chico suave">Un asesor te arma el viaje a medida, sin costo.</div></div><a class="boton wa chico" href="${WA('Hola, estoy buscando ' + titulo)}" target="_blank" rel="noopener">${ic('whatsapp')} Hablar con un asesor</a></div>`);
   $app.innerHTML = `
   <div class="barra-busqueda"><div class="envase"><button class="busq-resumen" aria-expanded="false">${ic('buscar')}<span><b>${esc(q.region ? NOMBRE_REGION[q.region] || q.region : q.q || 'Todos los destinos')}</b><small>${q.mes ? nombreMes(q.mes) : 'Cualquier fecha'} · ${plural(+q.pax || 2, 'persona', 'personas')}</small></span><em>Cambiar</em></button></div><div class="envase buscador">${buscadorHTML(q)}</div></div>
+  ${seccion}
   <div class="envase">
     <nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> › <a href="#/buscar">Paquetes</a>${q.region || q.cat || q.q ? ` › <span>${esc(titulo)}</span>` : ''}</nav>
     <div class="cab-listado">
-      <div><h1 class="titulo-k" style="font-size:clamp(34px,4vw,48px)">${esc(titulo)}</h1><p class="suave" style="margin:6px 0 0">${plural(r.length, 'paquete', 'paquetes')}${q.mes ? ` con salida en ${nombreMes(q.mes)}` : ''}</p></div>
+      <div>${seccion ? '' : `<h1 class="titulo-k" style="font-size:clamp(34px,4vw,48px)">${esc(titulo)}</h1>`}<p class="suave" style="margin:6px 0 0">${plural(r.length, 'paquete', 'paquetes')}${q.mes ? ` con salida en ${nombreMes(q.mes)}` : ''}</p></div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="boton borde chico solo-cel" data-accion="filtros">${ic('filtro')} Filtrar${aplicados.length ? ` (${aplicados.length})` : ''}</button>
         <label class="orden"><span class="solo-esc">Ordenar por</span><select data-orden aria-label="Ordenar por">${[['rec', 'Recomendados'], ['precio', 'Menor precio'], ['precio-', 'Mayor precio'], ['fecha', 'Salida más próxima'], ['noches', 'Menos noches']].map(([v, t]) => `<option value="${v}" ${(q.orden || 'rec') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -363,9 +374,11 @@ function ficha(id, q) {
   const p = porId[id]; if (!p) return noEncontrada();
   const sal = salidasVigentes(p); const d = p.descripcion || {};
   const meses = [...new Set(sal.map(s => mesDe(s.fecha)).filter(Boolean))];
-  let estado = { salida: +q.salida || (sal[0] && sal[0].id), mes: null, opcion: 0, hab: 'DOUBLE', habs: 1 };
+  const valor = s => (precioSalida(s) || {}).ars || Infinity; const mejorOp = s => s ? Math.max(0, s.opciones.findIndex(o => o.montos.DOUBLE && o.montos.DOUBLE.ars === valor(s))) : 0; // la ficha abre en el mismo precio que la card
+  const barata = sal.length ? sal.reduce((a, b) => valor(b) < valor(a) ? b : a) : null; const pedida = sal.find(s => s.id === +q.salida) || barata;
+  let estado = { salida: pedida && pedida.id, mes: null, opcion: mejorOp(pedida), hab: 'DOUBLE', habs: 1 };
   if (+q.pax) {
-    const mm = (sal.find(x => x.id === estado.salida)?.opciones[0] || {}).montos || {}; const n = +q.pax;
+    const mm = (sal.find(x => x.id === estado.salida)?.opciones[estado.opcion] || {}).montos || {}; const n = +q.pax;
     const justa = { 1: 'SINGLE', 3: 'TRIPLE' }[n];
     if (justa && mm[justa]) estado.hab = justa; else estado.habs = Math.min(4, Math.ceil(n / 2));
   }
@@ -388,7 +401,7 @@ function ficha(id, q) {
       <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}<span>${ic('pin')}${esc(ruta(p))}</span><span>${ic('avion')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
     </div>
   </div>
-  <div class="anclas"><div class="envase"><nav aria-label="Secciones del paquete">${[['resumen', 'Resumen'], (window.RECORRIDOS?.rutas || {})[p.id] ? ['recorrido', 'Mapa'] : null, d.itinerario ? ['itinerario', 'Itinerario'] : null, ['salidas', 'Fechas y precios'], ['hoteles', 'Hoteles'], ['vuelos', 'Vuelos'], ['incluye', 'Qué incluye'], ['info', 'Info importante'], d.pagos ? ['pagos', 'Cómo se paga'] : null].filter(Boolean).map(([a, t]) => `<a href="#/paquete/${p.id}" data-ancla="${a}">${t}</a>`).join('')}</nav></div></div>
+  <div class="anclas"><div class="envase"><nav aria-label="Secciones del paquete">${[['resumen', 'Resumen'], VJ.conMapa(p) ? ['recorrido', 'Mapa'] : null, d.itinerario ? ['itinerario', 'Itinerario'] : null, ['salidas', 'Fechas y precios'], ['hoteles', 'Hoteles'], ['vuelos', 'Vuelos'], ['incluye', 'Qué incluye'], ['info', 'Info importante'], d.pagos ? ['pagos', 'Cómo se paga'] : null].filter(Boolean).map(([a, t]) => `<a href="#/paquete/${p.id}" data-ancla="${a}">${t}</a>`).join('')}</nav></div></div>
   <div class="envase ficha">
     <div>
       <section class="bloque" id="resumen"><h2>Resumen</h2>
@@ -423,10 +436,10 @@ function ficha(id, q) {
     if (!sal.length) { el.innerHTML = `<p class="suave">Este paquete no tiene salidas publicadas ahora. Consultá próximas fechas con un asesor.</p><a class="boton wa chico" target="_blank" rel="noopener" href="${WA('Hola, quiero fechas para ' + p.titulo)}">${ic('whatsapp')} Consultar fechas</a>`; return; }
     const delMes = sal.filter(s => mesDe(s.fecha) === estado.mes);
     el.innerHTML = `${meses.length > 1 ? `<div class="meses" role="group" aria-label="Mes de salida">${meses.map(m => { const ss = sal.filter(s => mesDe(s.fecha) === m); const mn = Math.min(...ss.map(s => (precioSalida(s) || {}).ars || Infinity)); return `<button class="mes ${m === estado.mes ? 'activo' : ''}" data-mes="${m}" aria-pressed="${m === estado.mes}"><b>${nombreMes(m)}</b><span class="${mn === minGlobal ? 'barato' : ''}">desde ${ars(mn)}</span></button>`; }).join('')}</div>` : ''}
-      <div class="fechas">${delMes.map(s => { const pr = precioSalida(s); return `<button class="fecha ${s.id === estado.salida ? 'activa' : ''}" data-salida="${s.id}" aria-pressed="${s.id === estado.salida}"><span class="dia">${fechaLarga(s.fecha)}</span><span class="mini suave">Vuelve ${fechaCorta(s.vuelta)}</span><span class="pr ${pr && pr.ars === minGlobal ? 'barato' : ''}">${pr ? ars(pr.ars) : 'Consultar'}</span>${s.lugares && s.lugares <= 6 ? `<span class="lug">Quedan ${s.lugares} lugares</span>` : ''}</button>`; }).join('')}</div>
+      <div class="fechas">${delMes.map(s => { const pr = precioSalida(s); return `<button class="fecha ${s.id === estado.salida ? 'activa' : ''}" data-salida="${s.id}" aria-pressed="${s.id === estado.salida}"><span class="dia">${fechaLarga(s.fecha)}</span><span class="mini suave">Vuelve ${fechaCorta(s.vuelta)}</span><span class="pr ${pr && pr.ars === minGlobal ? 'barato' : ''}">${pr ? ars(pr.ars) : 'Consultar'}</span></button>`; }).join('')}</div>
       <p class="mini suave" style="margin:12px 0 0">Precio por persona en base doble. ${sal.length} salidas publicadas.</p>`;
-    el.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => { estado.mes = b.dataset.mes; const pri = sal.find(s => mesDe(s.fecha) === estado.mes); if (pri) { estado.salida = pri.id; estado.opcion = 0; } todo(); document.querySelector(`[data-mes="${estado.mes}"]`)?.focus(); });
-    el.querySelectorAll('[data-salida]').forEach(b => b.onclick = () => { estado.salida = +b.dataset.salida; estado.opcion = 0; todo(); });
+    el.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => { estado.mes = b.dataset.mes; const pri = sal.filter(s => mesDe(s.fecha) === estado.mes).reduce((a, b) => !a || valor(b) < valor(a) ? b : a, null); if (pri) { estado.salida = pri.id; estado.opcion = mejorOp(pri); } todo(); document.querySelector(`[data-mes="${estado.mes}"]`)?.focus(); });
+    el.querySelectorAll('[data-salida]').forEach(b => b.onclick = () => { estado.salida = +b.dataset.salida; estado.opcion = mejorOp(sActual()); todo(); });
   };
   const pintarHot = () => {
     const s = sActual(); const el = document.getElementById('hot');
@@ -474,7 +487,7 @@ function ficha(id, q) {
     barra.innerHTML = `<div><div class="et">${fechaCorta(s.fecha)} · total ${plural(pers, 'persona', 'personas')}</div><div class="monto">${ars(total)}</div></div><a class="boton wa-ic" target="_blank" rel="noopener" href="${WA(texto)}" aria-label="Consultar por WhatsApp">${ic('whatsapp')}</a>${p.se_compra ? `<button class="boton primario chico" data-elegir>Reservar</button>` : `<a class="boton primario chico" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar</a>`}`;
     MOV.total?.(caja, barra);
     document.getElementById('caja-vivo').textContent = `Total ${plural(pers, 'persona', 'personas')}: ${ars(total)}`;
-    caja.querySelector('#c-sal').onchange = e => { estado.salida = +e.target.value; estado.opcion = 0; estado.mes = mesDe(sActual().fecha); todo(); };
+    caja.querySelector('#c-sal').onchange = e => { estado.salida = +e.target.value; estado.opcion = mejorOp(sActual()); estado.mes = mesDe(sActual().fecha); todo(); };
     const cop = caja.querySelector('#c-op'); if (cop) cop.onchange = e => { estado.opcion = +e.target.value; pintarHot(); pintarCaja(); };
     caja.querySelector('#c-hab').onchange = e => { estado.hab = e.target.value; pintarCaja(); };
     caja.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { estado.habs = Math.max(1, Math.min(4, estado.habs + +b.dataset.h)); pintarCaja(); });
@@ -493,7 +506,7 @@ function ficha(id, q) {
   todo(); VJ.activarMapa($app, p); VJ.activarDias($app);
   $app.querySelectorAll('[data-ancla]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.ancla).scrollIntoView({ behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); }));
   const secs = [...$app.querySelectorAll('section.bloque')];
-  const obs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) $app.querySelectorAll('[data-ancla]').forEach(a => a.classList.toggle('activa', a.dataset.ancla === e.target.id)); }, { rootMargin: '-45% 0px -50% 0px' });
+  const obs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) $app.querySelectorAll('[data-ancla]').forEach(a => { const si = a.dataset.ancla === e.target.id; a.classList.toggle('activa', si); if (si) { const n = a.closest('nav'), c = n.scrollWidth > n.clientWidth ? n : n.parentElement; c.scrollTo({ left: c.scrollLeft + a.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - a.offsetWidth) / 2, behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach(s => obs.observe(s));
 }
 
@@ -636,12 +649,14 @@ function listo() {
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton wa" target="_blank" rel="noopener" href="${WA('Hola, hice la reserva ' + u.nro)}">${ic('whatsapp')} Escribirle a mi asesor</a><a class="boton borde" href="#/">Volver al inicio</a></div>
   </div></div>`;
 }
-const SUCURSALES = ['CABA', 'Córdoba', 'Mendoza', 'Salta', 'La Plata', 'Paraná', 'Tortuguitas'];
+/* direcciones publicadas en deturista.com; Salta y Tortuguitas no figuran ahí */
+const DIRECCION = { CABA: 'Av. Córdoba 1801/07, esquina Callao', Pilar: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', 'La Plata': 'Diagonal 74 n.º 1648, entre 49 y 50', 'Córdoba': 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', 'Paraná': 'Shopping Paso del Paraná, local 86. Todos los días de 10 a 21', Mendoza: 'General Espejo 143, Ciudad de Mendoza' };
+const SUCURSALES = ['CABA', 'Pilar', 'La Plata', 'Córdoba', 'Paraná', 'Mendoza', 'Salta', 'Tortuguitas'];
 function sucursales() {
-  $app.innerHTML = `<div class="envase pagina"><p class="volanta">Atención en persona</p><h1 class="titulo-k" style="font-size:52px;margin-bottom:8px">Sucursales</h1><p class="suave" style="max-width:620px">Vení a armar tu viaje con un asesor. Las direcciones, horarios y teléfonos se completan con la API.</p>
-    <div class="tarjetas-3" style="margin-top:24px">${SUCURSALES.map(s => `<div class="bloque" style="margin:0"><div style="display:flex;gap:12px;align-items:center">${ic('sucursal', 'g')}<h3>${s}</h3></div><p class="chico suave" style="margin:10px 0 14px">Dirección y horario a completar.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="boton borde chico" href="#/contacto?sucursal=${encodeURIComponent(s)}">${ic('mail', 'ch')} Escribir</a><a class="boton wa chico" target="_blank" rel="noopener" href="${WA('Hola, quiero ir a la sucursal ' + s)}">${ic('whatsapp', 'ch')} WhatsApp</a></div></div>`).join('')}</div></div>`;
+  $app.innerHTML = `<div class="envase pagina"><p class="volanta">Atención en persona</p><h1 class="titulo-k" style="font-size:52px;margin-bottom:8px">Sucursales</h1><p class="suave" style="max-width:620px">Vení a armar tu viaje con un asesor. También atendemos en el <a class="enlace" href="tel:08102202222">0810 220 2222</a>, de lunes a viernes de 9 a 20 y los sábados de 9 a 18.</p>
+    <div class="tarjetas-3" style="margin-top:24px">${SUCURSALES.map(s => `<div class="bloque" style="margin:0"><div style="display:flex;gap:12px;align-items:center">${ic('sucursal', 'g')}<h3>${s}</h3></div><p class="chico suave" style="margin:10px 0 14px">${DIRECCION[s] || 'Dirección a confirmar: no figura en la web actual.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="boton borde chico" href="#/contacto?sucursal=${encodeURIComponent(s)}">${ic('mail', 'ch')} Escribir</a><a class="boton wa chico" target="_blank" rel="noopener" href="${WA('Hola, quiero ir a la sucursal ' + s)}">${ic('whatsapp', 'ch')} WhatsApp</a></div></div>`).join('')}</div></div>`;
 }
-const AYUDA = { 'quienes-somos': ['Quiénes somos', 'La historia de DeTurista y quiénes te atienden.'], giftcards: ['Giftcards', 'Cómo se compra y cómo se usa una giftcard.'], 'preguntas-frecuentes': ['Preguntas frecuentes', 'Reservas, pagos, documentación, cambios y equipaje.'], arrepentimiento: ['Botón de arrepentimiento', 'El formulario para cancelar una compra online y sus plazos.'], terminos: ['Términos y condiciones', 'Las condiciones generales de contratación.'], 'defensa-del-consumidor': ['Defensa del consumidor', 'Los enlaces y datos de contacto oficiales.'] };
+const AYUDA = { 'quienes-somos': ['Quiénes somos', 'La historia de DeTurista y quiénes te atienden.'], 'preguntas-frecuentes': ['Preguntas frecuentes', 'Reservas, pagos, documentación, cambios y equipaje.'], arrepentimiento: ['Botón de arrepentimiento', 'El formulario para cancelar una compra online y sus plazos.'], terminos: ['Términos y condiciones', 'Las condiciones generales de contratación.'], 'defensa-del-consumidor': ['Defensa del consumidor', 'Los enlaces y datos de contacto oficiales.'] };
 function ayuda(k) {
   const [t, x] = AYUDA[k];
   $app.innerHTML = `<div class="envase pagina ayuda"><nav aria-label="Ayuda">${Object.entries(AYUDA).map(([i, [n]]) => `<a href="#/ayuda/${i}" ${i === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div><h1 class="titulo-k">${t}</h1><p class="bajada">${x}</p><p class="falta"><b>Falta el texto.</b> Lo pasa el equipo (o Legales) antes de publicar la web.</p><a class="boton oscuro" href="#/contacto">Hablar con un asesor ${ic('flecha', 'ch')}</a></div></div>`;
@@ -662,7 +677,7 @@ function contacto(q) {
     <aside class="resumen"><div class="caja" style="position:static"><h3>Otras formas</h3>
       <a class="boton wa ancho" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} WhatsApp</a>
       <a class="boton borde ancho" href="#/sucursales">${ic('sucursal')} Ir a una sucursal</a>
-      <p class="mini suave" style="margin:0">Teléfono, horarios y redes: a completar.</p></div></aside>
+      <p class="mini suave" style="margin:0"><a class="enlace" href="tel:08102202222">0810 220 2222</a>, de lunes a viernes de 9 a 20 y los sábados de 9 a 18. También en <a class="enlace" href="mailto:info@deturista.com">info@deturista.com</a>.</p></div></aside>
   </div></div>`;
   document.getElementById('f-cont').addEventListener('submit', e => { e.preventDefault(); if (!validar(e.target)) return; $app.querySelector('.bloque').innerHTML = `<div class="ok" role="status"><div class="circ">${ic('check')}</div><h2 tabindex="-1" class="titulo-k" style="font-size:40px">¡Gracias! Ya recibimos tu consulta</h2><p class="suave">Un asesor te escribe por mail o WhatsApp. (En la maqueta no se manda nada.)</p><a class="boton borde" href="#/">Volver al inicio</a></div>`; $app.querySelector('.ok h2').focus(); MOV.tilde?.($app.querySelector('.ok')); });
 }
@@ -689,7 +704,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-accion]'); if (!b) return;
-  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${PESTANAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/sucursales">${ic('sucursal')}Sucursales</a><a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Mi viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
+  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${GRUPOS.map(([g, ls]) => `<h3>${g}</h3>${ls.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}`).join('')}<h3>Más</h3>${EXTRAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/sucursales">${ic('sucursal')}Sucursales</a><a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Mi viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
   if (b.dataset.accion === 'filtros') {
     abrirHoja(`<div class="cab"><h2 class="titulo-k" style="font-size:32px">Filtrar</h2><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><div class="filtros" style="display:block;position:static;box-shadow:none;padding:0;max-height:none">${window._filtrosHTML}</div><button class="boton primario ancho" data-cerrar style="margin-top:12px;position:sticky;bottom:0">Ver ${plural(window._nRes || 0, 'paquete', 'paquetes')}</button>`);
     const h = document.getElementById('hoja'); h.querySelector('.panel').setAttribute('aria-label', 'Filtros');
@@ -701,13 +716,21 @@ document.addEventListener('click', e => {
 });
 function aviso(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
 
+/* el paisaje del pie acompaña a lo que se está mirando */
+let vuelta = Math.floor(Math.random() * SILUETAS.claves.length);
+function paisajePie(partes, q) {
+  const p = partes[0] === 'paquete' && porId[+partes[1]]; const t = quitarTildes(p ? p.titulo + ' ' + p.destinos.join(' ') : partes[0] === 'buscar' ? (q.q || '') : partes[1] || ''); const reg = p ? p.region : q.region;
+  const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', 'Sudamérica': 'rio', Argentina: 'patagonia' }[reg];
+  SILUETAS.poner(k || SILUETAS.claves[vuelta++ % SILUETAS.claves.length]);
+}
+
 /* ---------- router ---------- */
 function router() {
   const h = location.hash.slice(1) || '/';
   const [camino, qs] = h.split('?'); const q = Object.fromEntries(new URLSearchParams(qs || ''));
   const partes = camino.split('/').filter(Boolean);
   document.body.classList.remove('con-barra'); document.body.classList.toggle('en-compra', /^(compra|carrito)/.test(camino.replace(/^\//, ''))); cerrarHoja();
-  pintarEncabezado();
+  pintarEncabezado(); paisajePie(partes, q);
   if (!partes.length) home();
   else if (partes[0] === 'buscar') listado(q);
   else if (partes[0] === 'paquete') ficha(+partes[1], q);
@@ -716,16 +739,18 @@ function router() {
   else if (partes[0] === 'listo') listo();
   else if (partes[0] === 'sucursales') sucursales();
   else if (partes[0] === 'contacto') contacto(q);
+  else if (partes[0] === 'giftcards') GC.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
+  else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = { buscar: q.region ? `Viajes a ${NOMBRE_REGION[q.region] || q.region}` : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Reserva confirmada', sucursales: 'Sucursales', contacto: 'Contacto', ayuda: (AYUDA[partes[1]] || [])[0], revista: (RV.porNota[partes[1]] || {}).titulo || 'El Paper' }[partes[0]];
+  const t = { buscar: q.region ? `Viajes a ${NOMBRE_REGION[q.region] || q.region}` : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Reserva confirmada', sucursales: 'Sucursales', contacto: 'Contacto', giftcards: 'Giftcards', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'El Paper' }[partes[0]];
   document.title = (t ? t + ' · ' : '') + 'DeTurista · maqueta';
   if (!window._mismoListado) { window.scrollTo({ top: 0, behavior: 'instant' }); $app.focus({ preventScroll: true }); }
   window._mismoListado = false;
 }
 if (!document.querySelector('.wa-flot')) document.body.insertAdjacentHTML('beforeend', `<a class="wa-flot" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}" aria-label="Escribinos por WhatsApp">${ic('whatsapp')}</a>`);
-pintarPie();
+pintarPie(); SILUETAS.pie(document.getElementById('pie-borde'));
 new IntersectionObserver(([e]) => document.querySelector('.wa-flot').classList.toggle('oculto', e.isIntersecting)).observe(document.getElementById('pie'));
 let yAntes = 0; const verWa = () => { const baja = scrollY > yAntes + 4, sube = scrollY < yAntes - 4; if (scrollY < 420 || baja) document.body.classList.add('arriba'); else if (sube) document.body.classList.remove('arriba'); yAntes = scrollY; }; // en el celular aparece al subir, para no tapar lo que se lee
 addEventListener('scroll', verWa, { passive: true }); verWa();

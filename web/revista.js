@@ -115,7 +115,7 @@ const NOTAS = [
 ];
 const porNota = Object.fromEntries(NOTAS.map(n => [n.id, n]));
 const url = n => `#/revista/${n.id}`;
-const cabezal = () => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo">El Paper</a><p>Para leer antes de viajar</p></div></div>`;
+const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo">El Paper</a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="El Paper">${[['notas', 'Notas', '#/revista'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
 const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}" style="--t:${n.tono}">${im(n.tapa, tam || '(max-width:900px) 100vw, 40vw')}<div><p class="ceja">${n.seccion} · ${esc(n.lugar)}</p><h3>${n.titulo}</h3><p class="pp-b">${n.bajada}</p></div></a>`;
 
 function indice() {
@@ -133,5 +133,5 @@ function pagina(id) {
 }
 const inicio = () => `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo">El Paper</h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-trio">${nota(NOTAS[2], 'tapa')}${nota(NOTAS[3], 'color')}${nota(NOTAS[4], 'noche')}</div></div></section>`;
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
-return { indice, pagina, inicio, deViaje, NOTAS, porNota };
+return { cabezal, indice, pagina, inicio, deViaje, NOTAS, porNota };
 };
