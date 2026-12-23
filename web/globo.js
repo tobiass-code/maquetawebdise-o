@@ -10,10 +10,10 @@ const TOTAL = new Set(LUGARES.flatMap(x => x.ps.map(p => p.id))).size;
 const MONU = { Paris: 'eiffel', 'París': 'eiffel', 'Río de Janeiro': 'cristo', 'Buenos Aires': 'obelisco', Estambul: 'mezquita', Roma: 'coliseo', 'El Cairo': 'piramides', Cairo: 'piramides', Tokio: 'torii', Kioto: 'torii', 'Punta Cana': 'palmera', Londres: 'bigben', 'Nueva York': 'libertad', 'El Calafate': 'glaciar' };
 const conMonu = LUGARES.filter(x => MONU[x.n] || MONU[x.l]).filter((x, i, a) => a.findIndex(y => (MONU[y.n] || MONU[y.l]) === (MONU[x.n] || MONU[x.l])) === i);
 
-const marco = (tit) => `<section class="gl"><div class="envase gl-in"><div class="gl-txt"><${tit} class="titulo-k">El mundo, <br>en ${LUGARES.length} destinos</${tit}><p class="gl-baj">Girá el globo y tocá un punto. Hay ${plural(TOTAL, 'paquete', 'paquetes')} con salidas.</p>
+const marco = (tit) => `<section class="gl"><div class="envase gl-in"><div class="gl-txt"><${tit} class="titulo-k">Buscá en <br>el mapa</${tit}><p class="gl-baj">Girá el globo y tocá un punto para ver los viajes que pasan por ahí. Hay ${plural(TOTAL, 'paquete', 'paquetes')} con salidas.</p>
     <label class="gl-sel"><span>Ir a un destino</span><select><option value="">Elegir</option>${LUGARES.map((x, i) => `<option value="${i}">${esc(x.n)} (${x.ps.length})</option>`).join('')}</select></label>
     <div class="gl-panel" aria-live="polite"><div class="gl-atajos">${conMonu.map(x => `<button class="chip" data-lugar="${LUGARES.indexOf(x)}">${esc(x.n)}</button>`).join('')}</div></div></div>
-    <div class="gl-lienzo"><p class="gl-carga">Cargando el globo…</p><div class="gl-rotulos" aria-hidden="true"></div></div></div></section>`;
+    <div class="gl-lienzo"><p class="gl-carga">Cargando el mapa…</p><div class="gl-rotulos" aria-hidden="true"></div></div></div></section>`;
 const inicio = () => marco('h2'); const pagina = app => { app.innerHTML = marco('h1'); activar(app); };
 const panel = x => { const f = (FOTOS[x.n] || FOTOS[x.l] || [])[0]; return `<div class="gl-ficha">${f ? `<div class="gl-foto">${imagen(f, '420px')}</div>` : ''}<h3>${esc(x.n)}</h3><ul>${x.ps.slice(0, 4).map(p => `<li><a href="${urlP(p)}"><span>${esc(p.titulo)}</span><b>${desde(p).ars ? `<small>desde</small> ${ars(desde(p).ars)}` : 'Consultar'}</b></a></li>`).join('')}</ul>${x.ps.length > 4 ? `<p class="mini">Y ${x.ps.length - 4} más que pasan por acá.</p>` : ''}<button class="enlace" data-volver>Ver todo el mundo</button></div>`; };
 
@@ -47,7 +47,7 @@ function activar(raiz) {
   const el = raiz.querySelector('.gl'); if (!el) return; const caja = el.querySelector('.gl-lienzo'), pn = el.querySelector('.gl-panel'), sel = el.querySelector('select'), rot = el.querySelector('.gl-rotulos'); const vacio = pn.innerHTML; let ir = null, elegido = -1;
   const mostrar = i => { elegido = i; el.classList.toggle('elegido', i >= 0); pn.innerHTML = i < 0 ? vacio : panel(LUGARES[i]); sel.value = i < 0 ? '' : i; ir?.(i); if (i >= 0 && !quieto()) pn.firstElementChild.animate({ opacity: [0, 1], transform: ['translateY(16px)', 'none'] }, { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
   sel.onchange = () => mostrar(sel.value === '' ? -1 : +sel.value); pn.onclick = e => { const b = e.target.closest('[data-lugar]'); if (b) mostrar(+b.dataset.lugar); if (e.target.closest('[data-volver]')) { mostrar(-1); sel.focus({ preventScroll: true }); } };
-  const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); traer().then(T => el.isConnected && (ir = escena(T, caja, rot, mostrar, () => elegido), elegido >= 0 && ir(elegido))).catch(() => { caja.querySelector('.gl-carga').textContent = 'No se pudo cargar el globo. Elegí el destino de la lista.'; }); }, { rootMargin: '500px' }); io.observe(caja);
+  const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); traer().then(T => el.isConnected && (ir = escena(T, caja, rot, mostrar, () => elegido), elegido >= 0 && ir(elegido))).catch(() => { caja.querySelector('.gl-carga').textContent = 'No pudimos cargar el mapa. Elegí el destino de la lista.'; }); }, { rootMargin: '500px' }); io.observe(caja);
 }
 let soltar = null; const limpiar = () => soltar?.();
 function escena(T, caja, rot, mostrar) {

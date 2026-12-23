@@ -1,7 +1,7 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
 window.VITRINA = h => {
-const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
+const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dos = n => String(n).padStart(2, '0');
@@ -9,10 +9,10 @@ const dos = n => String(n).padStart(2, '0');
 /* ---------- cards ---------- */
 const datos3 = p => { const d = desde(p), px = proxima(p), n = salidasVigentes(p).length; return [[textoNoches(p).replace(/ noches?$/, ''), /^1$/.test(p.noches) ? 'Noche' : 'Noches'], px && px.fecha ? [fechaCorta(px.fecha), 'Sale'] : null, n > 1 ? [n, 'Salidas'] : null, d.cuotas > 1 ? [d.cuotas, 'Cuotas, hasta'] : null].filter(x => x && x[0]).slice(0, 3); };
 const tres = p => `<dl class="tres">${datos3(p).map(([v, t]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const precio = p => { const d = desde(p); if (!proxima(p)) return `<div class="pre"><b>Consultá fechas</b><small>Sin salidas publicadas</small></div>`; return `<div class="pre"><small>Por persona en base doble, desde</small><b>${ars(d.ars)}</b>${d.usd ? `<small>o ${usd(d.usd)} en efectivo</small>` : ''}</div>`; };
+const precio = p => { const d = desde(p); if (!proxima(p)) return `<div class="pre"><b>Consultá fechas</b><small>Sin salidas publicadas</small></div>`; return `<div class="pre"><small>${baseDe(p)}, desde</small><b>${ars(d.ars)}</b>${d.usd ? `<small>o ${usd(d.usd)} en efectivo</small>` : ''}</div>`; };
 const fotoCard = (p, tam, cls = '') => { const f = fotoDe(p); return `<div class="foto reg-${p.region} ${f ? 'con-foto' : ''} ${cls}">${imagen(f, tam)}<div class="marcas">${avisos(p).slice(0, 2).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}</div>${f ? '' : `<span class="nombre" aria-hidden="true">${esc(lugar(p))}</span>`}</div>`; };
 const trae = (p, n = 3) => { const i = iconosIncluye(p); return `<ul class="trae" aria-label="Incluye">${i.slice(0, n).map(([k, t]) => `<li>${ic(k, 'ch')}${t}</li>`).join('')}${i.length > n ? `<li class="mas-inc" title="${i.slice(n).map(x => x[1]).join(', ')}">+${i.length - n}<span class="solo-lector"> ${i.slice(n).map(x => x[1]).join(', ')}</span></li>` : ''}</ul>`; };
-const masInfo = (p, t = 'Más info') => `<button class="boton oscuro chico" data-salidas="${p.id}" aria-label="${t}: ver las salidas de ${esc(p.titulo)}">${t} ${ic('flecha', 'ch')}</button>`;
+const masInfo = (p, t = proxima(p) ? 'Ver salidas' : 'Consultar fechas') => `<button class="boton oscuro chico" data-salidas="${p.id}" aria-label="${t}: ${esc(p.titulo)}">${t} ${ic('flecha', 'ch')}</button>`;
 function tarjeta(p) {
   return `<article class="tarjeta">
     <a class="foto-link" href="${urlP(p)}" tabindex="-1" aria-hidden="true">${fotoCard(p, '(max-width:900px) 76vw, 300px')}</a>
@@ -33,7 +33,7 @@ function fila(p) {
       ${tres(p)}
       ${trae(p, 5)}
       <p class="mini suave sale-de">${ic('avion', 'ch')} Sale desde ${esc(p.ciudades_salida.join(', '))}</p></div>
-    <div class="lado">${precio(p)}${cuotasDe(p) ? `<span class="cuo">${cuotasDe(p)}</span>` : ''}${masInfo(p, n ? `Ver ${plural(n, 'salida', 'salidas')}` : 'Más info')}</div></article>`;
+    <div class="lado">${precio(p)}${cuotasDe(p) ? `<span class="cuo">${cuotasDe(p)}</span>` : ''}${masInfo(p, n ? `Ver ${plural(n, 'salida', 'salidas')}` : undefined)}</div></article>`;
 }
 
 /* ---------- la card que cambia por sus salidas ---------- */
@@ -46,8 +46,8 @@ function panelSalidas(p) {
     <div class="cambio-cuerpo">
       <header><div><p class="volanta">${sal.length ? 'Elegí cuándo salís' : 'Sin fechas publicadas'}</p><h4 class="titulo-k">${sal.length ? plural(sal.length, 'salida', 'salidas') : 'Consultá fechas'}</h4></div><button class="redondo" data-volver aria-label="Volver a las cards">${ic('cerrar')}</button></header>
       ${sal.length > 4 ? `<div class="c-atajos">${isFinite(min) ? `<button class="chip c-min" data-a-min>Menor precio: ${ars(min)}</button>` : ''}${meses.length > 1 ? meses.map(m => `<button class="chip" data-a-mes="${m}">${m ? nombreMes(m).replace(/ 20(..)$/, " ’$1") : 'A confirmar'}</button>`).join('') : ''}</div>` : ''}
-      <div class="cambio-lista" tabindex="0" role="group" aria-label="Fechas de salida">${meses.map(m => `<div class="c-mes" data-mes="${m}"><h5>${m ? nombreMes(m) : 'Fecha a confirmar'}</h5><div class="c-fechas">${sal.filter(s => mesDe(s.fecha) === m).map(s => { const pr = precioSalida(s); return `<a href="${pase(s)}" class="c-fecha ${pr && pr.ars === min && sal.length > 1 ? 'mejor' : ''}"><span class="c-dia"><b>${fechaLarga(s.fecha)}</b><small>${s.vuelta ? `vuelve ${fechaCorta(s.vuelta)}` : ''}</small></span><span class="c-pr">${pr ? ars(pr.ars) : 'Consultar'}${pr && pr.ars === min && sal.length > 1 ? '<small>Menor precio</small>' : ''}</span></a>`; }).join('')}</div></div>`).join('') || `<p class="suave">Este viaje no tiene salidas publicadas ahora. Un asesor te pasa las próximas.</p>`}</div>
-      <footer><p class="mini suave">Por persona en base doble.</p><a class="boton primario chico" href="${urlP(p)}">Ver el viaje completo ${ic('flecha', 'ch')}</a></footer>
+      <div class="cambio-lista" tabindex="0" role="group" aria-label="Fechas de salida">${meses.map(m => `<div class="c-mes" data-mes="${m}"><h5>${m ? nombreMes(m) : 'Fecha a confirmar'}</h5><div class="c-fechas">${sal.filter(s => mesDe(s.fecha) === m).map(s => { const pr = precioSalida(s); return `<a href="${pase(s)}" class="c-fecha ${pr && pr.ars === min && sal.length > 1 ? 'mejor' : ''}"><span class="c-dia"><b>${fechaLarga(s.fecha)}</b><small>${s.vuelta ? `vuelve ${fechaCorta(s.vuelta)}` : ''}</small></span><span class="c-pr">${pr ? ars(pr.ars) : 'Consultar'}${soloSingle(p, pr) ? '<small>en single</small>' : ''}${pr && pr.ars === min && sal.length > 1 ? '<small>Menor precio</small>' : ''}</span></a>`; }).join('')}</div></div>`).join('') || `<p class="suave">Ahora no hay salidas publicadas para este viaje. Un asesor te cuenta si hay fechas nuevas.</p>`}</div>
+      <footer><p class="mini suave">${sal.length ? notaBase(p) : ''}</p><a class="boton primario chico" href="${urlP(p)}">Ver el viaje completo ${ic('flecha', 'ch')}</a></footer>
     </div></section>`;
 }
 const conPaso = (f, foto, sigue) => {
@@ -146,7 +146,7 @@ function activarPortada(raiz) {
 function flujo(id, ps, tipo) {
   return `<div class="flujo ${tipo}" id="${id}" data-tipo="${tipo}" data-cambia aria-roledescription="carrusel">
     <div class="fl-escena">${ps.map((p, i) => tipo === 'blanca'
-    ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Más info: ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
+    ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
     ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div>` : ''}
     <div class="fl-mando">${flechas('Viaje anterior', 'Viaje siguiente')}<span class="fl-num" aria-live="polite"><b>1</b> de ${ps.length}</span></div></div>`;
@@ -166,7 +166,7 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
 
 /* ---------- 3 · regiones ---------- */
 const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', 'Sudamérica': '#23794A', Argentina: '#2A6FAE', 'Norteamérica': '#A8323E', Experiencias: '#A3195B' };
-const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Brasil y más, a pocas horas de vuelo.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.', 'Norteamérica': 'Parques, ciudades enormes y auroras.', Experiencias: 'Recitales, festivales y deporte, con el viaje armado.' };
+const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Playas de Brasil, Machu Picchu, Galápagos y más.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.', 'Norteamérica': 'Parques, ciudades enormes y auroras.', Experiencias: 'Recitales, festivales y deporte, con el viaje armado.' };
 const FONDO = { Caribe: ['Aruba', 'Punta Cana'], Europa: ['Santorini', 'Paris'], 'Sudamérica': ['Río de Janeiro', 'Búzios'], Argentina: ['El Calafate', 'Bariloche'], 'Norteamérica': ['Nueva York', 'Miami'], Experiencias: ['Eventos Musicales', 'Buenos Aires'] };
 /* en Experiencias la gente elige el show, no la ciudad */
 const corto = p => p.titulo.replace(/^paquete\s+/i, '').split(/\s+[-–]\s+|:\s/)[0];
@@ -184,7 +184,7 @@ function seccion(q, ps) {
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
     const meses = new Map(); ps.forEach(p => new Set(salidasVigentes(p).map(s => mesDe(s.fecha)).filter(Boolean)).forEach(m => meses.set(m, (meses.get(m) || 0) + 1)));
-    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Elegí cuándo.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}${PAUSAR}</div></div>
+    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Algunas salen con acompañante desde Argentina; en otras te espera un guía en destino. Fijate en cada viaje.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}${PAUSAR}</div></div>
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
   }
   if (!q.region && !q.cat) {
