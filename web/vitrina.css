@@ -248,3 +248,5 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 /* Caribe: el mar llega hasta la página y la espuma se funde con el blanco */
 .sec-reg.mar { background: #fff; } .sec-reg.mar .sec-foto { inset: 0; -webkit-mask: linear-gradient(#000 62%, transparent 97%); mask: linear-gradient(#000 62%, transparent 97%); } .sec-reg.mar .sec-foto::after { background: linear-gradient(90deg, rgba(4,58,66,.5), rgba(4,58,66,.12) 70%); } .sec-reg.mar .vid { object-position: 50% 12%; } .sec-reg.mar .envase { padding-top: 92px; }
 @media (max-width: 900px) { .sec-reg.mar .envase { padding-top: 34px; } .sec-reg.mar .sec-foto::after { background: rgba(4,58,66,.38); } }
+.sec-gru .vid-pausa { right: 12px; top: auto; bottom: 12px; }
+.gc-mini { display: none; } .gc-elige + section { margin-top: 40px; }

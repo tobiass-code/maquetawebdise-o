@@ -14,9 +14,10 @@ function pagina(app) {
   app.innerHTML = `<div class="gc-tapa"><div class="envase"><div><h1 class="titulo-k">Regalá <br>un viaje</h1><p class="bajada">Una giftcard se canjea por cualquier producto o servicio de DeTurista: paquetes, vuelos, excursiones.</p>
       <ol class="gc-pasos"><li><b>1</b>Elegís el monto y el diseño.</li><li><b>2</b>Pagás con Mercado Pago, en una o más cuotas.</li><li><b>3</b>Te llega un mail con el código para canjearla.</li></ol></div><div data-gc></div></div></div>
     <div class="envase gc-arma"><form id="f-gc" novalidate>
+      <div class="gc-elige"><div class="gc-mini" aria-hidden="true"><div data-gc></div><p id="gc-mini-t"></p></div>
       <section><h2 class="titulo-k">¿De cuánto?</h2><div class="gc-montos" role="group" aria-label="Monto">${MONTOS.map(m => `<button type="button" data-m="${m}"><b>USD ${miles(m)}</b><small>${ars(m * DOLAR)}</small></button>`).join('')}<label><small>Otro monto, desde USD 50</small><input id="gc-libre" type="number" min="50" step="1" inputmode="numeric" placeholder="USD"></label></div><p class="msj" id="gc-msj" role="alert" hidden>El mínimo es USD 50.</p></section>
       <section><h2 class="titulo-k">¿Con qué paisaje?</h2><div class="gc-dis" role="group" aria-label="Diseño">${S.claves.map(k => `<button type="button" data-k="${k}" style="--c:${COLOR[k]}"><span>${S.nombre(k)}</span>${S.svg(k)}</button>`).join('')}</div>
-        <div class="form" style="margin-top:18px"><div class="cp todo"><label for="gc-para">¿Para quién es? (opcional)</label><input id="gc-para" maxlength="24" placeholder="El nombre sale en la tarjeta"></div></div></section>
+        <div class="form" style="margin-top:18px"><div class="cp todo"><label for="gc-para">¿Para quién es? (opcional)</label><input id="gc-para" maxlength="24" placeholder="El nombre sale en la tarjeta"></div></div></section></div>
       <section><h2 class="titulo-k">Tus datos</h2><p class="suave" style="margin:0 0 14px">El código llega a este mail cuando se confirma el pago.</p><div class="form">
         <div class="cp"><label for="g1">Nombre</label><input id="g1" required autocomplete="given-name"></div><div class="cp"><label for="g2">Apellido</label><input id="g2" required autocomplete="family-name"></div>
         <div class="cp"><label for="g3">Mail</label><input id="g3" type="email" required autocomplete="email"></div><div class="cp"><label for="g4">Teléfono</label><input id="g4" type="tel" required autocomplete="tel"></div>
@@ -31,6 +32,7 @@ function pagina(app) {
   const q = s => app.querySelector(s);
   const pintar = () => {
     app.querySelectorAll('[data-gc]').forEach(x => { x.innerHTML = tarjeta(e.k, e.m, e.para); });
+    q('#gc-mini-t').innerHTML = `<b>USD ${miles(e.m)}</b>${ars(e.m * DOLAR)}${e.para ? `<br>Para ${esc(e.para)}` : ''}`;
     app.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', !e.libre && +b.dataset.m === e.m)); app.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === e.k)); q('.gc-montos label').classList.toggle('si', e.libre);
   };
   const resumen = () => {

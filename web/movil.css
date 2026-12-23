@@ -222,3 +222,11 @@
   .gc-tapa .gc { max-width: none; }
   .pie .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* giftcards: la tarjeta acompaña mientras se elige el monto, el paisaje y el nombre */
+@media (max-width: 900px) {
+  .gc-mini { display: flex; align-items: center; gap: 14px; position: sticky; top: 56px; z-index: 20; background: #fff; border-bottom: 1px solid var(--borde); margin: -28px -16px 20px; padding: 10px 16px; }
+  .gc-mini > div { flex: 0 0 112px; } .gc-mini .gc { border-radius: 9px; box-shadow: none; max-width: none; }
+  .gc-mini > p { margin: 0; font-size: 14px; color: var(--gris); } .gc-mini > p b { display: block; font: 400 28px/1 Knockout, Impact, sans-serif; color: var(--negro); }
+  .gc-elige .gc-montos, .gc-elige .gc-dis, .gc-elige input { scroll-margin-top: 170px; } .gc-elige + section { margin-top: 30px; }
+}

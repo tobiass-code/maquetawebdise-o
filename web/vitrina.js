@@ -87,7 +87,7 @@ const video = k => k ? `<video class="vid" muted loop playsinline preload="none"
 const PAUSAR = `<button class="vid-pausa redondo" aria-label="Pausar el video" hidden></button>`;
 function activarVideos(raiz) {
   const red = navigator.connection; if (quieto() || red?.saveData || /2g|3g/.test(red?.effectiveType || '')) return;
-  raiz.querySelectorAll('video[data-video]').forEach(v => { const enHero = v.closest('.r-fondo'), b = v.parentElement.parentElement.querySelector('.vid-pausa'); let ve = false, para = false; v.muted = true;
+  raiz.querySelectorAll('video[data-video]').forEach(v => { const enHero = v.closest('.r-fondo'), b = (v.closest('.sec') || v.parentElement).querySelector('.vid-pausa'); let ve = false, para = false; v.muted = true;
     const ver = () => { if (!v.isConnected) return; if (ve && !para && !document.hidden && (!enHero || enHero.matches('.activa') && !enHero.closest('.rota').matches('.quieta'))) { if (!v.src) v.src = `video/${v.dataset.video}${innerWidth < 760 ? '-cel' : ''}.mp4`; v.play().catch(() => {}); } else v.pause(); }; v._ver = ver;
     v.addEventListener('playing', () => { v.classList.add('anda'); if (b) b.hidden = false; }); new IntersectionObserver(([e]) => { ve = e.isIntersecting; ver(); }).observe(v);
     if (b) { b.innerHTML = PAUSA; b.onclick = () => { para = !para; b.innerHTML = para ? SEGUIR : PAUSA; b.setAttribute('aria-label', para ? 'Reanudar el video' : 'Pausar el video'); ver(); }; } });
@@ -181,7 +181,7 @@ function seccion(q, ps) {
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
     const meses = new Map(); ps.forEach(p => new Set(salidasVigentes(p).map(s => mesDe(s.fecha)).filter(Boolean)).forEach(m => meses.set(m, (meses.get(m) || 0) + 1)));
-    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Elegí cuándo.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}</div></div>
+    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Elegí cuándo.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}${PAUSAR}</div></div>
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
   }
   if (!q.region && !q.cat) {
