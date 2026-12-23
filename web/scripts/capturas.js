@@ -14,7 +14,7 @@ const RUTAS = [
     const p = await c.newPage(); const errores = [];
     p.on('console', m => m.type() === 'error' && errores.push(m.text())); p.on('pageerror', e => errores.push(e.message));
     await p.goto(base + '#/paquete/146'); await p.waitForTimeout(800);
-    await p.evaluate(() => { localStorage.setItem('dt_carrito', JSON.stringify([{ pid: 146, salida: window.DATOS.paquetes.find(x => x.id === 146).salidas.find(s => s.fecha >= '2026-12-07').id, opcion: 0, hab: 'DOUBLE', habs: 1 }])); localStorage.setItem('dt_datos', JSON.stringify({ nombre: 'Lucía', apellido: 'Pérez', mail: 'lucia@ejemplo.com' })); localStorage.setItem('dt_ultima', JSON.stringify({ items: JSON.parse(localStorage.getItem('dt_carrito')), total: 3000000, sena: 400000, monto: 'sena', nro: 'DT-123456', datos: { nombre: 'Lucía', mail: 'lucia@ejemplo.com' } })); });
+    await p.evaluate(() => { localStorage.setItem('dt_carrito', JSON.stringify([{ pid: 146, salida: window.DATOS.paquetes.find(x => x.id === 146).salidas.find(s => s.fecha >= '2026-12-07').id, opcion: 0, hab: 'DOUBLE', habs: 1 }])); localStorage.setItem('dt_datos', JSON.stringify({ nombre: 'Lucía', apellido: 'Pérez', mail: 'lucia@ejemplo.com' })); localStorage.setItem('dt_ultima', JSON.stringify({ items: JSON.parse(localStorage.getItem('dt_carrito')), total: 3756570, sena: 1972198, monto: 'sena', nro: 'DT-123456', datos: { nombre: 'Lucía', mail: 'lucia@ejemplo.com' } })); });
     await p.reload(); await p.waitForTimeout(500);
     const circ = await p.evaluate(() => (window.DATOS.paquetes.find(x => x.descripcion.itinerario && x.descripcion.itinerario.length > 8 && x.salidas.length > 2) || {}).id);
     for (const [n, r] of RUTAS) {

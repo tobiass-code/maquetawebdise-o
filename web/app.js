@@ -58,11 +58,17 @@ const lugar = p => p.destinos.find(d => !p.ciudades_salida.includes(d) && !/even
 const ruta = p => p.destinos.slice(0, 4).join(' · ') + (p.destinos.length > 4 ? ` +${p.destinos.length - 4}` : '');
 function foto(p, extra = '', marcas = true) {
   const nombre = lugar(p);
-  return `<div class="foto ${claseRegion(p)} ${extra}" role="img" aria-label="Lugar para la foto de ${esc(nombre)}">
+  return `<div class="foto ${claseRegion(p)} ${extra}" style="--tono:${tono(nombre)}deg" role="img" aria-label="Lugar para la foto de ${esc(nombre)}">
     ${marcas ? `<div class="marcas">${avisos(p).slice(0, 2).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}</div>` : ''}
     <span class="nombre">${esc(nombre)}</span></div>`;
 }
-const textoNoches = p => p.noches ? plural(p.noches, 'noche', 'noches') : '';
+const textoNoches = p => {
+  if (!p.noches) return '';
+  const ns = String(p.noches).split(/[,\s]+/).map(Number).filter(Boolean);
+  if (ns.length > 1) { const a = Math.min(...ns), b = Math.max(...ns); return a === b ? plural(a, 'noche', 'noches') : `${a} a ${b} noches`; }
+  return plural(ns[0] || p.noches, 'noche', 'noches');
+};
+const tono = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 997; return (h % 5) * 12 - 24; };
 
 /* ---------- carrito (en el navegador) ---------- */
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -129,7 +135,7 @@ function tarjeta(p) {
       <h3>${esc(p.titulo)}</h3>
       <div class="datos-mini">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}${prox && prox.fecha ? `<span>${ic('calendario')}Próxima: ${fechaCorta(prox.fecha)}</span>` : ''}</div>
       <div class="precio-t">
-        <div class="et">Por persona desde</div>
+        <div class="et">Por persona en base doble, desde</div>
         <div class="monto">${ars(d.ars)}</div>
         ${d.usd ? `<div class="mini suave">o ${usd(d.usd)} en efectivo</div>` : ''}
         ${d.cuotas > 1 ? `<div class="cuotas">Hasta ${d.cuotas} cuotas</div>` : ''}
@@ -140,7 +146,7 @@ function fila(p) {
   const d = desde(p); const prox = proxima(p); const n = salidasVigentes(p).length;
   return `<article class="fila">
     <a href="#/paquete/${p.id}" tabindex="-1">${foto(p)}</a>
-    <div class="medio">
+    <div class="cuerpo-fila">
       <div class="ruta mini suave">${esc(ruta(p))}</div>
       <h3><a href="#/paquete/${p.id}">${esc(p.titulo)}</a></h3>
       <p class="sub" style="margin:0">${esc(p.subtitulo)}</p>
@@ -148,7 +154,7 @@ function fila(p) {
       <div class="datos-mini">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}<span>${ic('calendario')}${n ? `${plural(n, 'salida', 'salidas')} · próxima ${fechaCorta(prox.fecha)}` : 'Consultá fechas'}</span><span>${ic('avion')}Desde ${esc(p.ciudades_salida.join(', '))}</span></div>
     </div>
     <div class="lado">
-      <div><div class="et mini suave">Por persona en base doble</div><div class="monto" style="font-weight:700;line-height:1.15">${ars(d.ars)}</div>
+      <div><div class="et mini suave">Por persona en base doble, desde</div><div class="monto" style="font-weight:700;line-height:1.15">${ars(d.ars)}</div>
       ${d.usd ? `<div class="mini suave">o ${usd(d.usd)} en efectivo</div>` : ''}
       ${d.cuotas > 1 ? `<div class="mini" style="color:var(--verde);font-weight:600">Hasta ${d.cuotas} cuotas</div>` : ''}</div>
       <a class="boton secundario chico" href="#/paquete/${p.id}">Ver paquete ${ic('flecha', 'ch')}</a>
@@ -233,7 +239,7 @@ function home() {
     <div class="banners">
       <a class="banner b1" href="#/buscar?cat=Travel%20Sale"><div><p class="volanta" style="color:#fff;opacity:.85">Campaña activa</p><div class="titulo-k">Travel Sale</div><p>${P.filter(p => p.categorias.includes('Travel Sale')).length} paquetes con precio especial, en cuotas.</p></div><span class="boton chico">Ver ofertas ${ic('flecha', 'ch')}</span></a>
       <div class="banner-lado">
-        <a class="banner b2" href="#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s"><div class="titulo-k">Argentina en 12 cuotas</div><span class="mini">Sin interés · ${P.filter(p => p.categorias.includes('Argentina en 12 cuotas sin interés')).length} escapadas</span></a>
+        <a class="banner b2" href="#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s"><div class="titulo-k">Argentina en <span class="n-p">12</span> cuotas</div><span class="mini">Sin interés · ${P.filter(p => p.categorias.includes('Argentina en 12 cuotas sin interés')).length} escapadas</span></a>
         <a class="banner b3" href="#/buscar?cat=Salidas%20Grupales"><div class="titulo-k">Salidas grupales</div><span class="mini">Viajá acompañado, con fecha fija</span></a>
       </div>
     </div>
@@ -267,7 +273,7 @@ function home() {
       <div class="beneficio">${ic('usuario')}<h3>Un asesor de principio a fin</h3><p>Una persona real arma tu viaje y te acompaña hasta que volvés.</p></div>
       <div class="beneficio">${ic('sucursal')}<h3>Sucursales en todo el país</h3><p>CABA, Córdoba, Mendoza, Salta, La Plata, Paraná y Tortuguitas.</p></div>
       <div class="beneficio">${ic('tarjeta')}<h3>En cuotas</h3><p>Reservá con seña y pagá el resto en cuotas antes de viajar.</p></div>
-      <div class="beneficio">${ic('candado')}<h3>Compra segura</h3><p>Pagos protegidos y precio congelado desde la seña.</p></div>
+      <div class="beneficio">${ic('candado')}<h3>Pagás como te quede mejor</h3><p>Online con Mercado Pago, por transferencia o en la sucursal.</p></div>
     </div>
   </div></section>
 
@@ -278,7 +284,7 @@ function home() {
   $app.innerHTML = html;
   activarBuscador($app);
   const pintarReg = r => {
-    document.getElementById('car-reg').innerHTML = P.filter(p => p.region === r).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 10).map(tarjeta).join('');
+    document.getElementById('car-reg').innerHTML = P.filter(p => p.region === r && p.tipo !== 'Solo vuelo').sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 10).map(tarjeta).join('');
     document.getElementById('ver-reg').href = '#/buscar?region=' + encodeURIComponent(r);
     $app.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('activo', b.dataset.tab === r); b.setAttribute('aria-selected', b.dataset.tab === r); });
   };
@@ -373,10 +379,10 @@ function ficha(id, q) {
   $app.innerHTML = `
   <div class="envase">
     <nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> › <a href="#/buscar?region=${encodeURIComponent(p.region)}">${NOMBRE_REGION[p.region] || p.region}</a> › <span>${esc(lugar(p))}</span></nav>
-    <div class="galeria">${foto(p)}${p.destinos.slice(1, 5).concat(['Hotel', 'Experiencias', 'Paisajes', 'Ciudad']).slice(0, 4).map(n => `<div class="foto ${claseRegion(p)}" role="img" aria-label="Lugar para foto"><span class="nombre">${esc(n)}</span></div>`).join('')}</div>
+    <div class="galeria">${foto(p, "", false)}${[...new Set(p.destinos.filter(d => d !== lugar(p) && !p.ciudades_salida.includes(d)).concat((p.salidas[0]?.opciones[0]?.hoteles || []).map(h => h.nombre)).concat(['Tu hotel', 'Excursiones', 'Paisajes', 'La ciudad']))].slice(0, 4).map(n => `<div class="foto ${claseRegion(p)}" style="--tono:${tono(n)}deg" role="img" aria-label="Lugar para foto"><span class="nombre">${esc(n)}</span></div>`).join('')}</div>
     <div class="cab-ficha">
       <div class="chips">${avisos(p).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}${p.tipo !== 'Paquete' && p.tipo !== 'Salida grupal' ? `<span class="sello morado">${esc(p.tipo)}</span>` : ''}</div>
-      <h1>${esc(p.titulo)}</h1>
+      <h1 class="${p.titulo.length > 45 ? 'largo' : ''}">${esc(p.titulo)}</h1>
       <p class="sub">${esc(p.subtitulo)}</p>
       <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}<span>${ic('pin')}${esc(ruta(p))}</span><span>${ic('avion')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
     </div>
@@ -389,7 +395,7 @@ function ficha(id, q) {
         ${recorrido.length > 2 ? `<h3 style="margin:22px 0 0">El recorrido</h3><div class="recorrido" aria-label="Recorrido">${recorrido.map((c, i) => `<div class="parada"><i></i>${esc(c)}${nochesPorCiudad[c] && i && i < recorrido.length - 1 ? `<small>${plural(nochesPorCiudad[c], 'noche', 'noches')}</small>` : i === 0 ? '<small>Salida</small>' : i === recorrido.length - 1 ? '<small>Regreso</small>' : ''}</div>`).join('')}</div><p class="mini suave" style="margin:4px 0 0">${ic('info', 'ch')} Acá va el mapa con el recorrido cuando la API traiga las coordenadas.</p>` : ''}
         ${intro.length ? `<div class="chico suave" style="margin-top:16px">${intro.slice(0, 3).map(l => `<p style="margin:6px 0">${esc(l)}</p>`).join('')}</div>` : ''}
       </section>
-      ${d.itinerario ? `<section class="bloque" id="itinerario"><h2>Itinerario día por día</h2><div class="acordeon">${d.itinerario.map((x, i) => `<details ${i < 2 ? 'open' : ''}><summary><span class="d">Día ${x.dia}</span><span>${esc(x.titulo)}</span>${ic('abajo')}</summary><div class="texto">${esc(x.texto)}</div></details>`).join('')}</div>${d.opcionales ? `<h3 style="margin:22px 0 10px">Excursiones opcionales</h3>${lista(d.opcionales, 'mapa', 'info')}` : ''}</section>` : ''}
+      ${d.itinerario ? `<section class="bloque" id="itinerario"><h2>Itinerario día por día</h2><div class="acordeon">${d.itinerario.map((x, i) => `<details ${i < 2 ? 'open' : ''}><summary><span class="d">Día <span class="n">${x.dia}</span></span><span>${esc(x.titulo)}</span>${ic('abajo')}</summary><div class="texto">${esc(x.texto)}</div></details>`).join('')}</div>${d.opcionales ? `<h3 style="margin:22px 0 10px">Opcionales y gastos en destino</h3>${lista(d.opcionales, 'info', 'info')}` : ''}</section>` : ''}
       <section class="bloque" id="salidas"><h2>Fechas y precios</h2><div id="cal"></div></section>
       <section class="bloque" id="hoteles"><h2>Dónde dormís</h2><div id="hot"></div></section>
       <section class="bloque" id="vuelos"><h2>Vuelos</h2><div id="vue"></div></section>
@@ -439,7 +445,7 @@ function ficha(id, q) {
     const s = sActual(); const caja = document.getElementById('caja'); const barra = document.getElementById('barra');
     const dd = desde(p);
     if (!s) {
-      caja.innerHTML = `<div class="et">Por persona desde</div><div class="monto">${ars(dd.ars)}</div><a class="boton primario ancho" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por ' + p.titulo)}">${ic('whatsapp')} Consultar por WhatsApp</a>`;
+      caja.innerHTML = `<div class="et">Por persona en base doble, desde</div><div class="monto">${ars(dd.ars)}</div><a class="boton primario ancho" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por ' + p.titulo)}">${ic('whatsapp')} Consultar por WhatsApp</a>`;
       barra.innerHTML = `<div><div class="et">Desde</div><div class="monto">${ars(dd.ars)}</div></div><a class="boton primario chico" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por ' + p.titulo)}">Consultar</a>`; return;
     }
     const o = s.opciones[estado.opcion] || s.opciones[0];
@@ -447,7 +453,7 @@ function ficha(id, q) {
     const m = o.montos[estado.hab]; const pers = HAB[estado.hab][1] * estado.habs; const total = m.ars * pers;
     const texto = `Hola, quiero consultar por ${p.titulo} (ID ${p.id}), salida ${fechaLarga(s.fecha)}, ${HAB[estado.hab][0].toLowerCase()} para ${plural(pers, 'persona', 'personas')}.`;
     caja.innerHTML = `
-      <div><div class="et">Por persona en ${HAB[estado.hab][0].toLowerCase()}</div><div class="monto">${ars(m.ars)}</div>${m.usd ? `<div class="usd">o ${usd(m.usd)} en efectivo</div>` : ''}${m.cuotas > 1 ? `<div class="cuotas">Hasta ${m.cuotas} cuotas</div>` : ''}</div>
+      <div><div class="et">Por persona en base ${HAB[estado.hab][0].toLowerCase()}</div><div class="monto">${ars(m.ars)}</div>${m.usd ? `<div class="usd">o ${usd(m.usd)} en efectivo</div>` : ''}${m.cuotas > 1 ? `<div class="cuotas">Hasta ${m.cuotas} cuotas</div>` : ''}</div>
       <div class="selector"><label for="c-sal">Fecha de salida</label><select id="c-sal">${sal.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${fechaLarga(x.fecha)} → ${fechaCorta(x.vuelta)}</option>`).join('')}</select></div>
       <div class="selector"><label for="c-hab">Habitación</label><select id="c-hab">${habs.map(h => `<option value="${h}" ${h === estado.hab ? 'selected' : ''}>${HAB[h][0]} · ${ars(o.montos[h].ars)} p/p</option>`).join('')}</select></div>
       <div class="selector"><span class="selector-l" style="font-size:12.5px;font-weight:600;color:var(--gris)">Habitaciones</span><div class="contador"><span>${plural(estado.habs, 'habitación', 'habitaciones')} · ${plural(pers, 'persona', 'personas')}</span><span class="ctr"><button data-h="-1" aria-label="Una habitación menos" ${estado.habs <= 1 ? 'disabled' : ''}>${ic('menos', 'ch')}</button><button data-h="1" aria-label="Una habitación más" ${estado.habs >= 4 ? 'disabled' : ''}>${ic('mas', 'ch')}</button></span></div></div>
@@ -459,16 +465,21 @@ function ficha(id, q) {
         <p class="mini suave" style="margin:0;text-align:center">Este viaje se reserva con un asesor.</p>`}
       ${s.lugares && s.lugares <= 6 ? `<p class="mini" style="margin:0;color:var(--ambar);font-weight:600;text-align:center">${ic('reloj', 'ch')} Quedan ${s.lugares} lugares en esta salida</p>` : ''}
       <div class="asesor"><span class="av">${ic('usuario')}</span><span>Te atiende un asesor de DeTurista antes, durante y después del viaje.</span></div>`;
-    barra.innerHTML = `<div><div class="et">${fechaCorta(s.fecha)} · por persona</div><div class="monto">${ars(m.ars)}</div></div>${p.se_compra ? `<button class="boton primario chico" data-agregar>Reservar</button>` : `<a class="boton primario chico" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar</a>`}`;
+    barra.innerHTML = `<div><div class="et">${fechaCorta(s.fecha)} · total ${plural(pers, 'persona', 'personas')}</div><div class="monto">${ars(total)}</div></div><a class="boton wa-ic" target="_blank" rel="noopener" href="${WA(texto)}" aria-label="Consultar por WhatsApp">${ic('whatsapp')}</a>${p.se_compra ? `<button class="boton primario chico" data-elegir>Reservar</button>` : `<a class="boton primario chico" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar</a>`}`;
     caja.querySelector('#c-sal').onchange = e => { estado.salida = +e.target.value; estado.opcion = 0; estado.mes = mesDe(sActual().fecha); todo(); };
     caja.querySelector('#c-hab').onchange = e => { estado.hab = e.target.value; pintarCaja(); };
     caja.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { estado.habs = Math.max(1, Math.min(4, estado.habs + +b.dataset.h)); pintarCaja(); });
+    barra.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => abrirCaja(true));
+    caja.insertAdjacentHTML('afterbegin', `<div class="caja-cab"><b>Elegí tu salida</b><button data-cerrar-caja aria-label="Cerrar">${ic('cerrar')}</button></div>`);
+    caja.querySelector('[data-cerrar-caja]').onclick = () => abrirCaja(false);
     document.querySelectorAll('[data-agregar]').forEach(b => b.onclick = () => {
-      if (innerWidth <= 900 && b.closest('#barra')) { document.getElementById('salidas').scrollIntoView(); }
+      abrirCaja(false);
       setCarrito([...carrito.filter(x => !(x.pid === p.id && x.salida === s.id)), { pid: p.id, salida: s.id, opcion: estado.opcion, hab: estado.hab, habs: estado.habs }]);
       location.hash = '#/carrito';
     });
   };
+  const abrirCaja = si => { const a = document.getElementById('caja').closest('aside'); a.classList.toggle('abierta', si); document.body.style.overflow = si ? 'hidden' : ''; if (si) a.querySelector('select')?.focus(); };
+  document.getElementById('caja').closest('aside').addEventListener('click', e => { if (e.target.tagName === 'ASIDE') abrirCaja(false); });
   const todo = () => { pintarCal(); pintarHot(); pintarVue(); pintarCaja(); };
   todo();
   $app.querySelectorAll('[data-ancla]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.ancla).scrollIntoView({ behavior: 'smooth' }); }));
@@ -491,7 +502,7 @@ function carritoPag() {
         <div class="datos-mini" style="margin-top:8px"><span>${ic('calendario')}${fechaLarga(t.s.fecha)} → ${fechaCorta(t.s.vuelta)}</span><span>${ic('cama')}${HAB[it.hab][0]} × ${it.habs}</span><span>${ic('personas')}${plural(t.pers, 'persona', 'personas')}</span></div>
         ${t.o.hoteles.length ? `<p class="mini suave" style="margin:8px 0 0">${t.o.hoteles.map(h => esc(h.nombre)).join(' · ')}</p>` : ''}</div>
         <div style="text-align:right"><div class="mini suave">${ars(t.m.ars)} × ${t.pers}</div><div style="font-size:20px;font-weight:700">${ars(t.total)}</div><button class="enlace" style="background:none;border:0;margin-top:8px" data-quitar="${i}">${ic('basura', 'ch')} Quitar</button></div></div>`).join('')}
-      <p class="chico suave">${ic('info', 'ch')} El precio se confirma al pagar la seña. Si la tarifa cambia, te avisamos antes de cobrarte.</p>
+      <p class="chico suave">${ic('info', 'ch')} La disponibilidad y la tarifa se confirman al pagar. Las condiciones están en el detalle del paquete.</p>
     </div>
     ${resumenHTML(items, total, sena, `<a class="boton primario ancho" href="#/compra/datos">Continuar ${ic('flecha', 'ch')}</a>`)}</div></div>`;
   $app.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { setCarrito(carrito.filter((_, i) => i !== +b.dataset.quitar)); carritoPag(); });
@@ -499,11 +510,11 @@ function carritoPag() {
 function resumenHTML(items, total, sena, accion) {
   return `<aside class="resumen"><div class="caja" style="position:static">
     <h3>Resumen</h3>
-    ${items.map(({ t }) => `<div class="linea-res"><span>${esc(t.p.titulo)}</span><b>${ars(t.total)}</b></div>`).join('')}
+    ${items.map(({ t }) => `<div class="linea-res"><span>${esc(t.p.titulo)}</span><b class="num">${ars(t.total)}</b></div>`).join('')}
     <div class="total"><span>Total</span><b>${ars(total)}</b></div>
-    ${sena ? `<div class="linea-res" style="color:var(--rosa);font-weight:600"><span>Para reservar hoy (seña)</span><span>${ars(sena)}</span></div><div class="mini suave">El resto, en cuotas hasta ${items[0].t.p.descripcion?.pagos ? 'la fecha que indica el paquete' : '15 días antes de salir'}.</div>` : ''}
+    ${sena ? `<div class="linea-res" style="color:var(--rosa);font-weight:600"><span>Para reservar hoy (seña)</span><span class="num">${ars(sena)}</span></div><div class="mini suave">El resto, en cuotas hasta ${items[0].t.p.descripcion?.pagos ? 'la fecha que indica el paquete' : '15 días antes de salir'}.</div>` : ''}
     ${accion}
-    <div class="mini suave" style="display:flex;gap:8px;align-items:center;justify-content:center">${ic('candado', 'ch')} Pago protegido · Precio congelado desde la seña</div>
+    <div class="mini suave" style="display:flex;gap:8px;align-items:center;justify-content:center">${ic('candado', 'ch')} Pagás con Mercado Pago · No guardamos datos de tu tarjeta</div>
   </div></aside>`;
 }
 function pasos(n) {
@@ -539,22 +550,23 @@ function compra(paso) {
     cuerpo = `<div class="bloque"><h2>Pago</h2><form id="f-paso" novalidate>
       <h3 style="margin-bottom:10px">¿Cuánto pagás hoy?</h3>
       <div class="medios">
-        ${sena ? `<label class="medio"><input type="radio" name="monto" value="sena" checked><span><b>Seña de ${ars(sena)}</b><br><span class="mini suave">Reservás tu lugar y congelás el precio. El resto, en cuotas antes de viajar.</span></span></label>` : ''}
+        ${sena ? `<label class="medio"><input type="radio" name="monto" value="sena" checked><span><b>Seña de ${ars(sena)}</b><br><span class="mini suave">Reservás tu lugar. El resto lo pagás antes de viajar, según las condiciones del paquete.</span></span></label>` : ''}
         <label class="medio"><input type="radio" name="monto" value="total" ${sena ? '' : 'checked'}><span><b>Total de ${ars(total)}</b><br><span class="mini suave">Pagás todo hoy.</span></span></label>
       </div>
       <h3 style="margin:22px 0 10px">Medio de pago</h3>
       <div class="medios">
         <label class="medio"><input type="radio" name="medio" value="mp" checked>${ic('tarjeta')}<span><b>Tarjeta de crédito o débito</b><br><span class="mini suave">Con Mercado Pago, en cuotas según tu banco</span></span></label>
         <label class="medio"><input type="radio" name="medio" value="transf">${ic('sucursal')}<span><b>Transferencia bancaria</b><br><span class="mini suave">Te mandamos los datos por mail</span></span></label>
-        <label class="medio"><input type="radio" name="medio" value="suc">${ic('pin')}<span><b>En una sucursal</b><br><span class="mini suave">Tu lugar queda reservado 48 horas</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="suc">${ic('pin')}<span><b>En una sucursal</b><br><span class="mini suave">Pagás en efectivo o tarjeta en el local (plazo a definir)</span></span></label>
       </div>
-      <div class="cp" style="margin-top:18px"><label for="cupon">Cupón de descuento (opcional)</label><div style="display:flex;gap:8px"><input id="cupon" name="cupon" style="flex:1;min-width:0;width:100%"><button type="button" class="boton borde chico" data-cupon>Aplicar</button></div><span class="mini suave" data-cupon-msj></span></div>
+      <details class="cp" style="margin-top:18px"><summary class="enlace">¿Tenés un código de descuento?</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="cupon" name="cupon" aria-label="Código de descuento" style="flex:1;min-width:0;width:100%"><button type="button" class="boton borde chico" data-cupon>Aplicar</button></div><span class="mini suave" data-cupon-msj></span></details>
       <label class="op tyc" style="margin-top:14px"><input type="checkbox" required name="tyc"><span>Leí y acepto los <a class="enlace" href="#/contacto" target="_blank">términos y condiciones</a> y las condiciones del paquete.</span></label>
     </form></div>`;
-    accion = `<button class="boton primario ancho" form="f-paso">${ic('candado')} Ir a pagar</button><p class="mini suave" style="margin:0;text-align:center">En la maqueta no se cobra: acá se abre Mercado Pago.</p><a class="enlace" style="justify-content:center" href="#/compra/pasajeros">${ic('atras', 'ch')} Volver</a>`;
+    accion = `<button class="boton primario ancho" form="f-paso">${ic('candado')} <span data-pagar>Pagar ${sena ? 'seña de ' + ars(sena) : ars(total)}</span></button><p class="mini suave" style="margin:0;text-align:center">En la maqueta no se cobra: acá se abre Mercado Pago.</p><a class="enlace" style="justify-content:center" href="#/compra/pasajeros">${ic('atras', 'ch')} Volver</a>`;
   }
   $app.innerHTML = `<div class="envase pagina">${pasos(n)}<div class="compra"><div>${cuerpo}</div>${resumenHTML(items, total, sena, accion)}</div></div>`;
   const f = document.getElementById('f-paso');
+  f.querySelectorAll('[name=monto]').forEach(r => r.onchange = () => { const x = document.querySelector('[data-pagar]'); if (x) x.textContent = 'Pagar ' + (r.value === 'sena' ? 'seña de ' + ars(sena) : ars(total)); });
   const cop = f.querySelector('[data-copiar]'); if (cop) cop.onclick = () => { f.p0n.value = `${datos.nombre || ''} ${datos.apellido || ''}`.trim(); f.p0d.value = datos.dni || ''; };
   const cb = f.querySelector('[data-cupon]'); if (cb) cb.onclick = () => { f.querySelector('[data-cupon-msj]').textContent = f.cupon.value ? 'En la maqueta no hay cupones cargados: lo valida la API.' : 'Escribí un cupón.'; };
   f.addEventListener('submit', e => {
@@ -597,7 +609,7 @@ function sucursales() {
 function contacto(q) {
   const p = porId[q.paquete];
   $app.innerHTML = `<div class="envase pagina"><div class="compra">
-    <div class="bloque"><p class="volanta">Pedí tu cotización</p><h1 class="titulo-k" style="font-size:48px;margin-bottom:8px">Hablemos de tu viaje</h1><p class="suave">Te responde un asesor en menos de 24 horas hábiles.</p>
+    <div class="bloque"><p class="volanta">Pedí tu cotización</p><h1 class="titulo-k" style="font-size:48px;margin-bottom:8px">Hablemos de tu viaje</h1><p class="suave">Te responde un asesor de DeTurista por mail o WhatsApp.</p>
     <form class="form" id="f-cont" style="margin-top:16px">
       <div class="cp"><label for="cn">Nombre y apellido</label><input id="cn" required autocomplete="name"></div>
       <div class="cp"><label for="ct">Celular</label><input id="ct" type="tel" required autocomplete="tel"></div>
@@ -640,7 +652,7 @@ function router() {
   const h = location.hash.slice(1) || '/';
   const [camino, qs] = h.split('?'); const q = Object.fromEntries(new URLSearchParams(qs || ''));
   const partes = camino.split('/').filter(Boolean);
-  document.body.classList.remove('con-barra'); cerrarHoja();
+  document.body.classList.remove('con-barra'); document.body.classList.toggle('en-compra', /^(compra|carrito)/.test(camino.replace(/^\//, ''))); cerrarHoja();
   pintarEncabezado();
   if (!partes.length) home();
   else if (partes[0] === 'buscar') listado(q);
@@ -658,6 +670,7 @@ function router() {
 }
 if (!document.querySelector('.wa-flot')) document.body.insertAdjacentHTML('beforeend', `<a class="wa-flot" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}" aria-label="Escribinos por WhatsApp">${ic('whatsapp')}</a>`);
 pintarPie();
+new IntersectionObserver(([e]) => document.querySelector('.wa-flot').classList.toggle('oculto', e.isIntersecting)).observe(document.getElementById('pie'));
 addEventListener('hashchange', router);
 router();
 })();
