@@ -1,0 +1,105 @@
+/* ===== Movimiento de la web =====
+   Un solo lenguaje: entradas cortas que frenan suave, sin rebotes. Los tiempos y las curvas salen de acá
+   (animaciones.js los lee). Todo lo que se mueve termina en el estado que ya define estilos.css. */
+:root {
+  --t-corta: 160ms;   /* respuesta al toque */
+  --t-media: 300ms;   /* pantallas, hojas, acordeones */
+  --t-larga: 560ms;   /* entradas de secciones y tarjetas */
+  --t-trazo: 2600ms;  /* la ruta que dibuja el avión */
+  --curva: cubic-bezier(.2, .7, .2, 1);        /* entra y frena */
+  --curva-sale: cubic-bezier(.5, 0, .9, .4);   /* se va */
+  --curva-viaje: cubic-bezier(.45, .05, .3, 1); /* recorre de un punto a otro */
+}
+
+/* Hasta que app.js pinta la primera pantalla, el pie espera abajo (si no, aparece arriba y salta) */
+#app:empty { min-height: 100vh; }
+
+/* Portada: la ruta del avión (la arma animaciones.js; el dibujo quieto es el estado final) */
+.ruta-hero { position: absolute; z-index: 1; pointer-events: none; overflow: visible; }
+.ruta-hero.ancha { display: none; }
+.ruta-hero.angosta { top: 0; right: 0; width: 390px; max-width: 100%; height: 32px; }
+@media (min-width: 1200px) {
+  .ruta-hero.ancha { display: block; top: 26px; right: max(24px, calc((100% - var(--ancho)) / 2 + 24px)); width: 520px; height: 290px; }
+  .ruta-hero.angosta { display: none; }
+}
+.ruta-hero .camino { fill: none; stroke: #fff; stroke-linecap: round; }
+.ruta-hero .pin { fill: var(--rosa); stroke: #fff; }
+.ruta-hero .ojo { fill: #fff; }
+.avion-linea { fill: #fff; }
+
+/* Letras del título: solo mientras dura la entrada */
+.pal { display: inline-block; }
+
+/* Confirmación */
+.bloque.ok { position: relative; }
+.festejo { position: absolute; left: 50%; top: 0; width: 520px; margin-left: -260px; height: 190px; pointer-events: none; overflow: visible; }
+.festejo path { fill: none; stroke: var(--rosa); stroke-width: 3; stroke-linecap: round; }
+.festejo .m { stroke: var(--morado); }
+.festejo .avion-linea { fill: var(--morado); stroke: none; }
+
+/* Mi viaje: halo de la burbuja al sumar */
+.carrito-boton .burbuja { isolation: isolate; }
+.carrito-boton .burbuja::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--rosa); opacity: 0; z-index: -1; pointer-events: none; }
+
+/* Total que cambió: el número nuevo aparece entero y quieto, con una pasada de color atrás */
+.con-pasada { position: relative; isolation: isolate; }
+.pasada { position: absolute; inset: 0 -8px; border-radius: 8px; background: var(--lila-2); transform-origin: left; z-index: -1; pointer-events: none; }
+
+/* Hoja y caja en celular: la que se va queda dibujada mientras sale, sin tapar los toques */
+.hoja.saliendo { pointer-events: none; }
+@media (max-width: 900px) {
+  .ficha > aside.saliendo { display: flex; position: fixed; inset: 0; z-index: 90; background: rgba(29, 22, 38, .5); align-items: flex-end; pointer-events: none; }
+  .ficha > aside.saliendo .caja { position: static; width: 100%; max-height: 88vh; overflow: auto; border-radius: 20px 20px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .ficha > aside.saliendo .caja-cab { display: flex; justify-content: space-between; align-items: center; }
+}
+.acordeon details.cerrando summary .ic { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tarjetas y botones: acercarse y tocar */
+  .foto .im, .banner .im { transition: transform .6s var(--curva); }
+  .tarjeta { transition: box-shadow .2s, transform .2s var(--curva); }
+  .tarjeta:active, .destino:active, .banner:active { transform: scale(.985); }
+  .destino, .banner { transition: transform .2s var(--curva); }
+  .boton { transition: background .15s, transform var(--t-corta) var(--curva), box-shadow .15s; }
+  .boton:active { transform: scale(.97); }
+  .boton .ic, .enlace .ic { transition: transform .2s var(--curva); }
+  .chip, .mes, .fecha, .contador button { transition: transform var(--t-corta) var(--curva); }
+  .chip:active, .mes:active, .fecha:active, .contador button:active { transform: scale(.96); }
+  @media (hover: hover) {
+    .tarjeta:hover .im, .fila:hover .im, .destino:hover .im, .banner:hover .im { transform: scale(1.045); }
+  }
+
+  /* Lo que aparece y desaparece solo con mostrarse */
+  .sugerencias { animation: mov-aparece var(--t-corta) var(--curva); }
+  .barra-busqueda.abierta .buscador { animation: mov-baja var(--t-media) var(--curva); }
+  .toast { animation: mov-toast var(--t-media) var(--curva), mov-toast-sale var(--t-corta) var(--curva-sale) 3300ms forwards; }
+}
+@keyframes mov-aparece { from { opacity: 0; } }
+@keyframes mov-baja { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes mov-toast { from { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes mov-toast-sale { to { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* Paso entre pantallas (View Transitions): la nueva se funde sobre la anterior y las piezas en común viajan */
+.encabezado { view-transition-name: encabezado; }
+.pasos { view-transition-name: pasos; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: var(--curva); }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: mov-aparece 220ms var(--curva) both; mix-blend-mode: normal; }
+::view-transition-old(encabezado), ::view-transition-old(pasos) { display: none; }
+::view-transition-new(encabezado), ::view-transition-new(pasos) { animation: none; }
+::view-transition-group(foto-viaje) { overflow: hidden; border-radius: 14px; }
+::view-transition-old(foto-viaje), ::view-transition-new(foto-viaje) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+::view-transition-old(foto-viaje) { animation: none; }
+::view-transition-new(foto-viaje) { animation: mov-aparece var(--t-media) var(--curva) both; }
+::view-transition-group(caja-viaje) { overflow: hidden; border-radius: 18px; box-shadow: var(--sombra-2); }
+::view-transition-old(caja-viaje), ::view-transition-new(caja-viaje) { width: 100%; height: 100%; object-fit: none; object-position: top; mix-blend-mode: normal; }
+/* corto: dos precios encimados no se leen */
+::view-transition-old(caja-viaje) { animation: none; }
+::view-transition-new(caja-viaje) { animation: mov-aparece var(--t-corta) var(--curva) both; }
+
+/* Con «reducir movimiento» no se mueve nada (el * de estilos.css no alcanza a los seudoelementos) */
+@media (prefers-reduced-motion: reduce) {
+  *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { transition: none !important; animation: none !important; }
+  .tarjeta:hover, .boton:active { transform: none; }
+}

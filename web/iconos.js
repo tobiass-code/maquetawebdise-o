@@ -40,6 +40,7 @@ window.ICONOS = {
   filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>',
   ordenar: '<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>',
   copa: '<path d="M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8 20h8"/>',
+  diario: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7 8.5h7M7 12h3v3.5H7zM12.5 12H14M12.5 15.5H14"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
   menos: '<path d="M5 12h14"/>',
   basura: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
