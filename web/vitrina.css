@@ -255,3 +255,38 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 .pestanas a .ic, .pe-grupo > span { display: none; } .pestanas { gap: 8px; } .pestanas a { padding-inline: 8px; } .pe-grupo + .pe-grupo { padding-left: 12px; }
 @media (min-width: 901px) and (max-width: 1240px) { .pestanas { gap: 6px; } .pestanas a { font-size: 13px; padding-inline: 4px; } .pe-grupo + .pe-grupo { padding-left: 6px; } .enc-acc a { white-space: nowrap; } .enc-acc { gap: 2px; } .enc-acc > a.solo-esc { font-size: 13px; padding-inline: 7px; } .enc-acc > a.solo-esc .ic { display: none; } }
 @media (min-width: 901px) { .sec-puertas b { font-size: clamp(19px, 1.85vw, 26px); } .sec-puertas span { left: 13px; right: 8px; } }
+
+/* --- repaso de pulido --- */
+.saltar { position: fixed; left: 16px; top: -80px; z-index: 100; background: var(--morado); color: #fff; font-weight: 600; padding: 14px 20px; border-radius: 12px; } .saltar:focus { top: 12px; outline: 3px solid #fff; outline-offset: -6px; }
+.encabezado { background: #fff; backdrop-filter: none; } .anclas { background: #fff; backdrop-filter: none; }
+@media (min-width: 901px) { .anclas { top: calc(var(--enc, 112px) - 1px); } }
+@media (min-width: 901px) and (max-width: 1010px) { .pestanas { gap: 2px; } .pestanas a { font-size: 12.5px; padding-inline: 2px; letter-spacing: -.025em; } .pe-grupo { gap: 0; } .pe-grupo + .pe-grupo { padding-left: 4px; } }
+.carrito-boton .burbuja { top: 0; left: 20px; }
+@media (hover: none) { .redondo:hover { background: transparent; color: inherit; border-color: currentColor; } .redondo.negro:hover { background: var(--negro); color: #fff; border-color: var(--negro); } }
+.redondo:active { transform: scale(.94); }
+.fl-pin { display: block; text-overflow: ellipsis; } .fl-pin .ic { display: inline-block; vertical-align: -.2em; margin-right: 6px; }
+/* velos neutros: el texto blanco se lee también sobre cielo claro o arena */
+.r-card::after { inset: 25% 0 0; background: linear-gradient(transparent, rgba(10,10,14,.72) 55%, rgba(10,10,14,.86)); }
+.sec-ds a::after { inset: 15% 0 0; background: linear-gradient(transparent, rgba(10,10,14,.7) 60%, rgba(10,10,14,.85)); }
+.flujo.foto .fl-card .foto::after { display: block; content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(10,10,14,.72) 70%); }
+.cp { align-content: start; }
+.aviso-pax { margin: 0; background: var(--lila); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+.gc-dis button span { background: rgba(10,10,14,.55); border-radius: 6px; padding: 1px 7px; left: 7px; top: 7px; }
+/* la silueta entra entera también en pantallas muy anchas (a 1920 se cortaba arriba) y deja aire con lo último de la página */
+@media (min-width: 901px) { .pie-borde { height: max(190px, 13.75vw); } .pie, body.en-compra .pie { margin-top: calc(max(190px, 13.75vw) + 40px); } }
+@media (min-width: 901px) {
+  .tq-txt h2 { font-size: clamp(48px, 5vw, 70px); line-height: .9; }
+  .g-nombres small { font-size: 21px; margin-left: 16px; } .g-nombres button.activa small { font-size: 14px; }
+  .carrusel:not(.de-tres):has(> :nth-child(3):last-child) { grid-auto-columns: calc((100% - 2 * 20px) / 3); }
+  .sin-base .filtros { display: none; } .listado.sin-base { grid-template-columns: minmax(0, 1fr); }
+  .eq-nombres { margin-left: -10px; }
+}
+@media (min-width: 901px) and (max-height: 820px) { .hero.rota { min-height: 470px; } .hero .r-cont { padding-top: 26px; padding-bottom: 80px; } .r-texto .titulo-k { font-size: clamp(48px, 5.4vw, 76px); } }
+.re-form textarea { border-color: #A39BB0; }
+@media (min-width: 901px) and (max-width: 1300px) { body:has(#caja) .wa-flot { display: none; } } /* la caja ya tiene su botón de WhatsApp y el flotante la tapaba */
+@media (min-width: 901px) and (max-width: 1010px) { .carrusel.de-tres { grid-auto-columns: calc((100% - 18px) / 2); } }
+.eq-carga { z-index: 2; }
+.vacio h1, .vacio h2, .pagina h1, .ayuda h1 { text-wrap: balance; }
+.buscador select { text-overflow: ellipsis; }
+@media (min-width: 901px) and (max-width: 1010px) { .buscador form { grid-template-columns: minmax(0, 1.3fr) 1.35fr 1.35fr minmax(0, 1fr) auto; } .buscador .boton { padding: 0 18px; } }
+.carrito-boton:has(.burbuja) { gap: 14px; } .buscador input::placeholder { text-overflow: ellipsis; } .buscador input { text-overflow: ellipsis; }

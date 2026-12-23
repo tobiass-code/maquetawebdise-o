@@ -34,6 +34,7 @@ function pagina(app) {
     app.querySelectorAll('[data-gc]').forEach(x => { x.innerHTML = tarjeta(e.k, e.m, e.para); });
     q('#gc-mini-t').innerHTML = `<b>USD ${miles(e.m)}</b>${ars(e.m * DOLAR)}${e.para ? `<br>Para ${esc(e.para)}` : ''}`;
     app.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', !e.libre && +b.dataset.m === e.m)); app.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === e.k)); q('.gc-montos label').classList.toggle('si', e.libre);
+    const fila = q('.gc-dis'), sel = fila.querySelector('[aria-pressed=true]'); if (sel && fila.scrollWidth > fila.clientWidth) fila.scrollLeft += sel.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - sel.offsetWidth) / 2; // en celular la fila se desliza: el elegido queda a la vista
   };
   const resumen = () => {
     q('#gc-res').innerHTML = `<div><p class="mini suave" style="margin:0">Giftcard de USD ${miles(e.m)}</p><p class="monto" style="margin:2px 0 0">${e.c ? `${CUOTAS[e.c][0]} × ${ars(cuota(e.m, e.c))}` : ars(e.m * DOLAR)}</p>${e.c ? `<p class="mini suave" style="margin:2px 0 0">Total ${ars(cuota(e.m, e.c) * CUOTAS[e.c][0])}</p>` : ''}</div>

@@ -170,6 +170,10 @@ function pintarEncabezado() {
   </div>`;
   const a = document.querySelector('.pestanas .activa'); if (a) { const nav = a.closest('.pestanas'); nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16; }
 }
+document.querySelector('[data-saltar]')?.addEventListener('click', e => { e.preventDefault(); const m = document.getElementById('app'); m.focus({ preventScroll: true }); m.scrollIntoView(); }); // las rutas van con #: el salto no puede cambiar la dirección
+{ // el alto real del encabezado: las anclas de la ficha se pegan justo debajo
+  const enc = document.getElementById('encabezado'); new ResizeObserver(() => enc.offsetHeight && document.documentElement.style.setProperty('--enc', enc.offsetHeight + 'px')).observe(enc);
+}
 function pintarPie() {
   const reg = REGIONES.map(r => `<li><a href="#/buscar?region=${encodeURIComponent(r)}">${NOMBRE_REGION[r] || r}</a></li>`).join('');
   const top = ['Punta Cana', 'Río de Janeiro', 'Bariloche', 'Cancún', 'París', 'Estambul'].filter(d => filtrar({ q: d }).length).map(d => `<li><a href="#/buscar?q=${encodeURIComponent(d)}">${esc(d)}</a></li>`).join('');
@@ -182,7 +186,7 @@ function pintarPie() {
       <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">Mapa de destinos</a></li><li><a href="#/revista">Detupaper, la revista</a></li><li><a href="#/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#/ayuda/preguntas-frecuentes">Preguntas frecuentes</a></li><li><a href="#/ayuda/arrepentimiento">Botón de arrepentimiento</a></li><li><a href="#/ayuda/terminos">Términos y condiciones</a></li><li><a href="#/ayuda/defensa-del-consumidor">Defensa del consumidor</a></li></ul></div>
     </div>
-    <div class="legal"><span>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
+    <div class="legal"><span>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
   </div>`;
 }
 
@@ -427,7 +431,7 @@ function ficha(id, q) {
   const meses = [...new Set(sal.map(s => mesDe(s.fecha)).filter(Boolean))];
   const valor = s => (precioSalida(s) || {}).ars || Infinity; const mejorOp = s => s ? Math.max(0, s.opciones.findIndex(o => Object.values(o.montos).includes(precioSalida(s)))) : 0; // la ficha abre en el mismo precio que la card
   const barata = sal.length ? sal.reduce((a, b) => valor(b) < valor(a) ? b : a) : null; const pedida = sal.find(s => s.id === +q.salida) || barata;
-  let estado = { salida: pedida && pedida.id, mes: null, opcion: mejorOp(pedida), hab: 'DOUBLE', habs: 1 };
+  const buscadas = +q.pax || 0; let estado = { salida: pedida && pedida.id, mes: null, opcion: mejorOp(pedida), hab: 'DOUBLE', habs: 1 };
   if (+q.pax) {
     const mm = (sal.find(x => x.id === estado.salida)?.opciones[estado.opcion] || {}).montos || {}; const n = +q.pax;
     const justa = { 1: 'SINGLE', 3: 'TRIPLE' }[n];
@@ -528,6 +532,7 @@ function ficha(id, q) {
       ${s.opciones.length > 1 ? `<div class="selector"><label for="c-op">Hotel</label><select id="c-op">${s.opciones.map((x, i) => `<option value="${i}" ${i === estado.opcion ? 'selected' : ''}>${esc((x.hoteles[0] || {}).nombre || 'Opción ' + (i + 1))}${x.hoteles.length > 1 ? ` +${x.hoteles.length - 1}` : ''}</option>`).join('')}</select></div>` : ''}
       <div class="selector"><label for="c-hab">Habitación</label><select id="c-hab">${habs.map(h => `<option value="${h}" ${h === estado.hab ? 'selected' : ''}>${HAB[h][0]} · ${ars(o.montos[h].ars)}</option>`).join('')}</select></div>
       <div class="selector"><span class="selector-l" style="font-size:12.5px;font-weight:600;color:var(--gris)">Habitaciones</span><div class="contador"><span>${plural(estado.habs, 'habitación', 'habitaciones')} · ${plural(pers, 'persona', 'personas')}</span><span class="ctr"><button data-h="-1" aria-label="Una habitación menos" ${estado.habs <= 1 ? 'disabled' : ''}>${ic('menos', 'ch')}</button><button data-h="1" aria-label="Una habitación más" ${estado.habs >= tope ? 'disabled' : ''}>${ic('mas', 'ch')}</button></span></div></div>
+      ${buscadas && buscadas !== pers && !estado.tocada ? `<p class="mini aviso-pax">Buscaste para ${plural(buscadas, 'persona', 'personas')} y esto es para ${pers}. Si necesitás otra combinación, consultanos.</p>` : ''}
       <div class="total"><span class="chico">Total ${plural(pers, 'persona', 'personas')}</span><b>${ars(total)}</b></div>
       ${p.se_compra ? `<button class="boton primario ancho" data-agregar>${ic('carrito')}<span>Reservar online${m.sena ? `<small>Con seña de ${ars(m.sena * pers)}</small>` : '<small>Con el pago total</small>'}</span></button>
         <a class="boton wa ancho" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar por WhatsApp</a>`
@@ -540,8 +545,8 @@ function ficha(id, q) {
     document.getElementById('caja-vivo').textContent = `Total ${plural(pers, 'persona', 'personas')}: ${ars(total)}`;
     caja.querySelector('#c-sal').onchange = e => { estado.salida = +e.target.value; estado.opcion = mejorOp(sActual()); estado.mes = mesDe(sActual().fecha); todo(); };
     const cop = caja.querySelector('#c-op'); if (cop) cop.onchange = e => { estado.opcion = +e.target.value; pintarHot(); pintarCaja(); };
-    caja.querySelector('#c-hab').onchange = e => { estado.hab = e.target.value; pintarCaja(); };
-    caja.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { estado.habs = Math.max(1, Math.min(tope, estado.habs + +b.dataset.h)); pintarCaja(); });
+    caja.querySelector('#c-hab').onchange = e => { estado.tocada = true; estado.hab = e.target.value; pintarCaja(); };
+    caja.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { estado.tocada = true; estado.habs = Math.max(1, Math.min(tope, estado.habs + +b.dataset.h)); pintarCaja(); });
     barra.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => abrirCaja(true));
     caja.insertAdjacentHTML('afterbegin', `<div class="caja-cab"><b>Elegí tu salida</b><button data-cerrar-caja aria-label="Cerrar">${ic('cerrar')}</button></div>`);
     caja.querySelector('[data-cerrar-caja]').onclick = () => abrirCaja(false);
@@ -557,6 +562,7 @@ function ficha(id, q) {
   todo(); VJ.activarMapa($app, p); VJ.activarDias($app);
   $app.querySelectorAll('[data-ancla]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const sec = document.getElementById(a.dataset.ancla); if (sec.matches('details')) sec.open = true; sec.scrollIntoView({ behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); sec.tabIndex = -1; sec.focus({ preventScroll: true }); }));
   const secs = [...$app.querySelectorAll('.bloque[id]')];
+  const arriba = () => { if (!secs[0]?.isConnected) return removeEventListener('scroll', arriba); if (secs[0].getBoundingClientRect().top > innerHeight * .45) $app.querySelectorAll('[data-ancla]').forEach((a, i) => a.classList.toggle('activa', !i)); }; addEventListener('scroll', arriba, { passive: true }); arriba(); // antes de la primera sección manda «Resumen»
   const obs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) $app.querySelectorAll('[data-ancla]').forEach(a => { const si = a.dataset.ancla === e.target.id; a.classList.toggle('activa', si); if (si) { const n = a.closest('nav'), c = n.scrollWidth > n.clientWidth ? n : n.parentElement; c.scrollTo({ left: c.scrollLeft + a.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - a.offsetWidth) / 2, behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach(s => obs.observe(s));
   if (q.ver) setTimeout(() => $app.querySelector(`[data-ancla="${q.ver}"]`)?.click(), 60); // después de que el router deje la página arriba
@@ -653,9 +659,9 @@ function compra(paso) {
       </div>
       <h3 style="margin:22px 0 10px">Medio de pago</h3>
       <div class="medios">
-        <label class="medio"><input type="radio" name="medio" value="mp" checked>${ic('tarjeta')}<span><b>Tarjeta de crédito o débito</b><br><span class="mini suave">Con Mercado Pago. Las cuotas disponibles las ves antes de pagar</span></span></label>
-        <label class="medio"><input type="radio" name="medio" value="transf">${ic('sucursal')}<span><b>Transferencia bancaria</b><br><span class="mini suave">Te mandamos los datos por mail</span></span></label>
-        <label class="medio"><input type="radio" name="medio" value="suc">${ic('pin')}<span><b>En una sucursal</b><br><span class="mini suave">Pagás en efectivo o tarjeta en el local</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="mp" checked>${ic('tarjeta')}<span><b>Tarjeta de crédito o débito</b><br><span class="mini suave">Con Mercado Pago. Las cuotas disponibles las ves antes de pagar.</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="transf">${ic('sucursal')}<span><b>Transferencia bancaria</b><br><span class="mini suave">Te mandamos los datos por mail.</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="suc">${ic('pin')}<span><b>En una sucursal</b><br><span class="mini suave">Pagás en efectivo o tarjeta en el local.</span></span></label>
       </div>
       <details class="cp" style="margin-top:18px"><summary class="enlace">¿Tenés un código de descuento?</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="cupon" name="cupon" autocapitalize="characters" aria-label="Código de descuento" style="flex:1;min-width:0;width:100%"><button type="button" class="boton borde chico" data-cupon>Aplicar</button></div><span class="mini suave" data-cupon-msj></span></details>
       ${[...new Set(items.map(x => x.t.p))].filter(p => p.descripcion?.pagos).map((p, _, ps) => `<section class="cond"><h3>Condiciones de pago${ps.length > 1 ? `: ${esc(p.titulo)}` : ' del paquete'}</h3><ul>${p.descripcion.pagos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
@@ -676,6 +682,7 @@ function compra(paso) {
     f.addEventListener('change', actualizar); actualizar();
   }
   const cop = f.querySelector('[data-copiar]'); if (cop) cop.onclick = () => { f.p0n.value = `${datos.nombre || ''} ${datos.apellido || ''}`.trim(); f.p0d.value = datos.dni || ''; };
+  if (f.despues) { const ver = () => f.querySelectorAll('fieldset').forEach(x => { x.hidden = f.despues.checked; }); f.despues.addEventListener('change', ver); ver(); }
   const cb = f.querySelector('[data-cupon]'); if (cb) cb.onclick = () => { f.querySelector('[data-cupon-msj]').textContent = f.cupon.value ? 'Todavía no hay códigos cargados en esta maqueta.' : 'Escribí el código.'; };
   let mandado = false; // un segundo clic no puede confirmar otra vez, ya con el carrito vacío
   f.addEventListener('submit', e => {
@@ -833,7 +840,7 @@ function router() {
   else noEncontrada();
   const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista';
-  if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); $app.focus({ preventScroll: true }); }
+  if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
   window._mismoListado = false; anotarAltura(); V.activarVideos($app); GL.limpiar(); EQ.limpiar();
 }

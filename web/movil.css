@@ -230,3 +230,19 @@
   .gc-mini > p { margin: 0; font-size: 14px; color: var(--gris); } .gc-mini > p b { display: block; font: 400 28px/1 Knockout, Impact, sans-serif; color: var(--negro); }
   .gc-elige .gc-montos, .gc-elige .gc-dis, .gc-elige input { scroll-margin-top: 170px; } .gc-elige + section { margin-top: 30px; }
 }
+
+/* repaso de pulido */
+@media (max-width: 900px) {
+  .carrito-boton .burbuja { top: 2px; left: auto; right: 1px; }
+  .r-fondo::after { background: linear-gradient(rgba(10,10,14,.42), rgba(10,10,14,.3) 45%, rgba(10,10,14,.82)); }
+  .fl-frente { margin-top: -96px; } .fl-gigante { margin-bottom: 40px; }
+  .pie, body.en-compra .pie { margin-top: 160px; }
+  details.cp > summary, .plega summary, .cond summary { min-height: 44px; align-items: center; }
+  .op input, .medio input { width: 20px; height: 20px; flex: none; }
+  .d-mas { min-height: 44px; }
+  } @media (max-width: 600px) { .su-lista .su-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .su-lista .su-acc .boton { padding-inline: 4px; font-size: 13px; white-space: nowrap; gap: 5px; } }
+@media (max-width: 900px) {
+  .eq-nombres button, .eq-areas button { min-height: 44px; }
+  .pp-fuentes a { display: inline-block; padding: 11px 0; } .p-contacto .mini .enlace { display: inline-block; padding: 9px 0; }
+  .r-texto .titulo-k, .pagina h1 { text-wrap: balance; }
+}
