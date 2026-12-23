@@ -210,7 +210,7 @@ function pintarPie() {
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -318,14 +318,13 @@ function home() {
     ${V.flujo('fl-grupales', grupales, 'foto')}
   </div></section>` : ''}
 
-  <section class="tranqui"><div class="tq-foto">${imagen(f0('San Martin de los Andes') || f0('Bariloche', 1), '(max-width:900px) 100vw, 50vw')}</div>
-    <div class="tq-txt"><h2 class="titulo-k">Cómo es viajar <br>con DeTurista</h2>
-      <dl><div><dt>Te atiende una persona</dt><dd>Por WhatsApp, por teléfono o en la sucursal. Te ayuda a elegir y sigue tu reserva.</dd></div>
-      <div><dt>Ocho sucursales</dt><dd>CABA, Pilar, Tortugas Open Mall, La Plata, Córdoba, Paraná, Mendoza y Salta. <a class="enlace" href="#/sucursales">Ver la tuya</a></dd></div>
-      <div><dt>Con seña, si el paquete la tiene</dt><dd>Reservás tu lugar y pagás el resto antes de viajar. El importe y las condiciones están en cada viaje.</dd></div>
-      <div><dt>Varias formas de pagar</dt><dd>Por transferencia, online o en la sucursal, según el paquete.</dd></div></dl></div></section>
-
   ${GL.inicio()}
+
+  <section class="gente"><div class="envase"><h2 class="titulo-k">Te atiende <br>una persona</h2></div>
+    <div class="ge-fila" aria-hidden="true">${[60, 14, 35, 6, 26, 40, 28, 33, 81].map((n, i) => `<img src="img/equipo/${String(n).padStart(2, '0')}.webp" alt="" loading="lazy" style="--i:${i}">`).join('')}</div>
+    <div class="ge-piso"><div class="envase"><div><h3>Te ayuda a elegir</h3><p>Por WhatsApp, por teléfono o en la sucursal. Y sigue tu reserva hasta que viajás.</p><a class="enlace" href="#/quienes-somos">Conocé al equipo ${ic('flecha', 'ch')}</a></div>
+      <div><h3>Está cerca</h3><p>Ocho sucursales: CABA, Pilar, Tortugas Open Mall, La Plata, Córdoba, Paraná, Mendoza y Salta.</p><a class="enlace" href="#/sucursales">Encontrá la tuya ${ic('flecha', 'ch')}</a></div>
+      <div><h3>Pagás como te sirva</h3><p>Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.</p><a class="enlace" href="#/ayuda/preguntas-frecuentes">Formas de pago ${ic('flecha', 'ch')}</a></div></div></div></section>
 
   ${RV.inicio()}
 
@@ -337,7 +336,7 @@ function home() {
   </div></section>`;
   $app.innerHTML = html;
   activarBuscador($app);
-  V.activarPortada($app); V.activarRegiones($app); GL.activar($app);
+  V.activarPortada($app); V.activarRegiones($app); GL.activar($app); GC.activarInicio($app);
   V.activarFlujo(document.getElementById('fl-grupales'), grupales, $app.querySelector('#grupales .v-fondo'));
   const pintarReg = r => {
     const ps = P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
@@ -347,7 +346,7 @@ function home() {
   };
   $app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => pintarReg(b.dataset.tab)));
   pintarReg('Caribe');
-  document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); aviso('¡Listo! Te vamos a escribir con las próximas ofertas.'); e.target.reset(); });
+  document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 function filtrar(q) {
@@ -870,5 +869,5 @@ addEventListener('scroll', () => { verWa(); anotarAltura(); }, { passive: true }
 /* el carrito cambió en otra pestaña */
 addEventListener('storage', e => { if (e.key !== 'dt_carrito') return; carrito = leerCarrito(); pintarEncabezado(); if (/^#\/(carrito|compra)/.test(location.hash)) router(); });
 addEventListener('hashchange', () => MOV.pasar(router));
-MOV.pasar(router);
+MOV.pasar(router); POP.arrancar();
 })();

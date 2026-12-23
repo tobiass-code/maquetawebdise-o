@@ -149,7 +149,7 @@ function flujo(id, ps, tipo) {
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
     ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div>` : ''}
-    <div class="fl-mando">${flechas('Viaje anterior', 'Viaje siguiente')}<span class="fl-num" aria-live="polite"><b>1</b> de ${ps.length}</span></div></div>`;
+    <div class="fl-mando">${flechas('Viaje anterior', 'Viaje siguiente')}<span class="fl-num"><b>1</b> de ${ps.length}</span><button class="redondo fl-pausa" data-pausa aria-label="Pausar el pase automático">${PAUSA}</button></div></div>`;
 }
 function activarFlujo(el, ps, fondo, inicio = 0) {
   if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
@@ -165,6 +165,14 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
   const mover = d => { i = (i + d + n) % n; pintar(); };
   el.addEventListener('click', e => { const f = e.target.closest('[data-ir-a]'), c = e.target.closest('.fl-card'); if (f) mover(+f.dataset.irA); else if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
   manejar(el, mover); pintar();
+  /* pasa solo cada 5 s. Espera si el mouse o el foco están encima, si no se ve o si hay algo abierto; después de tocarlo descansa 12 s */
+  const bp = el.querySelector('[data-pausa]'), num = el.querySelector('.fl-num'); let parado = quieto(), encima = false, seVe = false, toca = 0;
+  const pinta = () => { bp.innerHTML = parado ? SEGUIR : PAUSA; bp.setAttribute('aria-label', parado ? 'Que pasen solos' : 'Pausar el pase automático'); num.setAttribute('aria-live', parado ? 'polite' : 'off'); }; pinta();
+  bp.addEventListener('click', () => { parado = !parado; toca = 0; pinta(); });
+  el.addEventListener('pointerenter', e => { encima = e.pointerType === 'mouse'; }); el.addEventListener('pointerleave', () => { encima = false; });
+  ['pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (!e.target.closest('[data-pausa]')) toca = Date.now() + 12000; }));
+  new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; }, { threshold: .5 }).observe(el);
+  let falta = 5; const reloj = setInterval(() => { if (!el.isConnected) return clearInterval(reloj); if (parado || encima || !seVe || document.hidden || Date.now() < toca || el.querySelector(':focus-visible') || document.body.style.overflow === 'hidden') { falta = 5; return; } if (--falta <= 0) { falta = 5; mover(1); } }, 1000);
   if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-texto.activa .fl-gigante')); }
 }
 
@@ -202,7 +210,7 @@ function regiones() {
   return `<section class="regiones" aria-roledescription="carrusel" aria-label="Viajes por región" style="--reg:${COLOR[R[0].r]}">
     <div class="g-fondos">${R.map((x, i) => `<div class="g-fondo ${i ? '' : 'activa'}">${imagen((FOTOS[x.fondo] || [])[0], '100vw')}</div>`).join('')}</div>
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
-        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${x.r === 'Norteamérica' ? 'EE. UU.' : x.r}${x.r === 'Europa' ? '<small>y exóticos</small>' : x.r === 'Sudamérica' ? '<small>y Brasil</small>' : x.r === 'Norteamérica' ? '<small>y Canadá</small>' : ''}</button>`).join('')}</div>
+        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${ic('flecha', 'g-flecha')}${x.r === 'Norteamérica' ? 'EE. UU.' : x.r}${x.r === 'Europa' ? '<small>y exóticos</small>' : x.r === 'Sudamérica' ? '<small>y Brasil</small>' : x.r === 'Norteamérica' ? '<small>y Canadá</small>' : ''}</button>`).join('')}</div>
         ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${FRASE[x.r]}</p><a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
       <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.r === 'Experiencias' ? SHOWS().slice(0, 5).map((p, k) => `<a class="g-card" href="${urlP(p)}">${imagen(fotoDe(p), k ? '220px' : '300px')}<span class="g-pie"><b>${esc(corto(p))}</b><small>${proxima(p).fecha ? fechaCorta(proxima(p).fecha) + ' · ' : ''}desde ${ars(desde(p).ars)}</small><em class="g-ir">Ver el viaje ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
       <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;

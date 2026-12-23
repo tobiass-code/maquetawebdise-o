@@ -50,11 +50,6 @@
   .pp-trio .pp-im, .pp-trio .tapa .pp-im, .pp-trio .color .pp-im, .pp-trio .noche .pp-im { flex: none; min-height: 0; aspect-ratio: 4/5; }
   .gc-casa .envase { padding-block: 36px; gap: 20px; }
   .gc-pila { height: 230px; }
-  .tq-foto { min-height: 200px; }
-  .tq-txt { padding: 28px 16px 24px; }
-  .tq-txt h2 { font-size: 46px; margin-bottom: 16px; }
-  .tq-txt dl div { padding: 10px 0 12px; }
-  .tq-txt dt { font-size: 16px; }
   .correo .envase { padding-block: 44px; }
   .correo h2 { font-size: 44px; max-width: 14ch; }
 
@@ -246,3 +241,4 @@
   .pp-fuentes a { display: inline-block; padding: 11px 0; } .p-contacto .mini .enlace { display: inline-block; padding: 9px 0; }
   .r-texto .titulo-k, .pagina h1 { text-wrap: balance; }
 }
+@media (max-width: 900px) { .gc-casa .gc-pila { height: 350px; } .gc-casa .gc-pila .gc { top: 52%; } .gc-casa .gc-pila.abierta .gc { top: 62%; } .gc-pila.abierta .gc:nth-child(1) { transform: translate(-13%, -46%) rotate(-9deg); } .gc-pila.abierta .gc:nth-child(2) { transform: translate(13%, -40%) rotate(8deg); } .gc-pila.abierta .gc:nth-child(3) { transform: translate(-1%, -42%) rotate(-2deg); } }

@@ -1,0 +1,51 @@
+/* Pop-ups: la campaña al entrar y «¿Ya te vas?» para dejar el mail.
+   - Campaña: una vez por visita, a los 2,5 s. Se cambia en CAMPANA (o se apaga con null).
+   - Salida: al cerrar la campaña con la cruz, o en compu cuando el mouse se va por arriba. Una vez por visita; nunca más si ya dejó el mail.
+   Nunca en el carrito ni en la compra. Para mirarlos cuando quieras: ?pop=campana y ?pop=salida. */
+window.POPUPS = h => {
+const { P, ic, esc, ars, imagen, FOTOS, desde, proxima, filtrar } = h;
+const CAMPANA = { cat: 'Travel Sale', foto: ['Aruba', 0] };
+const marca = (k, v) => { try { return v ? sessionStorage.setItem(k, v) : sessionStorage.getItem(k); } catch { return null; } };
+const suscripto = v => { try { return v ? localStorage.setItem('dt_boletin', v) : localStorage.getItem('dt_boletin'); } catch { return null; } };
+const libre = () => !/^#\/(carrito|compra|giftcards)/.test(location.hash) && document.getElementById('hoja').hidden && !document.querySelector('dialog[open], aside.abierta') && !document.activeElement?.matches('input, select, textarea');
+const url = CAMPANA && '#/buscar?cat=' + encodeURIComponent(CAMPANA.cat);
+const cruz = `<button class="pop-x" data-x aria-label="Cerrar">${ic('cerrar')}</button>`;
+
+function abrir(clase, titulo, html, alCerrar) {
+  const d = document.createElement('dialog'); d.className = 'pop ' + clase; d.setAttribute('aria-labelledby', titulo); d.tabIndex = -1; d.autofocus = true; d.innerHTML = html;
+  const antes = document.body.style.overflow; document.body.append(d); d.showModal(); d.focus({ preventScroll: true }); document.body.style.overflow = 'hidden';
+  const irse = () => d.close(); addEventListener('hashchange', irse);
+  let como = '';
+  d.addEventListener('click', e => { if (e.target.closest('[data-x]')) { como = 'cruz'; d.close(); } else if (e.target === d || e.target.closest('[data-no], a')) d.close(); });
+  d.addEventListener('close', () => { removeEventListener('hashchange', irse); document.body.style.overflow = antes; d.remove(); alCerrar?.(como); });
+  return d;
+}
+function campana() {
+  const ps = filtrar({ cat: CAMPANA.cat }), min = Math.min(...ps.filter(proxima).map(p => desde(p).ars || Infinity)); if (!ps.length) return;
+  marca('dt_campana', '1');
+  abrir('pop-camp', 'pop-t1', `${cruz}<div class="pc-foto">${imagen((FOTOS[CAMPANA.foto[0]] || [])[CAMPANA.foto[1]], '(max-width:900px) 100vw, 860px', true)}</div>
+    <h2 class="titulo-k" id="pop-t1">${CAMPANA.cat.split(' ').map(x => `<span>${esc(x)}</span>`).join(' ')}</h2>
+    <div class="pc-pie"><p><b>${ps.length} viajes para elegir.</b> ${isFinite(min) ? `Desde ${ars(min)} por persona.` : ''}</p><a class="boton blanco" href="${url}">Ver los viajes ${ic('flecha', 'ch')}</a></div>`,
+  como => { if (como === 'cruz') setTimeout(salida, 350); });
+}
+function salida(forzar) {
+  if (!forzar && (marca('dt_salida') || suscripto() || !libre())) return; marca('dt_salida', '1');
+  const d = abrir('pop-sale', 'pop-t2', `${cruz}<div class="ps-gente" aria-hidden="true"><img src="img/equipo/28.webp" alt=""><img src="img/equipo/26.webp" alt=""></div>
+    <div class="ps-txt"><h2 class="titulo-k" id="pop-t2">¿Ya te vas?</h2><p>Dejanos tu mail y te escribimos cuando haya viajes nuevos, con fecha y precio. Vos elegís cuál te llevás.</p>
+      <form novalidate><label for="ps-mail">Tu mail</label><input id="ps-mail" type="email" autocomplete="email" inputmode="email" placeholder="nombre@mail.com" aria-describedby="ps-msj"><p class="ps-msj" id="ps-msj" role="alert"></p><button class="boton oscuro ancho">Quiero enterarme</button></form>
+      <button class="ps-no" data-no>Hoy no, gracias</button><p class="ps-letra">Te das de baja cuando quieras. <a href="#/ayuda/terminos">Términos y condiciones</a></p></div>`);
+  d.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const i = d.querySelector('input'), ok = /^\S+@\S+\.\S+$/.test(i.value.trim());
+    if (!ok) { i.setAttribute('aria-invalid', 'true'); d.querySelector('.ps-msj').textContent = i.value.trim() ? 'Revisá el mail: tiene que ser como nombre@mail.com.' : 'Escribí tu mail.'; return i.focus(); }
+    suscripto('si'); d.querySelector('.ps-txt').innerHTML = `<h2 class="titulo-k" id="pop-t2" tabindex="-1">¡Nos vemos!</h2><p>Te vamos a escribir cuando haya viajes nuevos.</p><p class="ps-letra">Es una maqueta: el mail no se guardó ni se mandó.</p><button class="boton oscuro ancho" data-no>Seguir mirando</button>`; d.querySelector('h2').focus();
+  };
+}
+function arrancar() {
+  const pedido = new URLSearchParams(location.search).get('pop');
+  if (pedido === 'campana' && CAMPANA) return campana(); if (pedido === 'salida') return salida(true);
+  if (CAMPANA && !marca('dt_campana')) { let n = 0; const t = setInterval(() => { if (++n > 40 || marca('dt_campana')) return clearInterval(t); if (n > 4 && libre() && !document.hidden) { clearInterval(t); campana(); } }, 500); }
+  const desdeCuando = Date.now();
+  if (matchMedia('(hover: hover)').matches) document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - desdeCuando > 8000) salida(); });
+}
+return { arrancar, suscripto };
+};

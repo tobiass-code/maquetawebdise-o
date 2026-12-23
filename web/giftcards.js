@@ -8,7 +8,12 @@ const MONTOS = [50, 100, 500, 1000, 2500, 5000];
 const COLOR = { patagonia: '#2A6FAE', caribe: '#0B7F86', europa: '#C2431F', rio: '#23794A', norte: '#B4552D', japon: '#C7361B', turquia: '#D98A1F', costa: '#DE228F', ciudad: '#3A4A8C', sierras: '#5B7F2B' };
 const miles = n => n.toLocaleString('es-AR'); const cuota = (m, i) => Math.round(m * DOLAR * CUOTAS[i][1] / CUOTAS[i][0]);
 const tarjeta = (k, m, para = '') => `<div class="gc" style="--c:${COLOR[k]}" role="img" aria-label="Giftcard de USD ${miles(m)}, diseño ${S.nombre(k)}"><span class="logo"></span><b><small>USD</small>${miles(m)}</b><p>${esc(para ? `Para ${para}` : 'Para vos')}</p>${S.svg(k)}</div>`;
-const inicio = () => `<section class="gc-casa"><div class="envase"><div><h2 class="titulo-k">Regalá <br>un viaje</h2><p>Elegís el monto y te llega un código por mail para regalar. Quien lo recibe elige el viaje.</p><a class="boton blanco" href="#/giftcards">Armar una giftcard ${ic('flecha', 'ch')}</a></div><div class="gc-pila" aria-hidden="true">${tarjeta('europa', 500)}${tarjeta('costa', 100)}${tarjeta('turquia', 1000)}</div></div></section>`;
+const inicio = () => `<section class="gc-casa"><div class="envase"><div><h2 class="titulo-k">Regalá <br>un viaje</h2><p>Elegís el monto y te llega un código por mail para regalar. Quien lo recibe elige el viaje.</p><a class="boton blanco" href="#/giftcards">Armar una giftcard ${ic('flecha', 'ch')}</a></div><div class="gc-pila"><div class="gc-tres" aria-hidden="true">${tarjeta('europa', 500)}${tarjeta('costa', 100)}${tarjeta('turquia', 1000)}</div>
+  <div class="gc-que" id="gc-que"><h3>Qué es la Detugift</h3><p>Una tarjeta con saldo para viajar. No tiene fecha ni destino: eso lo elige quien la recibe.</p><ul><li><b>Desde USD 50</b>, y el monto lo ponés vos.</li><li>Sirve para <b>paquetes, vuelos y excursiones</b>.</li><li>Dura <b>12 meses</b> desde que se paga.</li><li>Se paga en <b>una o más cuotas</b>.</li></ul></div>
+  <button class="gc-toca" aria-label="Qué es la Detugift" aria-expanded="false" aria-controls="gc-que"></button></div></div></section>`;
+const activarInicio = raiz => { const p = raiz.querySelector('.gc-pila'), b = p?.querySelector('.gc-toca'); if (!b) return; const pon = si => { p.classList.toggle('abierta', si); b.setAttribute('aria-expanded', si); }; const mouse = matchMedia('(hover: hover)').matches;
+  if (mouse) { p.addEventListener('pointerenter', () => pon(true)); p.addEventListener('pointerleave', () => pon(false)); }
+  b.addEventListener('click', e => { if (!mouse || !e.detail) pon(!p.classList.contains('abierta')); }); b.addEventListener('blur', () => { if (!p.matches(':hover')) pon(false); }); b.addEventListener('keydown', e => { if (e.key === 'Escape') pon(false); }); };
 function pagina(app) {
   const e = { m: 100, k: 'caribe', c: 0, para: '', libre: false };
   app.innerHTML = `<div class="gc-tapa"><div class="envase"><div><h1 class="titulo-k">Regalá <br>un viaje</h1><p class="bajada">Una giftcard se canjea por cualquier producto o servicio de DeTurista: paquetes, vuelos, excursiones.</p>
@@ -58,5 +63,5 @@ function pagina(app) {
   app.querySelectorAll('#f-gc .cp input[required]').forEach(i => { i.onblur = () => i.value && control(i); }); q('#f-gc').onsubmit = x => { x.preventDefault(); pagar(); };
   pintar(); resumen();
 }
-return { inicio, pagina };
+return { inicio, activarInicio, pagina };
 };
