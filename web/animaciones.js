@@ -17,7 +17,7 @@ const seguro = f => (...a) => { try { return f(...a); } catch (e) { console.warn
 const aLaVista = (el, minimo = .25) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * minimo && r.left < innerWidth && r.right > 0; };
 
 /* ---------- entradas al bajar ---------- */
-const QUE_ENTRA = '.cab-seccion, .carrusel, .beneficio, .boletin, .resultados > *, .bloque:not(.ok), .dia, .nota-card';
+const QUE_ENTRA = '.cab-seccion, .carrusel, .beneficio, .boletin, .resultados > *, .bloque:not(.ok), .dia, .nota-card, .sec-t, .sec-ds a, .sec-puertas a, .gl-txt > *, .gc-casa .envase > *, .gc-pasos li, .gc-arma section, .re-muro > *, .us-intro, .tq-txt dl div, .pp-indice > a';
 const QUIETO = '#info, #pagos, .b-dias, .compra *, .vitrina .cab-seccion';
 function entrar(el, i = 0) {
   if (el.matches('.carrusel')) return tarjetas(el, i);

@@ -19,7 +19,7 @@ cd web && python3 -m http.server 8123   # y abrir http://localhost:8123
 - `fuentes/`: Knockout y Poppins (las mismas del Hub).
 
 ## Lo que falta para la real
-Ilustraciones de El Paper (Magnific, proyecto «REDISEÑO WEB»), número de WhatsApp, sucursales con dirección, cupones, pago con Mercado Pago, legales.
+Ilustraciones de El Paper (Magnific, proyecto «REDISEÑO WEB»), número de WhatsApp, cupones, pago con Mercado Pago, legales.
 
 ## Fotos y marca
 - **Fotos**: salen del Catálogo Meta (el mismo stock del Hub y del cotizador), solo lectura. `python3 web/scripts/fotos.py` arma `web/fotos.js` y toma únicamente las aprobadas en `web/scripts/fotos-revision.json` (se miraron una por una; las descartadas están mal ubicadas en el catálogo). Las imágenes no se copian al repo: se cargan del banco de origen.
@@ -30,6 +30,12 @@ Ilustraciones de El Paper (Magnific, proyecto «REDISEÑO WEB»), número de Wha
 - `viaje.js`, `mapa.js`, `recorridos.js`: mapa del recorrido y día por día. `scripts/lugares.json` tiene las coordenadas y `scripts/mapa.py` arma los datos.
 - `animaciones.js` / `animaciones.css`: movimientos (`window.MOV`); con «reducir movimiento» no hay ninguno.
 - `revista.js` / `revista.css`: **El Paper** (`#/revista`). Seis notas, cada una con su diseño. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
+
+- `siluetas.js`: paisajes del borde del pie y de las giftcards. `giftcards.js`: `#/giftcards` (montos y cotización publicados el 23/12/2026; no cobra).
+- `ustedes.js`: álbum 3D de pasajeros (`#/revista/ustedes`) y reseñas (`#/revista/resenas`). Todo lo que muestran es ejemplo y está marcado así hasta tener material real.
+- `globo.js`: `#/mundo` y sección del inicio. Globo 3D con todos los destinos, los paquetes de cada uno y 11 monumentos hechos por código (agregar uno: función `monumento` y tabla `MONU`). Usa `lib/three-globo.min.js` (Three.js 0.188, licencia MIT en `lib/`, solo las piezas que se usan), que se baja al acercarse a la sección. Sin WebGL queda la lista de destinos.
+- `video/`: loops de las portadas (Caribe, Europa, Salidas grupales), con versión liviana `-cel`. Son de stock de Mixkit, licencia gratuita: clips 51500, 4161 y 4311. No se bajan con ahorro de datos, conexión lenta o «reducir movimiento»: queda la foto. Conviene cambiarlos por videos propios.
+- `movil.css`: todo lo de celular y tableta; se carga al final.
 
 ## Reglas de diseño
 Sin degradados violetas (el morado va pleno), sin datos inventados (precios, cupos, plazos, puntajes) y con voseo.

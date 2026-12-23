@@ -81,10 +81,21 @@ function manejar(el, mover) {
 const flechas = (a = 'Anterior', b = 'Siguiente') => `<button class="redondo" data-ir-a="-1" aria-label="${a}">${ic('atras')}</button><button class="redondo" data-ir-a="1" aria-label="${b}">${ic('flecha')}</button>`;
 
 /* ---------- 1 · portada: la tarjeta que sigue crece hasta ser el fondo (como «Timed Cards Opening») ---------- */
+const PAUSA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', SEGUIR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+/* videos en loop: la foto queda de respaldo. No se bajan con ahorro de datos, conexión lenta o animaciones apagadas */
+const video = k => k ? `<video class="vid" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-video="${k}"></video>` : '';
+const PAUSAR = `<button class="vid-pausa redondo" aria-label="Pausar el video" hidden></button>`;
+function activarVideos(raiz) {
+  const red = navigator.connection; if (quieto() || red?.saveData || /2g|3g/.test(red?.effectiveType || '')) return;
+  raiz.querySelectorAll('video[data-video]').forEach(v => { const enHero = v.closest('.r-fondo'), b = v.parentElement.parentElement.querySelector('.vid-pausa'); let ve = false, para = false; v.muted = true;
+    const ver = () => { if (!v.isConnected) return; if (ve && !para && !document.hidden && (!enHero || enHero.matches('.activa') && !enHero.closest('.rota').matches('.quieta'))) { if (!v.src) v.src = `video/${v.dataset.video}${innerWidth < 760 ? '-cel' : ''}.mp4`; v.play().catch(() => {}); } else v.pause(); }; v._ver = ver;
+    v.addEventListener('playing', () => { v.classList.add('anda'); if (b) b.hidden = false; }); new IntersectionObserver(([e]) => { ve = e.isIntersecting; ver(); }).observe(v);
+    if (b) { b.innerHTML = PAUSA; b.onclick = () => { para = !para; b.innerHTML = para ? SEGUIR : PAUSA; b.setAttribute('aria-label', para ? 'Reanudar el video' : 'Pausar el video'); ver(); }; } });
+}
 function portada(slides, buscador) {
   return `<section class="hero rota" aria-roledescription="carrusel" aria-label="Destacados">
     <div class="r-tiempo"><i></i></div>
-    <div class="r-fondos">${slides.map((s, i) => `<div class="r-fondo ${i ? '' : 'activa'}">${imagen(s.foto, '100vw', !i)}</div>`).join('')}</div>
+    <div class="r-fondos">${slides.map((s, i) => `<div class="r-fondo ${i ? '' : 'activa'}">${imagen(s.foto, '100vw', !i)}${video(s.video)}</div>`).join('')}</div>
     <div class="envase r-cont">
       <div class="r-textos">${slides.map((s, i) => `<div class="r-texto ${i ? '' : 'activa'}" role="group" aria-roledescription="banner" aria-label="${i + 1} de ${slides.length}" ${i ? 'inert' : ''}>
         <p class="r-pildoras">${s.pildoras.map(x => `<span>${esc(x)}</span>`).join('')}</p>
@@ -94,21 +105,20 @@ function portada(slides, buscador) {
         <div class="r-linea">${flechas()}<button class="redondo" data-pausa aria-label="Pausar los banners">${PAUSA}</button><span class="r-barra"><i style="transform:scaleX(${1 / slides.length})"></i></span><span class="r-num" aria-hidden="true"><b>01</b></span></div></div>
     </div></section><div class="envase buscador">${buscador}</div>`;
 }
-const PAUSA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', SEGUIR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function activarPortada(raiz) {
   const el = raiz.querySelector('.rota'); if (!el) return; const DURA = 6000, CRECE = 720, SUAVE = 'cubic-bezier(.65,0,.25,1)';
   const F = [...el.querySelectorAll('.r-fondo')], T = [...el.querySelectorAll('.r-texto')], K = [...el.querySelectorAll('.r-card')]; const tiempo = el.querySelector('.r-tiempo i'), barra = el.querySelector('.r-barra i'), num = el.querySelector('.r-num b'), bp = el.querySelector('[data-pausa]'); const N = F.length;
   let i = 0, parado = quieto(), reloj = null, encima = false, vivas = [];
   const correr = () => { reloj?.cancel(); reloj = tiempo.animate({ transform: ['scaleX(0)', 'none'] }, { duration: DURA, fill: 'both' }); reloj.onfinish = () => { if (el.isConnected) ir(i + 1); }; estado(); };
   const estado = () => { if (!reloj) return; parado || encima || document.hidden || scrollY > innerHeight * .8 ? reloj.pause() : reloj.playState !== 'finished' && reloj.play(); };
-  const pinta = () => { bp.innerHTML = parado ? SEGUIR : PAUSA; bp.setAttribute('aria-label', parado ? 'Reanudar los banners' : 'Pausar los banners'); };
+  const pinta = () => { el.classList.toggle('quieta', parado); F.forEach(f => f.querySelector('video')?._ver?.()); bp.innerHTML = parado ? SEGUIR : PAUSA; bp.setAttribute('aria-label', parado ? 'Reanudar los banners' : 'Pausar los banners'); };
   const mover = (x, cuadros, op) => { const a = x.animate(cuadros, op); vivas.push(a); return a; };
   function ir(n) {
     const antes = i, sig = (n + N) % N; if (sig === antes) return correr(); vivas.forEach(a => a.finish()); vivas = []; i = sig;
     const caja = el.getBoundingClientRect(), desde = K[i].getBoundingClientRect(), eran = K.map(k => k.hidden ? null : k.getBoundingClientRect().left); const conFoco = K.includes(document.activeElement);
     K.forEach((k, j) => { k.hidden = j === i; k.style.order = (j - i + N) % N; });
     F.forEach((f, k) => { f.classList.toggle('activa', k === i); f.classList.toggle('sale', k === antes); }); T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; });
-    num.textContent = dos(i + 1); barra.style.transform = `scaleX(${(i + 1) / N})`; if (conFoco) K.find(k => +k.style.order === 1).focus({ preventScroll: true });
+    F.forEach(f => f.querySelector('video')?._ver?.()); num.textContent = dos(i + 1); barra.style.transform = `scaleX(${(i + 1) / N})`; if (conFoco) K.find(k => +k.style.order === 1).focus({ preventScroll: true });
     if (!quieto()) {
       /* 1 · la tarjeta crece desde donde estaba; el fondo viejo se oscurece */
       mover(F[i], { left: [`${desde.left - caja.left}px`, '0px'], top: [`${desde.top - caja.top}px`, '0px'], width: [`${desde.width}px`, `${caja.width}px`], height: [`${desde.height}px`, `${caja.height}px`], borderRadius: ['14px', '0px'] }, { duration: CRECE, easing: SUAVE });
@@ -166,12 +176,12 @@ function seccion(q, ps) {
   if (q.q) return '';
   if (q.region && FRASE[q.region] && !q.cat) {
     const r = q.region, ds = DEST(r).slice(0, 7), f = FONDO[r].find(d => FOTOS[d]);
-    return `<section class="sec sec-reg" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}</div><div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}, desde <b>${ars(minimo(vivos))}</b> por persona</p></div>
+    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}, desde <b>${ars(minimo(vivos))}</b> por persona</p></div>
       <nav class="sec-ds" aria-label="Destinos">${ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
     const meses = new Map(); ps.forEach(p => new Set(salidasVigentes(p).map(s => mesDe(s.fecha)).filter(Boolean)).forEach(m => meses.set(m, (meses.get(m) || 0) + 1)));
-    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas<br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Elegí cuándo.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}</div></div>
+    return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Elegí cuándo.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}</div></div>
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
   }
   if (!q.region && !q.cat) {
@@ -205,5 +215,5 @@ function activarRegiones(raiz) {
   el.addEventListener('click', e => { const b = e.target.closest('[data-reg]'), f = e.target.closest('[data-ir-a]'); if (b) ir(+b.dataset.reg); else if (f) ir(i + +f.dataset.irA); });
   el.querySelector('.g-nombres').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); } });
 }
-return { seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, tres };
+return { activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, tres };
 };

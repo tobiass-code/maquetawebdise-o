@@ -251,7 +251,7 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
 .anclas a.activa { color: var(--morado); border-color: var(--rosa); }
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 36px; align-items: start; padding-top: 24px; }
 .bloque { background: #fff; border-radius: var(--r); box-shadow: var(--sombra); padding: 26px; margin-bottom: 20px; }
-.bloque > h2 { font-family: Knockout, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 32px; line-height: 1; margin: 0 0 16px; color: var(--morado); }
+:is(.bloque, .plega > summary) > h2 { font-family: Knockout, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 32px; line-height: 1; margin: 0 0 16px; color: var(--morado); }
 .servicios { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .servicio { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--lila); font-size: 14px; font-weight: 600; color: var(--morado); }
 .servicio.no { background: transparent; border: 1px dashed var(--borde); color: var(--gris); font-weight: 400; }
@@ -426,7 +426,7 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
   .ficha, .compra { grid-template-columns: minmax(0, 1fr); }
   .ficha > aside { display: none; }
   .bloque { padding: 20px; border-radius: 12px; }
-  .bloque > h2 { font-size: 28px; }
+  :is(.bloque, .plega > summary) > h2 { font-size: 28px; }
   .dos-col { grid-template-columns: minmax(0, 1fr); }
   .vuelo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .vuelo .tipo { grid-column: 1 / -1; }
