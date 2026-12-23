@@ -153,15 +153,19 @@ function flujo(id, ps, tipo) {
 }
 function activarFlujo(el, ps, fondo, inicio = 0) {
   if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
+  /* el nombre gigante entra con un fundido, de desenfocado a nítido: al llegar a la sección y en cada cambio */
+  let visto = quieto() || el.dataset.tipo !== 'foto'; const G = T.map(t => t.querySelector('.fl-gigante'));
+  const enfocar = () => { if (quieto() || !G[i]) return; G.forEach(x => x.getAnimations().forEach(a => a.cancel())); if (visto) G[i].animate([{ opacity: 0, filter: 'blur(26px)', transform: 'scale(1.06)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
   const pintar = () => {
     C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
-    T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; });
+    T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; }); enfocar();
     el.querySelector('.fl-num b').textContent = i + 1;
     const f = fotoDe(ps[i]); if (fondo && f) { const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720); }
   };
   const mover = d => { i = (i + d + n) % n; pintar(); };
   el.addEventListener('click', e => { const f = e.target.closest('[data-ir-a]'), c = e.target.closest('.fl-card'); if (f) mover(+f.dataset.irA); else if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
   manejar(el, mover); pintar();
+  if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-texto.activa .fl-gigante')); }
 }
 
 /* ---------- 3 · regiones ---------- */
@@ -200,7 +204,7 @@ function regiones() {
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
         <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${x.r === 'Norteamérica' ? 'EE. UU.' : x.r}${x.r === 'Europa' ? '<small>y exóticos</small>' : x.r === 'Sudamérica' ? '<small>y Brasil</small>' : x.r === 'Norteamérica' ? '<small>y Canadá</small>' : ''}</button>`).join('')}</div>
         ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${FRASE[x.r]}</p><a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
-      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.r === 'Experiencias' ? SHOWS().slice(0, 5).map((p, k) => `<a class="g-card" href="${urlP(p)}">${imagen(fotoDe(p), k ? '220px' : '300px')}<span class="g-pie"><b>${esc(corto(p))}</b><small>${proxima(p).fecha ? fechaCorta(proxima(p).fecha) + ' · ' : ''}desde ${ars(desde(p).ars)}</small></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small></span></a>`; }).join('')}</div>`).join('')}</div>
+      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.r === 'Experiencias' ? SHOWS().slice(0, 5).map((p, k) => `<a class="g-card" href="${urlP(p)}">${imagen(fotoDe(p), k ? '220px' : '300px')}<span class="g-pie"><b>${esc(corto(p))}</b><small>${proxima(p).fecha ? fechaCorta(proxima(p).fecha) + ' · ' : ''}desde ${ars(desde(p).ars)}</small><em class="g-ir">Ver el viaje ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
       <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;
 }
 function activarRegiones(raiz) {
@@ -216,6 +220,16 @@ function activarRegiones(raiz) {
   };
   el.style.setProperty('--gi', 0);
   el.addEventListener('click', e => { const b = e.target.closest('[data-reg]'), f = e.target.closest('[data-ir-a]'); if (b) ir(+b.dataset.reg); else if (f) ir(i + +f.dataset.irA); });
+  /* tocar una tarjeta chica la trae al lugar grande; recién desde ahí se entra. Las que estaban antes pasan al final.
+     Con teclado (detail 0) o para abrir en otra pestaña, el enlace funciona directo */
+  K.forEach(caja => caja.addEventListener('click', e => {
+    const c = e.target.closest('.g-card'); if (!c || c === caja.firstElementChild || !e.detail || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault();
+    const cs = [...caja.children], n = cs.indexOf(c); const eran = cs.map(x => x.getBoundingClientRect());
+    cs.slice(0, n).forEach(x => caja.append(x)); caja.scrollLeft = 0; const im = c.querySelector('img'); if (im) im.sizes = '300px';
+    if (quieto()) return;
+    cs.forEach((x, k) => { x.getAnimations().forEach(a => a.cancel()); const a = eran[k], b = x.getBoundingClientRect();
+      x.animate(k < n ? [{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }] : [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 560, delay: k < n ? 160 : 0, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  }));
   el.querySelector('.g-nombres').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); } });
 }
 return { activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, tres };

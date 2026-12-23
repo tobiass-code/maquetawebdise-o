@@ -30,12 +30,12 @@ salida   { id, fecha, vuelta (AAAA-MM-DD o null), lugares, menores, equipaje ("H
            opciones[{ hoteles[{ nombre, destino, estrellas, regimen, noches, texto }], montos }] }
 montos   { DOUBLE | SINGLE | TRIPLE | QUADRUPLE | DOUBLE_SHARED | FAMILIY_1 | FAMILIY_2:
            { ars, usd, cuotas, cuota, sena, max } }        ← por persona; «FAMILIY» viene escrito así
-carrito  { pid, salida, opcion (posición en la lista), hab, habs }
+carrito  { pid, salida, opcion (posición en la lista), cuartos: ['DOUBLE', 'DOUBLE', 'SINGLE'] }
 contacto { nombre, apellido, mail, tel, dni, sucursal }
 pasajero { nombre y apellido, documento, nacimiento, nacionalidad }
 ```
 
-La maqueta calcula `total = ars × personas de la habitación × habitaciones`. Reemplazar la **posición** de la opción por un **id de precio** estable: si cambia el orden de los hoteles, el carrito apunta a otro.
+Una reserva puede combinar habitaciones: `total` es la suma de `ars × personas` de cada una. Si alguna acepta seña y otra no, la que no acepta se paga entera. Hasta 4 habitaciones, sin pasar el menor `max` de las tarifas elegidas. Reemplazar la **posición** de la opción por un **id de precio** estable: si cambia el orden de los hoteles, el carrito apunta a otro.
 
 ## 2. Endpoints
 
@@ -50,7 +50,7 @@ La maqueta calcula `total = ars × personas de la habitación × habitaciones`. 
 |---|---|---|
 | `GET /paquetes` | filtros de búsqueda, página | versión liviana para las tarjetas (sin salidas ni descripción) y total |
 | `GET /paquetes/{id}` | | el paquete completo, con ids de precio y lugares reales |
-| `POST /cotizaciones` | `[{ id_precio, habitaciones }]`, cupón | total, seña, saldo, vencimiento, cupón aplicado o motivo del rechazo |
+| `POST /cotizaciones` | `[{ id_precio, habitaciones: [{ tipo, cantidad }] }]`, cupón | total, seña, saldo, vencimiento, cupón aplicado o motivo del rechazo |
 | `POST /reservas` | id de cotización, contacto, pasajeros (o «después»), sucursal, medio de pago, aceptación de términos | número de reserva, estado, dirección de pago |
 | `GET /reservas/{numero}` + clave de un solo uso | | estado del pago y resumen, para `#/listo` |
 | `POST /pagos/aviso` | aviso de Mercado Pago (firmado) | 200 |

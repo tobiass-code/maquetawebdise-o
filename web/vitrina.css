@@ -290,3 +290,13 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 .buscador select { text-overflow: ellipsis; }
 @media (min-width: 901px) and (max-width: 1010px) { .buscador form { grid-template-columns: minmax(0, 1.3fr) 1.35fr 1.35fr minmax(0, 1fr) auto; } .buscador .boton { padding: 0 18px; } }
 .carrito-boton:has(.burbuja) { gap: 14px; } .buscador input::placeholder { text-overflow: ellipsis; } .buscador input { text-overflow: ellipsis; }
+
+/* habitaciones de la ficha: una por renglón, se combinan */
+.cuartos { gap: 6px; } .cu-l { font-size: 12.5px; font-weight: 600; color: var(--gris); }
+.cuarto { display: flex; gap: 6px; } .cuarto select { flex: 1; } .cuarto button { flex: none; width: 44px; border: 1.5px solid #A39BB0; border-radius: 12px; background: #fff; color: var(--gris); display: grid; place-items: center; }
+.cu-mas { justify-self: start; min-height: 36px; padding: 0 2px; border: 0; background: none; color: var(--morado); font: 600 13.5px Poppins, sans-serif; display: inline-flex; align-items: center; gap: 6px; } .cu-mas:hover, .cuarto button:hover { color: var(--rosa-osc); }
+@media (max-width: 900px) { .cu-mas { min-height: 44px; } }
+
+/* regiones: solo la tarjeta grande invita a entrar */
+.g-ir { display: none; align-items: center; gap: 6px; margin-top: 10px; font: 600 14px Poppins, sans-serif; } .g-card:first-child .g-ir { display: inline-flex; } .g-card:first-child:hover .g-ir { text-decoration: underline; text-underline-offset: 4px; }
+.flujo.espera .fl-gigante { opacity: 0; }

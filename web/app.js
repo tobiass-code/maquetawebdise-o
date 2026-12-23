@@ -122,19 +122,34 @@ const guardar = (k, v) => { MEMORIA[k] = v; try { cajon(k).setItem(k, JSON.strin
 const leer = (k, d) => { try { const t = cajon(k).getItem(k); if (t != null) return JSON.parse(t) ?? d; } catch {} return MEMORIA[k] ?? d; };
 const leerFicha = k => { const v = leer(k, null); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; };
 try { localStorage.removeItem('dt_datos'); } catch {} // quedaba guardado de versiones anteriores
-/* hasta cuántas habitaciones se pueden pedir: 4, o menos si la tarifa tiene un máximo de pasajeros */
-const topeHabs = (m, hab) => Math.max(1, Math.min(4, Math.floor((m.max || 99) / HAB[hab][1])));
+/* cuartos = las habitaciones elegidas, una por una: ['DOUBLE', 'DOUBLE', 'SINGLE']. Hasta 4, sin pasar el máximo de pasajeros de la tarifa */
+const MAX_CUARTOS = 4;
+const persDe = c => c.reduce((a, h) => a + HAB[h][1], 0);
+const entran = (o, c) => c.length > 0 && c.length <= MAX_CUARTOS && c.every(h => o.montos[h]) && (c.length === 1 || persDe(c) <= Math.min(...c.map(h => o.montos[h].max || 99)));
+const cuentaCuartos = c => ORDEN_HAB.map(h => [h, c.filter(x => x === h).length]).filter(x => x[1]);
+const textoCuartos = c => cuentaCuartos(c).map(([h, n]) => `${n} ${n > 1 && !h.startsWith('FAM') ? HAB[h][0].toLowerCase().replace(/^\S+/, x => x + 's') : h.startsWith('FAM') ? HAB[h][0] : HAB[h][0].toLowerCase()}`).join(', ').replace(/, ([^,]*)$/, ' y $1');
+const sumaCuartos = (o, c) => c.reduce((a, h) => a + o.montos[h].ars * HAB[h][1], 0);
+/* la combinación para n personas: justa si se puede, con la mayor cantidad de dobles y, si empatan, la más barata.
+   Family Plan y «doble a compartir» no se proponen solas: dependen de las edades y de con quién se viaja */
+function armarCuartos(o, n) {
+  const tipos = ['DOUBLE', 'SINGLE', 'TRIPLE', 'QUADRUPLE'].filter(h => o.montos[h]); const todas = [];
+  const sumar = (c, desde) => { if (c.length && entran(o, c)) todas.push(c); if (c.length < MAX_CUARTOS) for (let i = desde; i < tipos.length; i++) sumar([...c, tipos[i]], i); }; sumar([], 0);
+  const nota = c => { const f = persDe(c) - n; return [f < 0 ? 1 : 0, Math.abs(f), c.filter(h => h !== 'DOUBLE').length, sumaCuartos(o, c)]; };
+  return todas.map(c => [nota(c), c]).sort(([a], [b]) => { const i = a.findIndex((x, k) => x !== b[k]); return i < 0 ? 0 : a[i] - b[i]; })[0]?.[1] || [ORDEN_HAB.find(h => o.montos[h])];
+}
+/* los carritos guardados antes traían una sola clase de habitación: { hab, habs } */
+const cuartosDe = it => Array.isArray(it.cuartos) ? it.cuartos : Number.isInteger(it.habs) && it.habs > 0 && it.habs <= MAX_CUARTOS ? Array(it.habs).fill(it.hab) : [];
 /* lo guardado puede venir roto, de otra versión o de una salida que ya pasó: solo queda lo que hoy se puede reservar */
-const itemVale = it => { if (!it || !Number.isInteger(it.pid) || !Number.isInteger(it.habs) || it.habs < 1 || !Object.hasOwn(HAB, it.hab)) return false; const t = totalItem(it); return !!t && t.p.se_compra && salidasVigentes(t.p).includes(t.s) && it.habs <= topeHabs(t.m, it.hab); };
+const itemVale = it => { if (!it || !Number.isInteger(it.pid)) return false; const c = cuartosDe(it); if (!c.length || !c.every(h => typeof h === 'string' && Object.hasOwn(HAB, h))) return false; const t = totalItem(it); return !!t && t.p.se_compra && salidasVigentes(t.p).includes(t.s) && entran(t.o, c); };
 let sacados = []; // lo que estaba guardado y ya no se puede reservar: se avisa una vez
 const leerCarrito = () => { const c = leer('dt_carrito', []); if (!Array.isArray(c)) return []; const van = c.filter(itemVale); sacados = c.filter(x => x && porId[x.pid] && !van.includes(x)).map(x => ({ p: porId[x.pid], s: porId[x.pid].salidas.find(s => s.id === x.salida) })); return van; };
 const avisoSacados = () => { if (!sacados.length) return ''; const t = `<div class="sacados" role="status">${ic('info')}<div>${sacados.map(({ p, s }) => `<p>Sacamos <b>${esc(p.titulo)}</b> de tu viaje: ${s?.fecha ? s.fecha <= hoy ? `la salida del ${fechaCorta(s.fecha)} ya pasó` : `la salida del ${fechaCorta(s.fecha)} ya no se puede reservar online así como la habías elegido` : 'esa salida ya no está publicada'}. <a class="enlace" href="#/paquete/${p.id}">${proxima(p) ? 'Ver otras fechas' : 'Ver el paquete'}</a></p>`).join('')}</div></div>`; sacados = []; guardar('dt_carrito', carrito); return t; };
 let carrito = leerCarrito();
 function totalItem(it) {
   const p = porId[it.pid]; const s = p && p.salidas.find(x => x.id === it.salida); if (!s) return null;
-  const o = s.opciones[it.opcion] || s.opciones[0]; const m = o.montos[it.hab]; if (!m) return null;
-  const pers = HAB[it.hab][1] * it.habs;
-  return { p, s, o, m, pers, total: m.ars * pers, sena: (m.sena || 0) * pers, usd: (m.usd || 0) * pers };
+  const o = s.opciones[it.opcion] || s.opciones[0]; const c = cuartosDe(it); if (!o || !c.length || !c.every(h => o.montos[h])) return null;
+  const suma = f => c.reduce((a, h) => a + f(o.montos[h]) * HAB[h][1], 0); const conSena = c.some(h => o.montos[h].sena);
+  return { p, s, o, c, pers: persDe(c), total: suma(m => m.ars), sena: conSena ? suma(m => m.sena || m.ars) : 0 }; // la habitación que no acepta seña se paga entera
 }
 /* la seña de todo: el viaje que no acepta seña se paga entero para reservarlo */
 const senaDe = items => items.some(x => x.t.sena) ? items.reduce((a, x) => a + (x.t.sena || x.t.total), 0) : 0;
@@ -431,12 +446,7 @@ function ficha(id, q) {
   const meses = [...new Set(sal.map(s => mesDe(s.fecha)).filter(Boolean))];
   const valor = s => (precioSalida(s) || {}).ars || Infinity; const mejorOp = s => s ? Math.max(0, s.opciones.findIndex(o => Object.values(o.montos).includes(precioSalida(s)))) : 0; // la ficha abre en el mismo precio que la card
   const barata = sal.length ? sal.reduce((a, b) => valor(b) < valor(a) ? b : a) : null; const pedida = sal.find(s => s.id === +q.salida) || barata;
-  const buscadas = +q.pax || 0; let estado = { salida: pedida && pedida.id, mes: null, opcion: mejorOp(pedida), hab: 'DOUBLE', habs: 1 };
-  if (+q.pax) {
-    const mm = (sal.find(x => x.id === estado.salida)?.opciones[estado.opcion] || {}).montos || {}; const n = +q.pax;
-    const justa = { 1: 'SINGLE', 3: 'TRIPLE' }[n];
-    if (justa && mm[justa]) estado.hab = justa; else estado.habs = Math.max(1, Math.min(4, Math.ceil(n / 2)));
-  }
+  const buscadas = +q.pax || 0; let estado = { salida: pedida && pedida.id, mes: null, opcion: mejorOp(pedida), cuartos: null };
   const sActual = () => sal.find(s => s.id === estado.salida);
   if (sActual()) estado.mes = mesDe(sActual().fecha); else estado.mes = meses[0];
   const minGlobal = Math.min(...sal.map(s => (precioSalida(s) || {}).ars || Infinity));
@@ -514,8 +524,8 @@ function ficha(id, q) {
       <div class="equipaje">${eq.includes('HAND') ? `<span class="servicio">${ic('mochila')}Artículo personal</span>` : ''}${eq.includes('CARRY_ON') ? `<span class="servicio">${ic('valija')}Valija de cabina (carry on)</span>` : ''}${eq.includes('CHECKED') || eq.includes('BAGGAGE') ? `<span class="servicio">${ic('valija')}Valija despachada</span>` : `<span class="servicio no">${ic('cruz')}Sin valija despachada</span>`}</div>`;
   };
   const pintarCaja = () => {
-    const ae = document.activeElement; const fid = ae && document.getElementById('caja')?.contains(ae) ? (ae.id ? '#' + ae.id : ae.dataset.h ? `[data-h="${ae.dataset.h}"]` : null) : null;
-    setTimeout(() => { const c = document.getElementById('caja'); if (fid && c) { const el = c.querySelector(fid); (el && !el.disabled ? el : c.querySelector('[data-h]:not([disabled])'))?.focus(); } }, 0);
+    const ae = document.activeElement; const fid = ae && document.getElementById('caja')?.contains(ae) ? (ae.id ? '#' + ae.id : null) : null;
+    setTimeout(() => { const c = document.getElementById('caja'); if (fid && c) { const el = c.querySelector(fid); (el && !el.disabled ? el : c.querySelector('#c-mas:not([disabled])') || c.querySelector('[id^="c-hab"]'))?.focus(); } }, 0);
     const s = sActual(); const caja = document.getElementById('caja'); const barra = document.getElementById('barra');
     const dd = desde(p); const o = s && (s.opciones[estado.opcion] || s.opciones[0]);
     if (!o || !Object.keys(o.montos).length) { // sin salidas, o una salida publicada sin tarifa
@@ -523,18 +533,21 @@ function ficha(id, q) {
       caja.innerHTML = `<div class="et">${baseDe(p)}, desde</div><div class="monto">${ars(dd.ars)}</div><a class="boton primario ancho" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por ' + p.titulo)}">${ic('whatsapp')} Consultar por WhatsApp</a>`;
       barra.innerHTML = `<div><div class="et">Desde</div><div class="monto">${ars(dd.ars)}</div></div><a class="boton primario chico" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por ' + p.titulo)}">Consultar</a>`; document.getElementById('caja-vivo').textContent = ''; return;
     }
-    const habs = ORDEN_HAB.filter(h => o.montos[h]); if (!o.montos[estado.hab]) estado.hab = habs[0];
-    const m = o.montos[estado.hab]; const tope = topeHabs(m, estado.hab); estado.habs = Math.min(estado.habs, tope); const pers = HAB[estado.hab][1] * estado.habs; const total = m.ars * pers;
-    const texto = `Hola, quiero consultar por ${p.titulo} (ID ${p.id}), salida ${fechaLarga(s.fecha)}, ${HAB[estado.hab][0].toLowerCase()} para ${plural(pers, 'persona', 'personas')}.`;
+    const habs = ORDEN_HAB.filter(h => o.montos[h]);
+    if (!estado.tocada || !entran(o, estado.cuartos)) { estado.tocada = false; estado.cuartos = buscadas ? armarCuartos(o, buscadas) : [habs[0]]; } // si otra fecha u hotel no tiene esa combinación, se arma de nuevo
+    const cu = estado.cuartos; const t = totalItem({ pid: p.id, salida: s.id, opcion: estado.opcion, cuartos: cu }); const { pers, total } = t; const varias = cuentaCuartos(cu).length > 1;
+    const hab = cu.reduce((a, b) => o.montos[b].ars < o.montos[a].ars ? b : a); const m = o.montos[hab]; const cuotas = Math.min(...cu.map(h => o.montos[h].cuotas || 1));
+    const otra = [cu[cu.length - 1], ...habs].find(h => entran(o, [...cu, h])); // la que se suma al tocar «Sumar otra habitación»
+    const texto = `Hola, quiero consultar por ${p.titulo} (ID ${p.id}), salida ${fechaLarga(s.fecha)}, ${textoCuartos(cu)} para ${plural(pers, 'persona', 'personas')}.`;
     caja.innerHTML = `
-      <div><div class="et">${enBase(p, estado.hab)}</div><div class="monto">${ars(m.ars)}</div>${m.usd ? `<div class="usd">o ${usd(m.usd)} en efectivo</div>` : ''}${m.cuotas > 1 ? `<div class="cuotas">Hasta ${m.cuotas} cuotas</div>` : ''}</div>
+      <div><div class="et">${varias ? 'Por persona, según la habitación, desde' : enBase(p, hab)}</div><div class="monto">${ars(m.ars)}</div>${m.usd ? `<div class="usd">o ${usd(m.usd)} en efectivo</div>` : ''}${cuotas > 1 ? `<div class="cuotas">Hasta ${cuotas} cuotas</div>` : ''}</div>
       <div class="selector"><label for="c-sal">Fecha de salida</label><select id="c-sal">${sal.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${fechaLarga(x.fecha)} → ${fechaCorta(x.vuelta)}${sal.filter(y => y.fecha === x.fecha && y.vuelta === x.vuelta).length > 1 ? ' · ' + ars((precioSalida(x) || {}).ars || 0) : ''}</option>`).join('')}</select></div>
       ${s.opciones.length > 1 ? `<div class="selector"><label for="c-op">Hotel</label><select id="c-op">${s.opciones.map((x, i) => `<option value="${i}" ${i === estado.opcion ? 'selected' : ''}>${esc((x.hoteles[0] || {}).nombre || 'Opción ' + (i + 1))}${x.hoteles.length > 1 ? ` +${x.hoteles.length - 1}` : ''}</option>`).join('')}</select></div>` : ''}
-      <div class="selector"><label for="c-hab">Habitación</label><select id="c-hab">${habs.map(h => `<option value="${h}" ${h === estado.hab ? 'selected' : ''}>${HAB[h][0]} · ${ars(o.montos[h].ars)}</option>`).join('')}</select></div>
-      <div class="selector"><span class="selector-l" style="font-size:12.5px;font-weight:600;color:var(--gris)">Habitaciones</span><div class="contador"><span>${plural(estado.habs, 'habitación', 'habitaciones')} · ${plural(pers, 'persona', 'personas')}</span><span class="ctr"><button data-h="-1" aria-label="Una habitación menos" ${estado.habs <= 1 ? 'disabled' : ''}>${ic('menos', 'ch')}</button><button data-h="1" aria-label="Una habitación más" ${estado.habs >= tope ? 'disabled' : ''}>${ic('mas', 'ch')}</button></span></div></div>
-      ${buscadas && buscadas !== pers && !estado.tocada ? `<p class="mini aviso-pax">Buscaste para ${plural(buscadas, 'persona', 'personas')} y esto es para ${pers}. Si necesitás otra combinación, consultanos.</p>` : ''}
+      <div class="selector cuartos" role="group" aria-label="Habitaciones"><span class="cu-l">${cu.length > 1 ? 'Habitaciones' : 'Habitación'}</span>${cu.map((c, i) => `<div class="cuarto"><select id="c-hab${i}" data-cu="${i}" aria-label="Habitación ${i + 1}">${habs.map(h => `<option value="${h}" ${h === c ? 'selected' : ''} ${h !== c && !entran(o, cu.map((x, k) => k === i ? h : x)) ? 'disabled' : ''}>${HAB[h][0]} · ${ars(o.montos[h].ars)}${HAB[h][1] > 1 ? ' c/u' : ''}</option>`).join('')}</select>${cu.length > 1 ? `<button data-sacar="${i}" aria-label="Sacar la habitación ${i + 1}, ${HAB[c][0].toLowerCase()}">${ic('cerrar', 'ch')}</button>` : ''}</div>`).join('')}
+        ${cu.length < MAX_CUARTOS && otra ? `<button class="cu-mas" id="c-mas">${ic('mas', 'ch')} Sumar otra habitación</button>` : ''}</div>
+      ${buscadas && !estado.tocada && (buscadas !== pers || cu.length > 1) ? `<p class="mini aviso-pax">${buscadas === pers ? `Para ${plural(buscadas, 'persona', 'personas')} armamos ${textoCuartos(cu)}. Podés cambiarlo.` : `Buscaste para ${plural(buscadas, 'persona', 'personas')} y esto es para ${pers}. Con las habitaciones de esta salida no podemos armar la cantidad justa: consultanos.`}</p>` : ''}
       <div class="total"><span class="chico">Total ${plural(pers, 'persona', 'personas')}</span><b>${ars(total)}</b></div>
-      ${p.se_compra ? `<button class="boton primario ancho" data-agregar>${ic('carrito')}<span>Reservar online${m.sena ? `<small>Con seña de ${ars(m.sena * pers)}</small>` : '<small>Con el pago total</small>'}</span></button>
+      ${p.se_compra ? `<button class="boton primario ancho" data-agregar>${ic('carrito')}<span>Reservar online${t.sena ? `<small>Con seña de ${ars(t.sena)}</small>` : '<small>Con el pago total</small>'}</span></button>
         <a class="boton wa ancho" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar por WhatsApp</a>`
       : `<a class="boton primario ancho" target="_blank" rel="noopener" href="${WA(texto)}">${ic('whatsapp')} Consultar por WhatsApp</a>
         <a class="boton borde ancho" href="#/contacto?paquete=${p.id}&salida=${s.id}">${ic('mail')} Pedir cotización por mail</a>
@@ -545,14 +558,16 @@ function ficha(id, q) {
     document.getElementById('caja-vivo').textContent = `Total ${plural(pers, 'persona', 'personas')}: ${ars(total)}`;
     caja.querySelector('#c-sal').onchange = e => { estado.salida = +e.target.value; estado.opcion = mejorOp(sActual()); estado.mes = mesDe(sActual().fecha); todo(); };
     const cop = caja.querySelector('#c-op'); if (cop) cop.onchange = e => { estado.opcion = +e.target.value; pintarHot(); pintarCaja(); };
-    caja.querySelector('#c-hab').onchange = e => { estado.tocada = true; estado.hab = e.target.value; pintarCaja(); };
-    caja.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { estado.tocada = true; estado.habs = Math.max(1, Math.min(tope, estado.habs + +b.dataset.h)); pintarCaja(); });
+    const cambiar = c => { estado.tocada = true; estado.cuartos = c; pintarCaja(); };
+    caja.querySelectorAll('[data-cu]').forEach(x => x.onchange = () => cambiar(cu.map((h, i) => i === +x.dataset.cu ? x.value : h)));
+    caja.querySelectorAll('[data-sacar]').forEach(x => x.onclick = () => cambiar(cu.filter((_, i) => i !== +x.dataset.sacar)));
+    caja.querySelector('#c-mas')?.addEventListener('click', () => cambiar([...cu, otra]));
     barra.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => abrirCaja(true));
     caja.insertAdjacentHTML('afterbegin', `<div class="caja-cab"><b>Elegí tu salida</b><button data-cerrar-caja aria-label="Cerrar">${ic('cerrar')}</button></div>`);
     caja.querySelector('[data-cerrar-caja]').onclick = () => abrirCaja(false);
     document.querySelectorAll('[data-agregar]').forEach(b => b.onclick = () => {
       abrirCaja(false);
-      setCarrito([...carrito.filter(x => !(x.pid === p.id && x.salida === s.id)), { pid: p.id, salida: s.id, opcion: estado.opcion, hab: estado.hab, habs: estado.habs }]);
+      setCarrito([...carrito.filter(x => !(x.pid === p.id && x.salida === s.id)), { pid: p.id, salida: s.id, opcion: estado.opcion, cuartos: estado.cuartos }]);
       location.hash = '#/carrito';
     });
   };
@@ -579,9 +594,9 @@ function carritoPag() {
     <div class="compra"><div>
       <h1 class="titulo-k" style="font-size:44px;margin-bottom:16px">Tu viaje</h1>
       ${items.map(({ it, i, t }) => `<div class="bloque item-carrito">${foto(t.p, '', false)}<div><a href="#/paquete/${t.p.id}?salida=${t.s.id}"><h3>${esc(t.p.titulo)}</h3></a>
-        <div class="datos-mini" style="margin-top:8px"><span>${ic('calendario')}${fechaLarga(t.s.fecha)} → ${fechaCorta(t.s.vuelta)}</span><span>${ic('cama')}${HAB[it.hab][0]} × ${it.habs}</span><span>${ic('personas')}${plural(t.pers, 'persona', 'personas')}</span></div>
+        <div class="datos-mini" style="margin-top:8px"><span>${ic('calendario')}${fechaLarga(t.s.fecha)} → ${fechaCorta(t.s.vuelta)}</span><span>${ic('cama')}${textoCuartos(t.c)}</span><span>${ic('personas')}${plural(t.pers, 'persona', 'personas')}</span></div>
         ${t.o.hoteles.length ? `<p class="mini suave" style="margin:8px 0 0">${t.o.hoteles.map(h => esc(h.nombre)).join(' · ')}</p>` : ''}</div>
-        <div style="text-align:right"><div class="mini suave">${ars(t.m.ars)} × ${t.pers}</div><div style="font-size:20px;font-weight:700">${ars(t.total)}</div><button class="enlace" style="background:none;border:0;margin-top:8px" data-quitar="${i}">${ic('basura', 'ch')} Quitar</button></div></div>`).join('')}
+        <div style="text-align:right">${cuentaCuartos(t.c).map(([h, n]) => `<div class="mini suave">${t.c.length > n ? HAB[h][0] + ': ' : ''}${ars(t.o.montos[h].ars)} × ${n * HAB[h][1]}</div>`).join('')}<div style="font-size:20px;font-weight:700">${ars(t.total)}</div><button class="enlace" style="background:none;border:0;margin-top:8px" data-quitar="${i}">${ic('basura', 'ch')} Quitar</button></div></div>`).join('')}
       <p class="chico suave">${ic('info', 'ch')} La disponibilidad y el precio se confirman al reservar. Mirá las condiciones en ${items.length > 1 ? 'la sección «Cómo se paga» de ' : ''}${items.map(({ t }) => `<a class="enlace" href="#/paquete/${t.p.id}?salida=${t.s.id}&ver=pagos">${items.length > 1 ? esc(t.p.titulo) : '«Cómo se paga»'}</a>`).join(', ')}.</p>
     </div>
     ${resumenHTML(items, total, sena, `<a class="boton primario ancho" href="#/compra/datos">Cargar mis datos ${ic('flecha', 'ch')}</a>`)}</div></div>`;
