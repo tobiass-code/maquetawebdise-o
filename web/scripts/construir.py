@@ -9,7 +9,10 @@ primeras = json.load(open(os.path.join(D, 'api_salidas.json')))
 todas = json.load(open(os.path.join(D, 'api_todas_las_salidas.json')))
 
 def _limpiar(t):
-    t = t.replace('\r', '').replace('\u200b', '')
+    t = t.replace('\r', '').replace('\u200b', '').replace('\ufffd', '')
+    t = re.sub(r'\[\]\([^)]*\)', '', t)
+    t = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', t)  # enlaces de markdown: queda el texto, app.js los hace tocables
+    t = re.sub(r'(?<=\b[A-ZÁÉÍÓÚ])_(?=[a-záéíóú])', '', t)
     t = re.sub(r'\*\*|__', '', t)
     t = re.sub(r'(?m)^_(.*)_$', r'\1', t)
     t = re.sub(r'\\([.\-_*])', r'\1', t)

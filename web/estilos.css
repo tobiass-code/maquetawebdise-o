@@ -275,7 +275,7 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
 .dos-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 .lista-ic { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 15px; }
 .lista-ic li.subt { display: block; font-weight: 600; color: var(--tinta); margin-top: 8px; }
-.carrusel.tres { grid-auto-columns: calc((100% - 2 * 18px) / 3); }
+.carrusel.de-tres { grid-auto-columns: calc((100% - 2 * 18px) / 3); }
 .lista-ic li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
 .lista-ic .ic { width: 20px; height: 20px; margin-top: 2px; }
 .lista-ic.si .ic { color: var(--verde); }
@@ -404,7 +404,7 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
   .campo + .campo::before { display: none; }
   .campo { background: var(--fondo); min-height: 58px; padding: 6px 14px; }
   .seccion { padding: 40px 0; }
-  .carrusel, .carrusel.tres { grid-auto-columns: 76%; }
+  .carrusel, .carrusel.de-tres { grid-auto-columns: 76%; }
   .banners { grid-template-columns: minmax(0, 1fr); }
   .banner-lado { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .destinos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
