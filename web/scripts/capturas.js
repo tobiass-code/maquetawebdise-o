@@ -9,12 +9,12 @@ const RUTAS = [
 ];
 (async () => {
   const b = await chromium.launch();
-  for (const [nom, vp] of [['esc', { width: 1440, height: 900 }], ['cel', { width: 390, height: 844 }]]) {
+  await Promise.all([['esc', { width: 1440, height: 900 }], ['cel', { width: 390, height: 844 }]].map(async ([nom, vp]) => {
     const c = await b.newContext({ viewport: vp, deviceScaleFactor: 1 });
     const p = await c.newPage(); const errores = [];
     p.on('console', m => m.type() === 'error' && errores.push(m.text())); p.on('pageerror', e => errores.push(e.message));
     await p.goto(base + '#/paquete/146'); await p.waitForTimeout(800);
-    await p.evaluate(() => { localStorage.setItem('dt_carrito', JSON.stringify([{ pid: 146, salida: window.DATOS.paquetes.find(x => x.id === 146).salidas.find(s => s.fecha >= '2026-12-07').id, opcion: 0, hab: 'DOUBLE', habs: 1 }])); localStorage.setItem('dt_datos', JSON.stringify({ nombre: 'Lucía', apellido: 'Pérez', mail: 'lucia@ejemplo.com' })); localStorage.setItem('dt_ultima', JSON.stringify({ items: JSON.parse(localStorage.getItem('dt_carrito')), total: 3756570, sena: 1972198, monto: 'sena', nro: 'DT-123456', datos: { nombre: 'Lucía', mail: 'lucia@ejemplo.com' } })); });
+    await p.evaluate(() => { localStorage.setItem('dt_carrito', JSON.stringify([{ pid: 146, salida: window.DATOS.paquetes.find(x => x.id === 146).salidas.find(s => s.fecha >= '2026-12-07').id, opcion: 0, hab: 'DOUBLE', habs: 1 }])); localStorage.setItem('dt_datos', JSON.stringify({ nombre: 'Lucía', apellido: 'Pérez', mail: 'lucia@ejemplo.com', listoPax: localStorage.getItem('dt_carrito') })); localStorage.setItem('dt_ultima', JSON.stringify({ items: JSON.parse(localStorage.getItem('dt_carrito')), total: 3756570, sena: 1972198, monto: 'sena', nro: 'DT-123456', datos: { nombre: 'Lucía', mail: 'lucia@ejemplo.com' } })); });
     await p.reload(); await p.waitForTimeout(500);
     const circ = await p.evaluate(() => (window.DATOS.paquetes.find(x => x.descripcion.itinerario && x.descripcion.itinerario.length > 8 && x.salidas.length > 2) || {}).id);
     for (const [n, r] of RUTAS) {
@@ -32,6 +32,6 @@ const RUTAS = [
     for (const [n, r] of [['home', '#/'], ['ficha', '#/paquete/' + circ]]) { await p.goto(base + r); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${nom}-${n}-pliegue.png` }); }
     console.log(nom, 'errores:', JSON.stringify([...new Set(errores)]));
     await c.close();
-  }
+  }));
   await b.close();
 })();

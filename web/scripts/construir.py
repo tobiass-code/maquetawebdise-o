@@ -8,7 +8,7 @@ productos = json.load(open(os.path.join(D, 'api_productos.json')))
 primeras = json.load(open(os.path.join(D, 'api_salidas.json')))
 todas = json.load(open(os.path.join(D, 'api_todas_las_salidas.json')))
 
-def limpiar(t):
+def _limpiar(t):
     t = t.replace('\r', '').replace('\u200b', '')
     t = re.sub(r'\*\*|__', '', t)
     t = re.sub(r'(?m)^_(.*)_$', r'\1', t)
@@ -16,6 +16,14 @@ def limpiar(t):
     return t.strip()
 
 MENORES = {'de', 'del', 'la', 'el', 'y', 'a', 'en', 'por', 'las', 'los', 'con', 'o', 'al'}
+def limpiar(*a, **k):
+    # restos de negrita de la API: «4 _*_-», «4_ son» son estrellas; el resto se saca
+    t = _limpiar(*a, **k)
+    if not t: return t
+    t = re.sub(r'(?<=[345])[ ]*[*_]*_[*_]*(?=[\s\-,/.]|son\b|$)', '* ', t)
+    t = re.sub(r'(?<!\w)_+|_+(?!\w)', '', t)
+    return re.sub(r'\* +(?=[,.]|$)', '*', re.sub(r'[ ]{2,}', ' ', t))
+
 def titulo_dia(t):
     t = re.sub(r'\s*:\s*', ': ', t.strip(' *:'))
     pal = t.lower().split(' ')
