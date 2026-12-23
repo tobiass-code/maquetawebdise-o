@@ -114,7 +114,8 @@ for x in todas:
     s = salida(x)
     if s: por_paquete.setdefault(int(x['paquete']), []).append(s)
 
-TIPOS = {1: 'Argentina', 2: 'Solo vuelo', 3: 'Evento', 4: 'Paquete', 5: 'Salida grupal'}
+TIPOS = {1: 'Paquete',  # el tipo 1 no es «Argentina» (son 11 del Caribe y 5 de Sudamérica): falta confirmar su nombre con la API
+         2: 'Solo vuelo', 3: 'Evento', 4: 'Paquete', 5: 'Salida grupal'}
 out = []
 for p in productos:
     pid = p['id']
