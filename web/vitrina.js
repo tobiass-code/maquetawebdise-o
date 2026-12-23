@@ -1,7 +1,7 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
 window.VITRINA = h => {
-const { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
+const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dos = n => String(n).padStart(2, '0');
@@ -165,18 +165,22 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
 }
 
 /* ---------- 3 · regiones ---------- */
-const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', 'Sudamérica': '#23794A', Argentina: '#2A6FAE' };
-const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Brasil y más, a pocas horas de vuelo.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.' };
-const FONDO = { Caribe: ['Aruba', 'Punta Cana'], Europa: ['Santorini', 'Paris'], 'Sudamérica': ['Río de Janeiro', 'Búzios'], Argentina: ['El Calafate', 'Bariloche'] };
+const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', 'Sudamérica': '#23794A', Argentina: '#2A6FAE', 'Norteamérica': '#A8323E', Experiencias: '#A3195B' };
+const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Brasil y más, a pocas horas de vuelo.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.', 'Norteamérica': 'Parques, ciudades enormes y auroras.', Experiencias: 'Recitales, festivales y deporte, con el viaje armado.' };
+const FONDO = { Caribe: ['Aruba', 'Punta Cana'], Europa: ['Santorini', 'Paris'], 'Sudamérica': ['Río de Janeiro', 'Búzios'], Argentina: ['El Calafate', 'Bariloche'], 'Norteamérica': ['Nueva York', 'Miami'], Experiencias: ['Eventos Musicales', 'Buenos Aires'] };
+/* en Experiencias la gente elige el show, no la ciudad */
+const corto = p => p.titulo.replace(/^paquete\s+/i, '').split(/\s+[-–]\s+|:\s/)[0];
+const SHOWS = () => P.filter(p => p.region === 'Experiencias' && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9'));
 /* portada de cada sección: las regiones con sus destinos, las grupales con sus meses, y «todos» con las puertas a cada una */
-const DEST = r => { const m = new Map(); P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && d !== 'Buenos Aires' && !p.ciudades_salida.includes(d)) m.set(d, (m.get(d) || 0) + 1); })); return [...m].sort((a, b) => b[1] - a[1]).map(([d]) => d); };
+const DE_PASO = ['Buenos Aires', 'Fresno', 'Flagstaff', 'San Luis Obispo']; // paradas, no destinos
+const DEST = r => { const m = new Map(); P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !DE_PASO.includes(d) && !p.ciudades_salida.includes(d)) m.set(d, (m.get(d) || 0) + 1); })); return [...m].sort((a, b) => b[1] - a[1]).map(([d]) => d); };
 function seccion(q, ps) {
   const con = c => '#/buscar?' + new URLSearchParams(c); const minimo = l => Math.min(...l.map(p => desde(p).ars || Infinity)); const vivos = ps.filter(proxima);
   if (q.q) return '';
   if (q.region && FRASE[q.region] && !q.cat) {
     const r = q.region, ds = DEST(r).slice(0, 7), f = FONDO[r].find(d => FOTOS[d]);
     return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
-      <nav class="sec-ds" aria-label="Destinos">${ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
+      <nav class="sec-ds" aria-label="${r === 'Experiencias' ? 'Experiencias' : 'Destinos'}">${r === 'Experiencias' ? SHOWS().slice(0, 7).map(p => `<a href="${urlP(p)}">${imagen(fotoDe(p), '180px')}<b>${esc(corto(p))}</b></a>`).join('') : ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
     const meses = new Map(); ps.forEach(p => new Set(salidasVigentes(p).map(s => mesDe(s.fecha)).filter(Boolean)).forEach(m => meses.set(m, (meses.get(m) || 0) + 1)));
@@ -190,13 +194,13 @@ function seccion(q, ps) {
   return '';
 }
 function regiones() {
-  const R = REGIONES.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => d !== 'Buenos Aires').sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
+  const R = REGIONES.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => !DE_PASO.includes(d)).sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
   return `<section class="regiones" aria-roledescription="carrusel" aria-label="Viajes por región" style="--reg:${COLOR[R[0].r]}">
     <div class="g-fondos">${R.map((x, i) => `<div class="g-fondo ${i ? '' : 'activa'}">${imagen((FOTOS[x.fondo] || [])[0], '100vw')}</div>`).join('')}</div>
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
-        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${x.r}${x.r === 'Europa' ? '<small>y exóticos</small>' : x.r === 'Sudamérica' ? '<small>y Brasil</small>' : ''}</button>`).join('')}</div>
+        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${x.r === 'Norteamérica' ? 'EE. UU.' : x.r}${x.r === 'Europa' ? '<small>y exóticos</small>' : x.r === 'Sudamérica' ? '<small>y Brasil</small>' : x.r === 'Norteamérica' ? '<small>y Canadá</small>' : ''}</button>`).join('')}</div>
         ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${FRASE[x.r]}</p><a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
-      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small></span></a>`; }).join('')}</div>`).join('')}</div>
+      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.r === 'Experiencias' ? SHOWS().slice(0, 5).map((p, k) => `<a class="g-card" href="${urlP(p)}">${imagen(fotoDe(p), k ? '220px' : '300px')}<span class="g-pie"><b>${esc(corto(p))}</b><small>${proxima(p).fecha ? fechaCorta(proxima(p).fecha) + ' · ' : ''}desde ${ars(desde(p).ars)}</small></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small></span></a>`; }).join('')}</div>`).join('')}</div>
       <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;
 }
 function activarRegiones(raiz) {

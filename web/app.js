@@ -6,6 +6,15 @@ const P = window.DATOS.paquetes;
 const LINDO = { Paris: 'París', Amsterdam: 'Ámsterdam', Berlin: 'Berlín', Milan: 'Milán', Napoles: 'Nápoles', Dublin: 'Dublín', Munich: 'Múnich', Tanger: 'Tánger', Asis: 'Asís', Atitlan: 'Atitlán', Curacao: 'Curazao', Dubai: 'Dubái', 'Sao Paulo': 'San Pablo', 'Joao Pessoa': 'João Pessoa', 'San Martin de los Andes': 'San Martín de los Andes', Male: 'Malé', Zurich: 'Zúrich', 'Tromsö': 'Tromsø', 'Xi´an': 'Xi’an', MUMBAI: 'Mumbai', 'Hoi an': 'Hoi An', 'Chiang rai': 'Chiang Rai', 'Playa Del Carmen': 'Playa del Carmen', 'Cape Town': 'Ciudad del Cabo', Imbassai: 'Imbassaí', athlone: 'Athlone', belfast: 'Belfast', clonmacnoise: 'Clonmacnoise', galway: 'Galway', liverpool: 'Liverpool', oxford: 'Oxford', stratford: 'Stratford' };
 P.forEach(p => { p.destinos = [...new Set(p.destinos.map(d => LINDO[d] || d))]; p.ciudades_salida = p.ciudades_salida.map(d => LINDO[d] || d); });
 Object.entries(LINDO).forEach(([a, b]) => { if (window.FOTOS?.[a] && !window.FOTOS[b]) window.FOTOS[b] = window.FOTOS[a]; });
+/* el catálogo todavía carga estos viajes en Sudamérica o Europa: acá se les da su región (en la API sería un campo del paquete) */
+const EEUU = [2011, 2160, 2247, 2260, 2271, 2291, 2331, 2345], CON_DESTINO = [2261, 2277, 2287]; // CON_DESTINO: recitales y deporte afuera, que siguen también en su región
+const esExperiencia = p => p.id === 2172 || p.categorias.some(c => c === 'Eventos musicales' || c === 'Experiencias deportivas');
+P.forEach(p => { if (EEUU.includes(p.id)) p.region = 'Norteamérica'; else if (esExperiencia(p) && !CON_DESTINO.includes(p.id)) p.region = 'Experiencias'; });
+const enRegion = (p, r) => p.region === r || (r === 'Experiencias' && esExperiencia(p));
+/* fotos de Unsplash para lo que el Catálogo Meta todavía no tiene */
+const deUnsplash = l => l.map(([u, a]) => ({ u: 'https://images.unsplash.com/photo-' + u, a, p: 'unsplash' }));
+if (window.FOTOS) { window.FOTOS['Eventos Musicales'] ||= deUnsplash([['1470229722913-7c0e2dbbafd3', 'Yvette de Wit'], ['1459749411175-04bf5292ceea', 'Nainoa Shizuru'], ['1524368535928-5b5e00ddc76b', 'Vishnu R Nair'], ['1540039155733-5bb30b53aa14', 'ActionVance'], ['1522158637959-30385a09e0da', 'Rachel Coyne'], ['1506157786151-b8491531f063', 'Hanny Naibaho'], ['1603190287605-e6ade32fa852', 'Tijs van Leur'], ['1533174072545-7a4b6ad7a6c3', 'Danny Howe'], ['1514525253161-7a46d19cd819', 'Aditya Chinchure']]);
+  window.FOTOS.Vancouver ||= deUnsplash([['1660143158587-bddffa026e06', 'Anthony Maw'], ['1730661906876-18bfc6e95f2f', 'Luke Lawreszuk'], ['1553855804-5ccc88ae0a2b', 'Alejandro Luengo']]); }
 const porId = Object.fromEntries(P.map(p => [p.id, p]));
 const $app = document.getElementById('app');
 const ic = window.ic;
@@ -25,8 +34,8 @@ const quitarTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const HAB = { DOUBLE: ['Doble', 2], SINGLE: ['Single', 1], TRIPLE: ['Triple', 3], QUADRUPLE: ['Cuádruple', 4], DOUBLE_SHARED: ['Doble a compartir', 1], FAMILIY_1: ['Family Plan 2+1', 3], FAMILIY_2: ['Family Plan 2+2', 4] };
 const ORDEN_HAB = ['DOUBLE', 'SINGLE', 'TRIPLE', 'QUADRUPLE', 'DOUBLE_SHARED', 'FAMILIY_1', 'FAMILIY_2'];
-const REGIONES = ['Caribe', 'Europa', 'Sudamérica', 'Argentina'];
-const NOMBRE_REGION = { 'Sudamérica': 'Brasil y Sudamérica', Europa: 'Europa y exóticos' };
+const REGIONES = ['Caribe', 'Europa', 'Sudamérica', 'Argentina', 'Norteamérica', 'Experiencias'];
+const NOMBRE_REGION = { 'Sudamérica': 'Brasil y Sudamérica', Europa: 'Europa y exóticos', 'Norteamérica': 'Estados Unidos y Canadá' };
 const WA = texto => 'https://wa.me/?text=' + encodeURIComponent(texto); // número a completar
 const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }); // las salidas que ya pasaron no se ofrecen
 const esGrupal = p => p.categorias.includes('Salidas Grupales') || p.tipo === 'Salida grupal';
@@ -71,7 +80,7 @@ const urlFoto = (f, w) => f.p === 'unsplash' ? `${f.u}?w=${w}&q=70&auto=format&f
 const imagen = (f, tam = '(max-width:900px) 100vw, 33vw', pronto = false) => f ? `<img class="im" src="${urlFoto(f, 640)}" srcset="${f.p === 'propia' ? '' : [400, 640, 960, 1600].map(w => `${urlFoto(f, w)} ${w}w`).join(', ')}" sizes="${tam}" alt="" ${pronto ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.closest('.foto')?.classList.remove('con-foto');this.remove()">` : '';
 /* el lugar que representa al paquete: el primero, y si no tiene foto, otro del recorrido */
 const PRINCIPAL = { 2200: 'Parque Nacional Kruger', 2202: 'Levi', 2211: 'Dubrovnik', 2240: 'Monza', 2256: 'Queenstown', 2259: 'Agra' }; // la foto que vende el viaje, cuando no es la de la primera ciudad
-const lugarFoto = p => PRINCIPAL[p.id] ? PRINCIPAL[p.id] : FOTOS[lugar(p)] ? lugar(p) : p.destinos.find(d => FOTOS[d] && !p.ciudades_salida.includes(d)) || lugar(p);
+const lugarFoto = p => p.region === 'Experiencias' && p.categorias.includes('Eventos musicales') && FOTOS['Eventos Musicales'] ? 'Eventos Musicales' : PRINCIPAL[p.id] ? PRINCIPAL[p.id] : FOTOS[lugar(p)] ? lugar(p) : p.destinos.find(d => FOTOS[d] && !p.ciudades_salida.includes(d)) || lugar(p);
 /* dos paquetes al mismo lugar no repiten foto mientras haya otra */
 const TURNO = {}; { const van = {}; P.forEach(p => { const l = lugarFoto(p); TURNO[p.id] = van[l] = (van[l] ?? -1) + 1; }); }
 const fotoDe = p => { const l = FOTOS[lugarFoto(p)]; return l && l[TURNO[p.id] % l.length]; };
@@ -124,7 +133,7 @@ function setCarrito(c) { carrito = c; guardar('dt_carrito', c); pintarEncabezado
 const PESTANAS = [
   ['Todos los paquetes', '#/buscar', 'brujula'], ['Salidas grupales', '#/buscar?cat=Salidas%20Grupales', 'grupo'], ['Ofertas', '#/buscar?cat=Travel%20Sale', 'etiqueta'],
   ['Caribe', '#/buscar?region=Caribe', 'palmera'], ['Europa y exóticos', '#/buscar?region=Europa', 'edificio'],
-  ['Brasil y Sudamérica', '#/buscar?region=Sudam%C3%A9rica', 'sol'], ['Argentina', '#/buscar?region=Argentina', 'montana'],
+  ['Brasil y Sudamérica', '#/buscar?region=Sudam%C3%A9rica', 'sol'], ['Argentina', '#/buscar?region=Argentina', 'montana'], ['EE. UU. y Canadá', '#/buscar?region=Norteam%C3%A9rica', 'avion'], ['Experiencias', '#/buscar?region=Experiencias', 'copa'],
 ];
 const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['El Paper', '#/revista', 'diario'], ['El globo', '#/mundo', 'mapa']];
 const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)]]; // cómo viajar / a dónde
@@ -148,7 +157,7 @@ function pintarEncabezado() {
       ${GRUPOS.map(([g, ls]) => `<div class="pe-grupo" role="group" aria-label="${g}"><span aria-hidden="true">${g}</span>${ls.map(([t, u, i]) => { const act = h === u || (u.includes('?') && h.startsWith(u + '&')); return `<a href="${u}" ${act ? 'class="activa" aria-current="page"' : ''}>${ic(i, 'ch')}${t}</a>`; }).join('')}</div>`).join('')}
     </nav>
   </div>`;
-  const a = document.querySelector('.pestanas .activa'); if (a && innerWidth <= 900) { const nav = a.closest('.pestanas'); nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16; }
+  const a = document.querySelector('.pestanas .activa'); if (a) { const nav = a.closest('.pestanas'); nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16; }
 }
 function pintarPie() {
   const reg = REGIONES.map(r => `<li><a href="#/buscar?region=${encodeURIComponent(r)}">${NOMBRE_REGION[r] || r}</a></li>`).join('');
@@ -167,7 +176,7 @@ function pintarPie() {
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
-const UTIL = { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
+const UTIL = { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
 const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
@@ -243,7 +252,7 @@ const urlP = p => `#/paquete/${p.id}${paxBuscado && paxBuscado !== 2 ? '?pax=' +
 function home() {
   const grupales = P.filter(p => p.categorias.includes('Salidas Grupales') && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9')).slice(0, 8);
   const arg = P.filter(p => p.region === 'Argentina' && proxima(p)).slice(0, 8);
-  const pestH = ['Caribe', 'Europa', 'Sudamérica'];
+  const pestH = ['Caribe', 'Europa', 'Sudamérica', 'Norteamérica'];
   const enCat = c => filtrar({ cat: c }).length; const f0 = (l, n = 0) => (FOTOS[l] || [])[n];
   const slides = [
     { foto: f0('Capadocia', 4), corto: 'Solo disfrutá', pildoras: ['Vuelo', 'Hotel', 'Traslados', 'En cuotas'], titulo: 'Viajes resueltos para que solo disfrutes', texto: 'Con un asesor que te acompaña de principio a fin.', cta: 'Ver paquetes', href: '#/buscar' },
@@ -310,7 +319,7 @@ function home() {
 
 function filtrar(q) {
   let r = P.filter(p => proxima(p) || !p.destinos.some(d => /^eventos/i.test(d))); // un recital sin fechas ya pasó
-  if (q.region) r = r.filter(p => p.region === q.region);
+  if (q.region) r = r.filter(p => enRegion(p, q.region));
   if (q.cat) r = r.filter(p => p.categorias.includes(q.cat));
   if (q.q) { const t = quitarTildes(q.q.trim()); r = r.filter(p => quitarTildes(p.titulo + ' ' + p.destinos.join(' ') + ' ' + p.region).includes(t)); }
   if (q.mes) r = r.filter(p => salidasVigentes(p).some(s => mesDe(s.fecha) === q.mes));
@@ -343,7 +352,7 @@ function listado(q) {
     <div class="filtro"><h4>Duración</h4><label class="op"><input type="radio" name="noc" ${q.noches ? '' : 'checked'} data-ir="${link({ noches: '' })}"> Cualquiera</label>${[['1-5', 'Hasta 5 noches'], ['6-9', '6 a 9 noches'], ['10-14', '10 a 14 noches'], ['15-40', '15 noches o más']].map(([v, t]) => { const [a, b] = v.split('-').map(Number); const n = cuenta('noches', p => { const [x, y] = nRango(p); return x && x <= b && y >= a; }); return n || q.noches === v ? `<label class="op"><input type="radio" name="noc" ${q.noches === v ? 'checked' : ''} data-ir="${link({ noches: q.noches === v ? '' : v })}"> ${t}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
     <div class="filtro"><h4>Saliendo desde</h4><label class="op"><input type="radio" name="des" ${q.desde ? '' : 'checked'} data-ir="${link({ desde: '' })}"> Cualquier ciudad</label>${['Buenos Aires', 'Córdoba', 'Mendoza', 'Rosario', 'Salta'].map(c => { const n = cuenta('desde', p => p.ciudades_salida.includes(c)); return n || q.desde === c ? `<label class="op"><input type="radio" name="des" ${q.desde === c ? 'checked' : ''} data-ir="${link({ desde: q.desde === c ? '' : c })}"> ${c}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
     <div class="filtro"><h4>Compra</h4><label class="op"><input type="checkbox" ${q.online ? 'checked' : ''} data-ir="${link({ online: q.online ? '' : '1' })}"> Se reserva online<span class="n">${cuenta('online', p => p.se_compra)}</span></label></div>
-    ${q.region ? '' : `<div class="filtro"><h4>Región</h4>${REGIONES.map(rg => { const n = cuenta('region', p => p.region === rg); return n ? `<label class="op"><input type="radio" name="reg" data-ir="${link({ region: rg })}"> ${NOMBRE_REGION[rg] || rg}<span class="n">${n}</span></label>` : ''; }).join('')}</div>`}`;
+    ${q.region ? '' : `<div class="filtro"><h4>Región</h4>${REGIONES.map(rg => { const n = cuenta('region', p => enRegion(p, rg)); return n ? `<label class="op"><input type="radio" name="reg" data-ir="${link({ region: rg })}"> ${NOMBRE_REGION[rg] || rg}<span class="n">${n}</span></label>` : ''; }).join('')}</div>`}`;
   const aplicados = [['mes', q.mes && nombreMes(q.mes)], ['desde', q.desde && `Desde ${q.desde}`], ['tipo', q.tipo && q.tipo.split(',').join(' o ')], ['noches', q.noches && (q.noches === '15-40' ? '15 noches o más' : `${q.noches.replace('-', ' a ')} noches`)], ['max', q.max && `Hasta ${ars(+q.max)}`], ['online', q.online && 'Reserva online']].filter(x => x[1]);
   const otras = P.filter(p => !r.includes(p)).sort((a, b) => salidasVigentes(b).length - salidasVigentes(a).length).slice(0, 4);
   let items = r.map(fila); setTimeout(() => { const b = $app.querySelector('.mas-res'); let n = verHasta; if (b) b.onclick = () => { b.insertAdjacentHTML('beforebegin', items.slice(n, n + 12).join('')); const nuevo = b.parentElement.children[n]; n += 12; verHasta = n; if (n >= items.length) b.remove(); nuevo?.querySelector('h3 a, a')?.focus({ preventScroll: true }); }; });
@@ -742,7 +751,7 @@ function aviso(t) { const d = document.createElement('div'); d.className = 'toas
 let vuelta = Math.floor(Math.random() * SILUETAS.claves.length);
 function paisajePie(partes, q) {
   const p = partes[0] === 'paquete' && porId[+partes[1]]; const t = quitarTildes(p ? p.titulo + ' ' + p.destinos.join(' ') : partes[0] === 'buscar' ? (q.q || '') : partes[1] || ''); const reg = p ? p.region : q.region;
-  const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', 'Sudamérica': 'rio', Argentina: 'patagonia' }[reg];
+  const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', 'Sudamérica': 'rio', Argentina: 'patagonia', 'Norteamérica': 'ciudad', Experiencias: 'ciudad' }[reg];
   SILUETAS.poner(k || SILUETAS.claves[vuelta++ % SILUETAS.claves.length]);
 }
 

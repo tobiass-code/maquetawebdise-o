@@ -143,6 +143,8 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
 .reg-Europa { --g: #1F3A5F; }
 .reg-Sudamérica { --g: #B4531A; }
 .reg-Argentina { --g: #0E6C86; }
+.reg-Norteamérica { --g: #8E2733; }
+.reg-Experiencias { --g: #8A1450; }
 
 /* Pie */
 .pie { background: var(--morado-osc); color: #CDBEE3; margin-top: 24px; padding: 48px 0 28px; font-size: 14px; }

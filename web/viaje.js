@@ -7,7 +7,7 @@ const R = window.RECORRIDOS || { lugares: {}, rutas: {} };
 const AVION = 'M23 0C23-2 18-3.2 14-3.2H5L-6-18.5H-10.5L-5-3.2-13-2.7-17.5-8H-21L-18.8 0-21 8H-17.5L-13 2.7-5 3.2-10.5 18.5H-6L5 3.2H14C18 3.2 23 2 23 0Z';
 const nombre = l => (R.lugares[l] || [])[2] || l.replace(/^./, c => c.toUpperCase());
 const merc = la => -Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * 180 / Math.PI;
-const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', 'Sudamérica': '#23794A', Argentina: '#2A6FAE' };
+const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', 'Sudamérica': '#23794A', Argentina: '#2A6FAE', 'Norteamérica': '#A8323E', Experiencias: '#A3195B' };
 
 /* las paradas donde se duerme (o se marca destino) van numeradas; las de paso, con un punto chico */
 function paradas(p) {
