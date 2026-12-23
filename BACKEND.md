@@ -1,0 +1,108 @@
+# Lo que la web necesita del servidor
+
+Sale de leer el código de la maqueta (`web/`) y el relevamiento de la web actual (`relevamiento/`). Hoy todo corre en el navegador: los datos están en `web/datos.js` y no se manda nada a ningún lado.
+
+- **[EXISTE]**: se vio andando en la web actual durante el relevamiento.
+- **[PROPUESTA]**: no existe o no sabemos si existe. Nombres y formas son una sugerencia, para acordar cuando esté la API (febrero).
+
+## 1. Qué usa cada pantalla
+
+| Pantalla | Datos | Hoy sale de |
+|---|---|---|
+| Inicio, `#/buscar`, `#/mundo` | paquetes, precio «desde», meses con salida, destinos, coordenadas, fotos | `datos.js`, `recorridos.js`, `fotos.js` |
+| `#/paquete/:id` | un paquete con salidas, vuelos, hoteles y precios por habitación | `datos.js` |
+| `#/carrito`, `#/compra/datos`, `pasajeros`, `pago` | carrito, total, seña, cupón, contacto, pasajeros | `localStorage` y `sessionStorage` |
+| `#/listo` | reserva, importe y estado del pago | inventado en el navegador (número «de prueba») |
+| `#/giftcards` | montos, cotización, cuotas | fijos en `giftcards.js` (cotización del 23/12/2026) |
+| `#/contacto`, boletín del pie, reseñas | solo formularios | no se mandan |
+| `#/sucursales`, `#/ayuda`, `#/revista` | textos | fijos en el código |
+
+### Forma de los datos
+
+```
+paquete  { id, titulo, subtitulo, region, tipo, noches ("7" o "6,7,8"), destinos[], categorias[], ciudades_salida[],
+           desde_ars, desde_usd, cuotas, se_compra, sena, family, vuelo,
+           incluye_hotel, incluye_traslado, incluye_asistencia, incluye_excursiones,
+           descripcion { intro, incluye, no_incluye, itinerario[{ dia, titulo, texto }], hoteles, pagos, importante, opcionales },
+           salidas[] }
+salida   { id, fecha, vuelta (AAAA-MM-DD o null), lugares, menores, equipaje ("HAND,CARRY_ON,CHECKED"),
+           vuelos[{ tipo, de, a, ap1, ap2, sale, llega, aerolinea, vuelo }],
+           opciones[{ hoteles[{ nombre, destino, estrellas, regimen, noches, texto }], montos }] }
+montos   { DOUBLE | SINGLE | TRIPLE | QUADRUPLE | DOUBLE_SHARED | FAMILIY_1 | FAMILIY_2:
+           { ars, usd, cuotas, cuota, sena, max } }        ← por persona; «FAMILIY» viene escrito así
+carrito  { pid, salida, opcion (posición en la lista), hab, habs }
+contacto { nombre, apellido, mail, tel, dni, sucursal }
+pasajero { nombre y apellido, documento, nacimiento, nacionalidad }
+```
+
+La maqueta calcula `total = ars × personas de la habitación × habitaciones`. Reemplazar la **posición** de la opción por un **id de precio** estable: si cambia el orden de los hoteles, el carrito apunta a otro.
+
+## 2. Endpoints
+
+### Los que ya hay [EXISTE]
+- `GET /model/public/products/get_all`: todos los paquetes.
+- `GET /public/product/prices/{id}?departure={id_salida}`: precios, hoteles, cuotas y seña de una salida.
+- `GET /model/public/destinations/get_all`: región, país y ciudad.
+
+### Los que faltan [PROPUESTA]
+
+| Endpoint | Recibe | Devuelve |
+|---|---|---|
+| `GET /paquetes` | filtros de búsqueda, página | versión liviana para las tarjetas (sin salidas ni descripción) y total |
+| `GET /paquetes/{id}` | | el paquete completo, con ids de precio y lugares reales |
+| `POST /cotizaciones` | `[{ id_precio, habitaciones }]`, cupón | total, seña, saldo, vencimiento, cupón aplicado o motivo del rechazo |
+| `POST /reservas` | id de cotización, contacto, pasajeros (o «después»), sucursal, medio de pago, aceptación de términos | número de reserva, estado, dirección de pago |
+| `GET /reservas/{numero}` + clave de un solo uso | | estado del pago y resumen, para `#/listo` |
+| `POST /pagos/aviso` | aviso de Mercado Pago (firmado) | 200 |
+| `POST /giftcards` | monto en USD, diseño, para quién, comprador (con CUIL), cuotas | dirección de pago; el código sale por mail al acreditarse |
+| `POST /consultas` | nombre, celular, mail, fecha, personas, mensaje, paquete, salida, sucursal | ok |
+| `POST /boletin` | mail | ok (con confirmación por mail y baja) |
+| `GET` y `POST /resenas` | reseña con número de reserva | solo las aprobadas; las nuevas quedan en revisión |
+
+El listado liviano es lo que más mejora la carga: hoy se bajan 3,5 MB sin comprimir (unos 363 KB con brotli) para ver cualquier pantalla. Además, comprimir y versionar los archivos.
+
+## 3. Qué calcula y valida el servidor
+
+El navegador muestra; **nunca decide**. Todo importe que llegue del navegador se ignora.
+
+- **Precio**: se recalcula desde el id de precio, con la cotización del momento. Si cambió desde que se agregó al carrito, se avisa antes de pagar.
+- **Vigencia**: la salida no pasó (hora de Argentina), sigue publicada y se compra online.
+- **Lugares**: se descuentan al reservar, en una sola operación, con vencimiento si no se paga. Dos personas no pueden comprar el último.
+- **Ocupación**: habitación, cantidad y máximo de pasajeros de la tarifa.
+- **Seña**: monto, qué viajes la aceptan y fecha límite del saldo.
+- **Cupón**: existe, está vigente, aplica a ese viaje, no se usó de más. Con límite de intentos.
+- **Pasajeros**: cantidad igual a la reserva, documento, nacimiento en el pasado, edades contra la tarifa (Family Plan, menores).
+- **Pago**: el estado sale del aviso de Mercado Pago verificado, no de la vuelta del navegador a la página.
+- **Doble envío**: cada intento de reserva lleva una clave única; repetirlo devuelve la misma reserva. La maqueta ya frena el segundo clic, pero eso no alcanza.
+- **Formularios**: validar todo de nuevo, límite por IP y filtro de robots.
+- **Textos** del admin y de las reseñas: se mandan como texto, no como HTML.
+
+## 4. Qué no puede quedar en el navegador
+
+- Claves de Mercado Pago, del admin, del mail o de la base.
+- Códigos de cupón y de giftcard, ni sus reglas.
+- Número de reserva: hoy `#/listo` lo inventa con la hora.
+- Cotización, recargos y cuotas de las giftcards: hoy están fijos en `giftcards.js`.
+- Documentos y nacimientos. En la maqueta viven en `sessionStorage` mientras se compra y se borran al confirmar. En la real van al servidor por HTTPS y no se guardan en el navegador.
+- Datos de tarjeta: los toma Mercado Pago, no pasan por la web ni por el servidor propio.
+
+En `localStorage` puede quedar solo el carrito (ids y cantidades).
+
+Al publicar, subir solo lo que usa la página: hoy también se publican `web/scripts/`, `web/capturas/` y `web/README.md`.
+
+## 5. Preguntas para quien hace el admin
+
+1. **¿Qué es `has_allotment`?** La maqueta lo guarda como `lugares`, pero trae valores como 4901 o 5778: parece el id de un cupo, no una cantidad. ¿Dónde está la cantidad real de lugares?
+2. **¿`max_pax` es el máximo por habitación, por reserva o los lugares que quedan?** La maqueta lo usa como tope de personas por viaje.
+3. **Seña con varios viajes**: si uno la acepta y otro no, ¿se paga la seña de uno y el total del otro? La maqueta hace eso.
+4. En 2139, 2211, 2213 y 2256 el paquete dice que acepta seña, pero ninguna salida trae el monto. ¿Cuál vale?
+5. La salida 28008 (paquete 2252) está publicada sin tarifas. ¿Se tiene que ocultar?
+6. ¿Qué es una salida sin fecha (hay 21)? ¿Fecha a elección, o carga incompleta?
+7. ¿El id de precio es estable, o cambia cuando se vuelve a cargar la tarifa?
+8. ¿Cuánto tiempo se guarda el lugar sin pagar, según el medio (Mercado Pago, transferencia, sucursal)?
+9. ¿Las cuotas publicadas las da Mercado Pago, el banco o DeTurista? ¿Cambian el total?
+10. ¿`can_discount` indica si acepta cupón? ¿Se acumulan cupón y giftcard?
+11. ¿Cómo se informan las edades y tarifas de menores? La maqueta cobra igual a todos los pasajeros de una habitación.
+12. ¿El precio incluye todos los impuestos y percepciones (`has_tax`, `uses_dolar_mep`)?
+13. ¿ViajeFlex (`viajeflex_options`) se vende en la compra online? La maqueta no lo ofrece.
+14. ¿Hay ambiente de prueba y qué dominios se van a autorizar?

@@ -49,6 +49,7 @@ function activar(raiz) {
   sel.onchange = () => mostrar(sel.value === '' ? -1 : +sel.value); pn.onclick = e => { const b = e.target.closest('[data-lugar]'); if (b) mostrar(+b.dataset.lugar); if (e.target.closest('[data-volver]')) { mostrar(-1); sel.focus({ preventScroll: true }); } };
   const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); traer().then(T => el.isConnected && (ir = escena(T, caja, rot, mostrar, () => elegido), elegido >= 0 && ir(elegido))).catch(() => { caja.querySelector('.gl-carga').textContent = 'No se pudo cargar el globo. Elegí el destino de la lista.'; }); }, { rootMargin: '500px' }); io.observe(caja);
 }
+let soltar = null; const limpiar = () => soltar?.();
 function escena(T, caja, rot, mostrar) {
   const re = new T.WebGLRenderer({ antialias: true, alpha: true }); re.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.5 : 2)); caja.querySelector('.gl-carga').remove(); caja.prepend(re.domElement); const cv = re.domElement; cv.setAttribute('aria-hidden', 'true');
   const es = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 20); cam.position.z = 4.55; es.add(new T.HemisphereLight('#ffffff', '#8d6fb5', 2.2)); const sol = new T.DirectionalLight('#ffffff', 1.9); sol.position.set(-2.5, 3, 4); es.add(sol);
@@ -57,15 +58,17 @@ function escena(T, caja, rot, mostrar) {
   const rosa = new T.MeshBasicMaterial({ color: '#DE228F' }), esf = new T.SphereGeometry(1, 12, 8); const pts = LUGARES.map(x => { const m = new T.Mesh(esf, rosa); m.position.copy(pos(x.la, x.lo, 1.004)); const s = .0095 + Math.min(x.ps.length, 12) * .0012; m.scale.setScalar(s); m.userData.s = s; G.add(m); return m; });
   const mon = new Map(); conMonu.forEach(x => { const g = monumento(T, MONU[x.n] || MONU[x.l]); const p = pos(x.la, x.lo, .998); g.position.copy(p); g.quaternion.setFromUnitVectors(ARR, p.clone().normalize()); g.rotateY(.5); g.scale.setScalar(.15); g.userData = { s: .15, va: .15 }; G.add(g); const r = document.createElement('span'); r.textContent = x.n; rot.append(r); mon.set(LUGARES.indexOf(x), { g, r, arriba: pos(x.la, x.lo, 1.0) }); });
   const nota = document.createElement('span'); nota.className = 'gl-nota'; nota.hidden = true; rot.append(nota);
-  const BUE = pos(-34.6, -58.38), arco = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: '#DE228F' })); let tubo = null, tT = 0;
+  const BUE = pos(-34.6, -58.38); let tubo = null, tT = 0;
   const trazar = i => { if (tubo) { G.remove(tubo); tubo.geometry.dispose(); tubo = null; } if (i < 0) return; const b = pos(LUGARES[i].la, LUGARES[i].lo), ang = BUE.angleTo(b); if (ang < .03) return; const ps = []; for (let k = 0; k <= 48; k++) { const t = k / 48; ps.push(BUE.clone().multiplyScalar(Math.sin((1 - t) * ang)).add(b.clone().multiplyScalar(Math.sin(t * ang))).divideScalar(Math.sin(ang)).multiplyScalar(1.004 + Math.sin(t * Math.PI) * Math.min(.32, ang * .2))); } tubo = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(ps), 72, .0045, 5), rosa); tT = quieto() ? 1 : 0; G.add(tubo); };
   let yaw = (-90 + 45) * RAD, pit = -.12, meta = null, act = -1, vx = 0, viva = true, dist = 4.55, distM = 4.55, antes = performance.now();
   const medir = () => { const w = caja.clientWidth, H = caja.clientHeight; if (!w) return; re.setSize(w, H, false); cam.aspect = w / H; cam.fov = w < H ? 2 * Math.atan(Math.tan(16 * RAD) * H / w) / RAD : 32; cam.updateProjectionMatrix(); }; medir(); const ro = new ResizeObserver(medir); ro.observe(caja);
-  const io = new IntersectionObserver(([e]) => { viva = e.isIntersecting; if (viva) { antes = performance.now(); requestAnimationFrame(cuadro); } }); io.observe(caja);
+  const io = new IntersectionObserver(([e]) => { viva = e.isIntersecting; if (viva && !pide) { pide = true; antes = performance.now(); requestAnimationFrame(cuadro); } }); io.observe(caja);
   const v = new T.Vector3(), nor = new T.Vector3(); const aPant = m => { G.localToWorld(v.copy(m)); nor.copy(v).sub(G.position).normalize(); const frente = nor.dot(v.clone().subVectors(cam.position, v).normalize()) > .12; v.project(cam); return [(v.x + 1) / 2 * caja.clientWidth, (1 - v.y) / 2 * caja.clientHeight, frente]; };
-  let pide = false;
+  let pide = false, suelto = false; /* «pide» asegura un solo dibujo por cuadro */
+  /* al irse de la pantalla se devuelve la placa de video, aunque el globo estuviera fuera de la vista: el navegador da pocos contextos */
+  soltar = () => { if (cv.isConnected || suelto) return; suelto = true; soltar = null; ro.disconnect(); io.disconnect(); es.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.(); }); re.dispose(); re.forceContextLoss(); };
   function cuadro(t) {
-    if (!cv.isConnected) { ro.disconnect(); io.disconnect(); es.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); re.dispose(); re.forceContextLoss(); return; } if (!viva) { pide = false; return; } pide = true;
+    if (suelto || !cv.isConnected || !viva) { pide = false; return; }
     const dt = Math.min(.05, (t - antes) / 1000) || 0; antes = t;
     if (meta) { const s = quieto() ? 1 : 1 - Math.exp(-dt * 4.2); yaw += (meta[0] - yaw) * s; pit += (meta[1] - pit) * s; } else if (!arr) { yaw += vx; vx *= .94; if (act < 0 && !quieto() && Math.abs(vx) < .0004) yaw += dt * .09; }
     dist += (distM - dist) * (quieto() ? 1 : 1 - Math.exp(-dt * 4)); cam.position.z = dist; G.position.y += ((act < 0 ? 0 : -.3) - G.position.y) * (quieto() ? 1 : 1 - Math.exp(-dt * 4)); G.rotation.set(pit, yaw, 0); G.updateMatrixWorld();
@@ -79,8 +82,8 @@ function escena(T, caja, rot, mostrar) {
   cv.onpointermove = e => { if (!arr) { if (e.pointerType !== 'mouse') return; sobre = cerca(e, 16); cv.style.cursor = sobre < 0 ? 'grab' : 'pointer'; nota.hidden = sobre < 0 || mon.has(sobre) || sobre === act; if (!nota.hidden) { nota.textContent = LUGARES[sobre].n; const [x, y] = aPant(pts[sobre].position); nota.style.transform = `translate(${x}px,${y}px)`; } return; }
     if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 5) arr.m = true; if (!arr.m) return; meta = null; nota.hidden = true; const k = 2.3 / caja.clientHeight; vx = (e.clientX - arr.x) * k; yaw += vx; pit = Math.max(-1.2, Math.min(1.2, pit + (e.clientY - arr.y) * k)); arr.x = e.clientX; arr.y = e.clientY; };
   cv.onpointerup = e => { if (arr && !arr.m) { const i = cerca(e, e.pointerType === 'mouse' ? 18 : 30); if (i >= 0) mostrar(i); } arr = null; }; cv.onpointercancel = () => { arr = null; }; cv.onpointerleave = () => { sobre = -1; nota.hidden = true; };
-  if (!pide) requestAnimationFrame(cuadro);
+  if (!pide) { pide = true; requestAnimationFrame(cuadro); }
   return i => { act = i; trazar(i); nota.hidden = true; vx = 0; if (i < 0) { meta = null; distM = 4.55; return; } const x = LUGARES[i]; let y = -(90 + x.lo) * RAD; y += Math.round((yaw - y) / (2 * Math.PI)) * 2 * Math.PI; meta = [y, x.la * RAD - (x.la < -12 ? .74 : .98)]; distM = 3.9; };
 }
-return { inicio, pagina, activar, LUGARES };
+return { inicio, pagina, activar, limpiar, LUGARES };
 };

@@ -25,7 +25,7 @@ function mapaHTML(p) {
   const t = r.linea ? 'El recorrido' : fijas.length > 1 ? 'A dónde podés ir' : 'Dónde queda';
   const nota = r.tipo === 'dias' ? 'Armado con el itinerario día por día. Los puntos chicos son lugares de paso.' : r.tipo === 'hoteles' ? 'En el orden en que dormís en cada lugar.' : fijas.length > 1 ? 'Son los destinos de este paquete: el orden, o cuál elegís, depende de la salida.' : '';
   return `<section class="bloque b-mapa" id="recorrido"><h2>${t}</h2>
-    <div class="mapa" data-mapa="${p.id}" style="--reg:${COLOR[p.region]}" role="img" aria-label="Mapa: ${esc(fijas.map(x => nombre(x.l)).join(r.linea ? ', después ' : ', '))}"><div class="mapa-carga">Cargando el mapa…</div></div>
+    <div class="mapa" data-mapa="${p.id}" style="--reg:${COLOR[p.region]}" role="group" aria-label="Mapa: ${esc(fijas.map(x => nombre(x.l)).join(r.linea ? ', después ' : ', '))}"><div class="mapa-carga">Cargando el mapa…</div></div>
     ${fijas.length > 1 ? `<div class="m-pie"><ol class="m-paradas">${fijas.map(x => `<li><button data-parada="${x.n}">${r.linea ? `<i>${x.n}</i>` : ic('pin', 'ch')}<span><b>${esc(nombre(x.l))}</b>${cuando(x) ? `<small>${cuando(x)}</small>` : ''}</span></button></li>`).join('')}</ol></div>` : ''}
     ${nota ? `<p class="mini suave m-nota">${nota}</p>` : ''}</section>`;
 }

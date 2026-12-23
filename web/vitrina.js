@@ -1,7 +1,7 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
 window.VITRINA = h => {
-const { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA } = h;
+const { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dos = n => String(n).padStart(2, '0');
@@ -57,13 +57,12 @@ const conPaso = (f, foto, sigue) => {
   vt.ready.catch(() => {}); vt.finished.catch(() => {}).then(() => { const n = sigue(); if (n) n.style.viewTransitionName = ''; });
 };
 function abrir(boton) {
-  const p = porId[+boton.dataset.salidas]; const host = boton.closest('[data-cambia]'); if (!p || !host) return;
+  const p = porId[+boton.dataset.salidas]; const host = boton.closest('[data-cambia]'); if (!p || !host || host._abre) return; host._abre = true; // el cambio tarda un cuadro: un segundo clic no abre otro panel
   const foto = boton.closest('.tarjeta, .fila, .fl-card, .flujo')?.querySelector('.fl-card.activa .foto, .foto'); const x = host.scrollLeft; let panel;
-  conPaso(() => { host.insertAdjacentHTML('afterend', panelSalidas(p)); panel = host.nextElementSibling; host.hidden = true; panel.focus({ preventScroll: true }); const r = panel.getBoundingClientRect(); if (r.top < 170 || r.top > innerHeight * .6) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, foto, () => panel?.querySelector('.cambio-foto'));
-  const volver = () => { if (!panel?.isConnected) return; conPaso(() => { host.hidden = false; panel.remove(); host.scrollLeft = x; boton.focus({ preventScroll: true }); const r = host.getBoundingClientRect(); if (r.top < 100) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, panel.querySelector('.cambio-foto'), () => foto?.isConnected ? foto : null); };
-  setTimeout(() => { const v = document.querySelectorAll('[data-volver]'); v.forEach(b => { if (!b.onclick) b.onclick = volver; }); }, 0);
-  const alLlegar = () => { if (!panel) return setTimeout(alLlegar, 16); panel.querySelector('[data-volver]').onclick = volver; panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); volver(); } }); };
-  alLlegar();
+  conPaso(() => { host._abre = false; if (!host.isConnected) return; host.insertAdjacentHTML('afterend', panelSalidas(p)); panel = host.nextElementSibling; host.hidden = true;
+    panel.querySelector('[data-volver]').onclick = volver; panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); volver(); } });
+    panel.focus({ preventScroll: true }); const r = panel.getBoundingClientRect(); if (r.top < 170 || r.top > innerHeight * .6) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, foto, () => panel?.querySelector('.cambio-foto'));
+  function volver() { if (!panel?.isConnected) return; conPaso(() => { if (!panel.isConnected) return; host.hidden = false; panel.remove(); host.scrollLeft = x; boton.focus({ preventScroll: true }); const r = host.getBoundingClientRect(); if (r.top < 100) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, panel.querySelector('.cambio-foto'), () => foto?.isConnected ? foto : null); }
 }
 document.addEventListener('click', e => { const at = e.target.closest?.('[data-a-min], [data-a-mes]'); if (at) { const L = at.closest('.cambio').querySelector('.cambio-lista'); const d = at.dataset.aMes ? L.querySelector(`[data-mes="${at.dataset.aMes}"]`) : L.querySelector('.mejor'); if (d) L.scrollTo({ top: d.getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop - (at.dataset.aMes ? 0 : 44), behavior: quieto() ? 'auto' : 'smooth' }); at.closest('.c-atajos').querySelectorAll('.chip').forEach(c => { c.classList.toggle('activo', c === at); c.setAttribute('aria-pressed', c === at); }); return; }
   const b = e.target.closest?.('[data-salidas]'); if (b) { e.preventDefault(); abrir(b); } });
@@ -153,7 +152,7 @@ function flujo(id, ps, tipo) {
     <div class="fl-mando">${flechas('Viaje anterior', 'Viaje siguiente')}<span class="fl-num" aria-live="polite"><b>1</b> de ${ps.length}</span></div></div>`;
 }
 function activarFlujo(el, ps, fondo, inicio = 0) {
-  if (!el) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
+  if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
   const pintar = () => {
     C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
     T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; });
@@ -176,7 +175,7 @@ function seccion(q, ps) {
   if (q.q) return '';
   if (q.region && FRASE[q.region] && !q.cat) {
     const r = q.region, ds = DEST(r).slice(0, 7), f = FONDO[r].find(d => FOTOS[d]);
-    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}, desde <b>${ars(minimo(vivos))}</b> por persona</p></div>
+    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
       <nav class="sec-ds" aria-label="Destinos">${ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
@@ -185,13 +184,13 @@ function seccion(q, ps) {
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
   }
   if (!q.region && !q.cat) {
-    const pu = [...REGIONES.filter(r => FRASE[r]).map(r => [NOMBRE_REGION[r] || r, con({ region: r }), (FOTOS[FONDO[r].find(d => FOTOS[d])] || [])[0], P.filter(p => p.region === r).length]), ['Salidas grupales', con({ cat: 'Salidas Grupales' }), (FOTOS.Estambul || [])[1], P.filter(p => p.categorias.includes('Salidas Grupales')).length]];
+    const pu = [...REGIONES.filter(r => FRASE[r]).map(r => [NOMBRE_REGION[r] || r, con({ region: r }), (FOTOS[FONDO[r].find(d => FOTOS[d])] || [])[0], filtrar({ region: r }).length]), ['Salidas grupales', con({ cat: 'Salidas Grupales' }), (FOTOS.Estambul || [])[1], filtrar({ cat: 'Salidas Grupales' }).length]];
     return `<section class="sec sec-todo"><div class="envase"><h1 class="titulo-k">Todos los paquetes</h1><nav class="sec-puertas" aria-label="Secciones">${pu.map(([t, u, f, n]) => `<a href="${u}">${imagen(f, '(max-width:900px) 50vw, 20vw', true)}<span><b>${esc(t)}</b><small>${plural(n, 'viaje', 'viajes')}</small></span></a>`).join('')}</nav></div></section>`;
   }
   return '';
 }
 function regiones() {
-  const R = REGIONES.map(r => { const ps = P.filter(p => p.region === r); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => d !== 'Buenos Aires').sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
+  const R = REGIONES.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => d !== 'Buenos Aires').sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
   return `<section class="regiones" aria-roledescription="carrusel" aria-label="Viajes por región" style="--reg:${COLOR[R[0].r]}">
     <div class="g-fondos">${R.map((x, i) => `<div class="g-fondo ${i ? '' : 'activa'}">${imagen((FOTOS[x.fondo] || [])[0], '100vw')}</div>`).join('')}</div>
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>

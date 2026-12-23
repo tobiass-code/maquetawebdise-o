@@ -57,28 +57,6 @@ const AVION = 'M23 0C23-2 18-3.2 14-3.2H5L-6-18.5H-10.5L-5-3.2-13-2.7-17.5-8H-21
 const SVG = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const pose = (camino, largo, k, esc) => { const a = camino.getPointAtLength(largo * k), p = camino.getPointAtLength(Math.max(0, largo * k - 1)), q = camino.getPointAtLength(Math.min(largo, largo * k + 1)); return `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px) rotate(${(Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI).toFixed(1)}deg) scale(${esc})`; };
 const vuelo = (camino, largo, hasta, esc) => Array.from({ length: 49 }, (_, i) => ({ transform: pose(camino, largo, hasta * i / 48, esc) }));
-/* ruta con avión, suelta: MOV.ruta(contenedor, { clase, caja, d, pines: [[x, y, avance 0–1]], esc, pin, trazo, puntos, hasta }, anima).
-   Agrega el SVG ya terminado (clase única por página: nombra la máscara) y, si anima, lo dibuja una vez. Lo ubica el CSS de quien la use. */
-function ruta(cont, r, anima = puede()) {
-  const id = 'ruta-' + r.clase;
-  const svg = SVG(`<svg class="ruta-hero ${r.clase}" viewBox="${r.caja}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-    <mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="600" height="340"><path d="${r.d}" fill="none" stroke="#fff" stroke-width="12"/></mask>
-    <path class="camino" d="${r.d}" mask="url(#${id})" stroke-width="${r.trazo}" stroke-dasharray="${r.puntos}"/>
-    ${r.pines.map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${r.pin})"><g class="p"><path class="pin" stroke-width="2" d="M0 0S-12-13-12-22A12 12 0 0 1 12-22C12-13 0 0 0 0Z"/><circle class="ojo" cy="-22" r="4.4"/></g></g>`).join('')}
-    <path class="avion-linea" d="${AVION}"/></svg>`);
-  cont.append(svg);
-  const camino = svg.querySelector('mask path'), avion = svg.querySelector('.avion-linea'); const largo = camino.getTotalLength();
-  avion.style.transform = pose(camino, largo, r.hasta, r.esc);
-  if (!anima || getComputedStyle(svg).display === 'none') return svg;
-  const espera = 420, sigue = { easing: C.viaje };
-  animar(avion, vuelo(camino, largo, r.hasta, r.esc), T.trazo, espera, sigue);
-  animar(avion, { opacity: [0, 1] }, T.media, espera);
-  /* el trazo va con el avión y después completa el tramo que falta hasta el último pin */
-  const dash = `${largo} ${largo}`;
-  animar(camino, [{ strokeDasharray: dash, strokeDashoffset: largo, easing: C.viaje }, { strokeDasharray: dash, strokeDashoffset: largo * (1 - r.hasta), offset: T.trazo / (T.trazo + 500) }, { strokeDasharray: dash, strokeDashoffset: 0 }], T.trazo + 500, espera, { easing: 'linear' });
-  svg.querySelectorAll('.p').forEach((p, i) => { const k = r.pines[i][2]; animar(p, { transform: ['scale(0)', 'none'] }, T.media, espera + (k === 1 ? T.trazo + 380 : k ? T.trazo * (.12 + k * .85) : -120)); });
-  return svg;
-}
 /* ---------- ficha ---------- */
 /* el total cambió: número nuevo completo desde el primer cuadro, sin contar ni desplazarse */
 const totales = new WeakMap();
@@ -242,5 +220,5 @@ function pasar(pintar) {
 /* un cambio dentro de la misma pantalla (quitar un viaje) */
 function fundir(f) { if (!puede() || !document.startViewTransition) return f(); const vt = document.startViewTransition(f); vt.ready.catch(() => {}); vt.finished.catch(() => {}); }
 
-return { pasar, fundir, quieto: () => menos.matches, tarjetas: seguro(tarjetas), total: seguro(total), caja: seguro(caja), hojaAbre: seguro(hojaAbre), hojaCierra: seguro(hojaCierra), tilde: seguro(tilde), ruta: seguro(ruta) };
+return { pasar, fundir, quieto: () => menos.matches, tarjetas: seguro(tarjetas), total: seguro(total), caja: seguro(caja), hojaAbre: seguro(hojaAbre), hojaCierra: seguro(hojaCierra), tilde: seguro(tilde) };
 })();

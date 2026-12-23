@@ -14,21 +14,7 @@
 /* Hasta que app.js pinta la primera pantalla, el pie espera abajo (si no, aparece arriba y salta) */
 #app:empty { min-height: 100vh; }
 
-/* Portada: la ruta del avión (la arma animaciones.js; el dibujo quieto es el estado final) */
-.ruta-hero { position: absolute; z-index: 1; pointer-events: none; overflow: visible; }
-.ruta-hero.ancha { display: none; }
-.ruta-hero.angosta { top: 0; right: 0; width: 390px; max-width: 100%; height: 32px; }
-@media (min-width: 1200px) {
-  .ruta-hero.ancha { display: block; top: 26px; right: max(24px, calc((100% - var(--ancho)) / 2 + 24px)); width: 520px; height: 290px; }
-  .ruta-hero.angosta { display: none; }
-}
-.ruta-hero .camino { fill: none; stroke: #fff; stroke-linecap: round; }
-.ruta-hero .pin { fill: var(--rosa); stroke: #fff; }
-.ruta-hero .ojo { fill: #fff; }
 .avion-linea { fill: #fff; }
-
-/* Letras del título: solo mientras dura la entrada */
-.pal { display: inline-block; }
 
 /* Confirmación */
 .bloque.ok { position: relative; }
@@ -52,21 +38,19 @@
   .ficha > aside.saliendo .caja { position: static; width: 100%; max-height: 88vh; overflow: auto; border-radius: 20px 20px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
   .ficha > aside.saliendo .caja-cab { display: flex; justify-content: space-between; align-items: center; }
 }
-.acordeon details.cerrando summary .ic { transform: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Tarjetas y botones: acercarse y tocar */
-  .foto .im, .banner .im { transition: transform .6s var(--curva); }
+  .foto .im { transition: transform .6s var(--curva); }
   .tarjeta { transition: box-shadow .2s, transform .2s var(--curva); }
-  .tarjeta:active, .destino:active, .banner:active { transform: scale(.985); }
-  .destino, .banner { transition: transform .2s var(--curva); }
+  .tarjeta:active { transform: scale(.985); }
   .boton { transition: background .15s, transform var(--t-corta) var(--curva), box-shadow .15s; }
   .boton:active { transform: scale(.97); }
   .boton .ic, .enlace .ic { transition: transform .2s var(--curva); }
   .chip, .mes, .fecha, .contador button { transition: transform var(--t-corta) var(--curva); }
   .chip:active, .mes:active, .fecha:active, .contador button:active { transform: scale(.96); }
   @media (hover: hover) {
-    .tarjeta:hover .im, .fila:hover .im, .destino:hover .im, .banner:hover .im { transform: scale(1.045); }
+    .tarjeta:hover .im, .fila:hover .im { transform: scale(1.045); }
   }
 
   /* Lo que aparece y desaparece solo con mostrarse */

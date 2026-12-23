@@ -5,7 +5,7 @@
 .boton.oscuro { background: var(--negro); color: #fff; border-radius: 12px; } .boton.oscuro:hover { background: var(--morado); }
 .boton.blanco { background: #fff; color: var(--negro); border-radius: 12px; } .boton.blanco:hover { background: var(--rosa); color: #fff; }
 .boton.primario { box-shadow: none; border-radius: 12px; }
-.boton, .boton.borde, .boton.wa, .boton.secundario { border-radius: 12px; }
+.boton, .boton.borde, .boton.wa { border-radius: 12px; }
 .redondo { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; transition: background .2s, color .2s; }
 .redondo:hover { background: #fff; color: var(--negro); border-color: #fff; }
 .redondo.negro { background: var(--negro); color: #fff; border-color: var(--negro); } .redondo.negro:hover { background: var(--rosa); border-color: var(--rosa); color: #fff; }
@@ -90,9 +90,6 @@ dl.tres { display: flex; margin: 0; gap: 0; } .tres div { flex: 1; display: flex
 .g-card { position: relative; flex: none; width: 210px; height: 310px; border-radius: 18px; overflow: hidden; scroll-snap-align: start; } .g-card:first-child { width: 290px; height: 420px; } .g-card::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(10,12,16,.82)); } .g-card .im { transition: transform .6s cubic-bezier(.2,.7,.2,1); } .g-card:hover .im { transform: scale(1.06); } .g-pie { position: absolute; z-index: 1; left: 18px; right: 14px; bottom: 16px; } .g-pie b { display: block; font: 400 34px/.92 Knockout, Impact, sans-serif; text-transform: uppercase; } .g-card:first-child b { font-size: 50px; } .g-pie small { font-size: 12.5px; }
 .g-mando { grid-column: 1/-1; display: flex; gap: 12px; align-items: center; } .g-mando .r-num { margin-left: 8px; }
 
-/* beneficios y boletín, sin cajitas */
-.beneficios { gap: 0; } .beneficio { background: none; box-shadow: none; border-radius: 0; padding: 4px 26px; } .beneficio + .beneficio { border-left: 1px solid #D5D3CF; } .beneficio:first-child { padding-left: 0; } .beneficio .ic { color: var(--negro); }
-
 @media (max-width: 1100px) { .fila { grid-template-columns: 220px minmax(0,1fr) 190px; } .fila .cuerpo-fila { padding: 8px 18px; } .cambio { grid-template-columns: 300px minmax(0,1fr); } }
 @media (max-width: 900px) {
   .hero.rota { min-height: 600px; } .hero .r-cont { grid-template-columns: minmax(0,1fr); gap: 22px; padding-top: 32px; padding-bottom: 84px; align-content: end; } .r-texto .titulo-k { font-size: clamp(50px, 15vw, 84px); } .hero .r-bajada { font-size: 16px; margin: 12px 0 18px; }
@@ -102,7 +99,6 @@ dl.tres { display: flex; margin: 0; gap: 0; } .tres div { flex: 1; display: flex
   .vitrina { padding: 44px 0 36px; } .fl-card { --w: min(300px, 78vw); } .flujo.foto .fl-card { --w: min(290px, 72vw); } .fl-escena { height: 545px; } .flujo.foto .fl-escena { height: 430px; } .fl-frente { margin-top: -160px; } .fl-gigante { font-size: clamp(54px, 19vw, 120px); margin-bottom: 34px; } .fl-texto h3 { font-size: 18px; padding: 0 8px; } .fl-acc { gap: 16px; }
   .cambio { grid-template-columns: minmax(0,1fr); border-radius: 20px; padding: 10px; } .cambio-foto { min-height: 270px; padding: 18px; } .cambio-cuerpo { padding: 16px 8px 6px; } .cambio-lista { flex: none; max-height: 420px; min-height: 0; } .cambio footer { flex-wrap: wrap; } .cambio footer .boton { width: 100%; } .c-fechas { grid-template-columns: minmax(0,1fr); }
   .regiones { min-height: 0; } .g-cont { grid-template-columns: minmax(0,1fr); padding-top: 44px; } .g-nombres button { font-size: clamp(56px, 17vw, 90px); } .g-der { margin-right: -16px; } .g-card { width: 170px; height: 250px; } .g-card:first-child { width: 230px; height: 330px; } .g-fondo::after { background: rgba(10,12,16,.5); }
-  .beneficio, .beneficio:first-child { padding: 16px 0; } .beneficio + .beneficio { border-left: 0; border-top: 1px solid #D5D3CF; }
 }
 
 /* ===== El viaje por dentro ===== */
