@@ -159,7 +159,7 @@ function pintarPie() {
       <div><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p style="max-width:280px">Viajes resueltos para que solo disfrutes. Te acompañamos antes, durante y después del viaje.</p></div>
       <div><h4>Regiones</h4><ul>${reg}</ul></div>
       <div><h4>Destinos</h4><ul>${top}</ul></div>
-      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">El mundo en un globo</a></li><li><a href="#/revista">El Paper, la revista</a></li><li><a href="#/ayuda/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
+      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">El mundo en un globo</a></li><li><a href="#/revista">El Paper, la revista</a></li><li><a href="#/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#/ayuda/preguntas-frecuentes">Preguntas frecuentes</a></li><li><a href="#/ayuda/arrepentimiento">Botón de arrepentimiento</a></li><li><a href="#/ayuda/terminos">Términos y condiciones</a></li><li><a href="#/ayuda/defensa-del-consumidor">Defensa del consumidor</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 DeTurista · Aterrizando S.A. · Leg. 16952 · CUIT 30-71486922-8</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
@@ -168,7 +168,7 @@ function pintarPie() {
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { P, porId, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -675,7 +675,7 @@ function listo() {
 }
 /* direcciones publicadas en deturista.com; Salta y Tortuguitas no figuran ahí */
 const SUCURSALES = SU.NOMBRES;
-const AYUDA = { 'quienes-somos': ['Quiénes somos', 'La historia de DeTurista y quiénes te atienden.'], 'preguntas-frecuentes': ['Preguntas frecuentes', 'Reservas, pagos, documentación, cambios y equipaje.'], arrepentimiento: ['Botón de arrepentimiento', 'El formulario para cancelar una compra online y sus plazos.'], terminos: ['Términos y condiciones', 'Las condiciones generales de contratación.'], 'defensa-del-consumidor': ['Defensa del consumidor', 'Los enlaces y datos de contacto oficiales.'] };
+const AYUDA = { 'preguntas-frecuentes': ['Preguntas frecuentes', 'Reservas, pagos, documentación, cambios y equipaje.'], arrepentimiento: ['Botón de arrepentimiento', 'El formulario para cancelar una compra online y sus plazos.'], terminos: ['Términos y condiciones', 'Las condiciones generales de contratación.'], 'defensa-del-consumidor': ['Defensa del consumidor', 'Los enlaces y datos de contacto oficiales.'] };
 function ayuda(k) {
   const [t, x] = AYUDA[k];
   $app.innerHTML = `<div class="envase pagina ayuda"><nav aria-label="Ayuda">${Object.entries(AYUDA).map(([i, [n]]) => `<a href="#/ayuda/${i}" ${i === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div><h1 class="titulo-k">${t}</h1><p class="bajada">${x}</p><p class="falta"><b>Falta el texto.</b> Lo pasa el equipo (o Legales) antes de publicar la web.</p><a class="boton oscuro" href="#/contacto">Hablar con un asesor ${ic('flecha', 'ch')}</a></div></div>`;
@@ -775,6 +775,7 @@ function router() {
   else if (partes[0] === 'contacto') contacto(q);
   else if (partes[0] === 'mundo') GL.pagina($app);
   else if (partes[0] === 'giftcards' || (partes[0] === 'ayuda' && partes[1] === 'giftcards')) GC.pagina($app);
+  else if (partes[0] === 'quienes-somos' || (partes[0] === 'ayuda' && partes[1] === 'quienes-somos')) EQ.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
@@ -783,7 +784,7 @@ function router() {
   document.title = (t ? t + ' · ' : '') + 'DeTurista · maqueta';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); $app.focus({ preventScroll: true }); }
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
-  window._mismoListado = false; anotarAltura(); V.activarVideos($app); GL.limpiar();
+  window._mismoListado = false; anotarAltura(); V.activarVideos($app); GL.limpiar(); EQ.limpiar();
 }
 if (!document.querySelector('.wa-flot')) document.body.insertAdjacentHTML('beforeend', `<a class="wa-flot" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}" aria-label="Escribinos por WhatsApp">${ic('whatsapp')}</a>`);
 pintarPie(); SILUETAS.pie(document.getElementById('pie-borde'));

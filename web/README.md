@@ -40,3 +40,4 @@ Número de WhatsApp, cupones, pago con Mercado Pago, legales. Qué necesita del 
 
 ## Reglas de diseño
 Sin degradados violetas (el morado va pleno), sin datos inventados (precios, cupos, plazos, puntajes) y con voseo.
+- `equipo.js` + `equipo.css`: **Quiénes somos** (`#/quienes-somos`). Cada sucursal en 3D (fachadas por código en `local()`, según las fotos de los locales) con su equipo adelante; al pasar el mouse o tocar sale nombre, puesto, mail y foto real. `equipo-datos.js` es la lista (sale de la página pública actual; las fotos se piden a deturista.com) y `personajes.js` modela cada figura con su ficha de rasgos. Para usar una ilustración en vez de la figura: `img/equipo/NN.webp` sin fondo y sumar el número a `ILUS`. `lib/three-equipo.min.js` (Three.js 0.188) se baja recién al entrar; sin WebGL queda la lista de nombres.
