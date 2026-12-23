@@ -1,4 +1,4 @@
-/* «Ustedes»: los álbumes de los pasajeros y sus reseñas, dentro de El Paper.
+/* «Ustedes»: los álbumes de los pasajeros y sus reseñas, dentro de Detupaper.
    Todo lo de acá es de EJEMPLO: las fotos son del banco y los textos marcan el lugar. Se reemplaza por fotos y reseñas reales, con permiso de cada pasajero. */
 window.USTEDES = (h, cabezal) => {
 const { esc, ic, imagen, FOTOS, WA } = h; const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,7 +28,7 @@ function ustedes(app) {
     <div class="us-mesa"><div class="al" tabindex="0" role="group" aria-roledescription="álbum"></div>
       <div class="us-mando"><button class="redondo" data-h="-1" aria-label="Hoja anterior"><span class="al-atras">${ic('flecha')}</span></button><p aria-live="polite"><b></b><span></span></p><button class="redondo" data-h="1" aria-label="Hoja siguiente">${ic('flecha')}</button></div></div>
     <div class="envase"><h2 class="titulo-k us-t">Más álbumes</h2><div class="us-estante" role="group" aria-label="Elegir un álbum">${ALBUMES.map((a, i) => `<button data-album="${i}" style="--c:${a.c}" aria-pressed="false"><span class="us-libro"><span class="us-tapa">${im(a.tapa, '220px')}<b>${esc(a.lugar)}</b></span></span></button>`).join('')}</div></div></section>
-    <section class="us-pedir"><div class="envase"><div><h2 class="titulo-k">¿Viajaste con nosotros?</h2><p>Mandanos tus fotos y armamos tu álbum. Se publica solo si nos das el OK.</p></div><a class="boton blanco" target="_blank" rel="noopener" href="${WA('Hola, quiero mandar las fotos de mi viaje para El Paper')}">${ic('whatsapp')} Mandar mis fotos</a></div></section>
+    <section class="us-pedir"><div class="envase"><div><h2 class="titulo-k">¿Viajaste con nosotros?</h2><p>Mandanos tus fotos y armamos tu álbum. Se publica solo si nos das el OK.</p></div><a class="boton blanco" target="_blank" rel="noopener" href="${WA('Hola, quiero mandar las fotos de mi viaje para Detupaper')}">${ic('whatsapp')} Mandar mis fotos</a></div></section>
     <div class="envase us-otra"><a class="enlace" href="#/revista/resenas">Leer las reseñas ${ic('flecha', 'ch')}</a></div>`;
   const el = app.querySelector('.al'), txt = app.querySelector('.us-mando p'); let hojas = [], c = 0, girando = false, alb = -1;
   const ubicar = () => { hojas.forEach((x, i) => { const k = i - c; x.style.setProperty('--k', k); x.style.zIndex = 50 - Math.abs(k); x.classList.toggle('abierta', !k); }); txt.lastElementChild.textContent = `Hoja ${c + 1} de ${hojas.length}`; app.querySelector('[data-h="-1"]').disabled = !c; app.querySelector('[data-h="1"]').disabled = c === hojas.length - 1; };

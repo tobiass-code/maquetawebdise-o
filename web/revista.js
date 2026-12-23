@@ -1,4 +1,4 @@
-/* El Paper: la revista de DeTurista. Notas sobre lugares, no sobre paquetes. Cada nota tiene su propio diseño.
+/* Detupaper: la revista de DeTurista. Notas sobre lugares, no sobre paquetes. Cada nota tiene su propio diseño.
    Todos los números salen de las fuentes que figuran al pie de cada nota. Los textos son borrador hasta que los apruebe el equipo. */
 window.REVISTA = (h, V) => {
 const { P, porId, esc, ic, imagen, FOTOS } = h;
@@ -13,7 +13,7 @@ const NOTAS = [
     <div class="pd-foto">${im(F.gla5, '100vw')}<p class="pd-cabezal"><b>Paisajes</b><span>El Calafate · Santa Cruz</span></p></div>
     <div class="envase pd-grilla">
       <div class="pd-col"><p class="pd-num" aria-hidden="true">74</p><div class="pd-marco">
-        <h1>${n.titulo}</h1><p class="pp-firma">El Paper de DeTurista</p>
+        <h1>${n.titulo}</h1><p class="pp-firma">Detupaper, la revista de DeTurista</p>
         <p>El frente del Perito Moreno mide 5 kilómetros de ancho y asoma, en promedio, 74 metros sobre el Lago Argentino. Eso es lo que se ve. Contando lo que queda abajo del agua, el hielo llega a 170 metros de profundidad.</p>
         <p>Atrás de esa pared hay 30 kilómetros de glaciar y 250 km² de hielo. Es uno de los 48 glaciares que alimenta el Campo de Hielo Patagónico Sur, la tercera reserva de agua dulce del mundo.</p>
         <h2>El puente</h2>
@@ -115,12 +115,12 @@ const NOTAS = [
 ];
 const porNota = Object.fromEntries(NOTAS.map(n => [n.id, n]));
 const url = n => `#/revista/${n.id}`;
-const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo">El Paper</a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="El Paper">${[['notas', 'Notas', '#/revista'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
+const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="Detupaper">${[['notas', 'Notas', '#/revista'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
 const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}" style="--t:${n.tono}">${im({ p: 'propia', u: `img/ilus/${n.ilus}.webp` }, tam || '(max-width:900px) 100vw, 40vw')}<div><p class="ceja">${n.seccion} · ${esc(n.lugar)}</p><h3>${n.titulo}</h3><p class="pp-b">${n.bajada}</p></div></a>`;
 
 function indice() {
   const [a, b, c, d, e, f] = NOTAS;
-  return `${cabezal()}<div class="envase pp-indice"><h1 class="solo-lector">El Paper, la revista de DeTurista</h1>
+  return `${cabezal()}<div class="envase pp-indice"><h1 class="solo-lector">Detupaper, la revista de DeTurista</h1>
     ${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}${nota(a, 'lado')}${nota(d, 'color')}${nota(b, 'ancha', '(max-width:900px) 100vw, 60vw')}${nota(e, 'noche')}${nota(f, 'lado')}</div>`;
 }
 function pagina(id) {
@@ -131,7 +131,7 @@ function pagina(id) {
     <section class="seccion"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Viajes que pasan por ahí</h2></div></div>${ps.length > 2 ? `<div class="carrusel" data-cambia>${ps.map(V.tarjeta).join('')}</div>` : ps.map(V.fila).join('')}</div></section>
     <section class="seccion lila"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Seguí leyendo</h2></div><a class="enlace" href="#/revista">Ver todas ${ic('flecha', 'ch')}</a></div><div class="pp-mas">${otras.map(o => nota(o, 'chica')).join('')}</div></div></section>`;
 }
-const inicio = () => `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo">El Paper</h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-trio">${nota(NOTAS[2], 'tapa')}${nota(NOTAS[3], 'color')}${nota(NOTAS[4], 'noche')}</div></div></section>`;
+const inicio = () => `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo"><span class="sr">Detupaper</span></h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-trio">${nota(NOTAS[2], 'tapa')}${nota(NOTAS[3], 'color')}${nota(NOTAS[4], 'noche')}</div></div></section>`;
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
 return { cabezal, indice, pagina, inicio, deViaje, NOTAS, porNota };
 };

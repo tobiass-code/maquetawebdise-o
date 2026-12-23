@@ -1,4 +1,4 @@
-/* ===== El Paper: la revista. Cada nota tiene su diseño ===== */
+/* ===== Detupaper: la revista. Cada nota tiene su diseño ===== */
 @font-face { font-family: 'Playfair'; src: url(fuentes/playfair-display-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Playfair'; src: url(fuentes/playfair-display-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Playfair'; src: url(fuentes/playfair-display-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
@@ -88,3 +88,7 @@ article[class^="pp-"] { overflow: clip; }
   .pp-indice .noche { display: grid; grid-template-columns: 1.08fr 1fr; align-items: end; } .pp-indice .color { align-self: start; }
 }
 @media (min-width: 901px) { .pp-indice .tapa .pp-im, .pp-indice .ancha .pp-im, .pp-indice .noche .pp-im, .pp-trio .tapa .pp-im { align-self: stretch; aspect-ratio: auto; height: 100%; min-height: 420px; } }
+
+/* logo de la revista, hecho en Magnific con la letra del logo de DeTurista */
+.pp-logo { display: block; width: min(300px, 62vw); aspect-ratio: 1218 / 502; background: var(--morado); -webkit-mask: url(img/logo-detupaper.png) center / contain no-repeat; mask: url(img/logo-detupaper.png) center / contain no-repeat; }
+.pp-cabeza .pp-logo { width: min(230px, 56vw); margin-inline: auto; }

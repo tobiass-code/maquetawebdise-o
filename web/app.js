@@ -146,7 +146,7 @@ const PESTANAS = [
   ['Caribe', '#/buscar?region=Caribe', 'palmera'], ['Europa y exóticos', '#/buscar?region=Europa', 'edificio'],
   ['Brasil y Sudamérica', '#/buscar?region=Sudam%C3%A9rica', 'sol'], ['Argentina', '#/buscar?region=Argentina', 'montana'], ['EE. UU. y Canadá', '#/buscar?region=Norteam%C3%A9rica', 'avion'], ['Experiencias', '#/buscar?region=Experiencias', 'copa'],
 ];
-const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['El Paper', '#/revista', 'diario'], ['Mapa de destinos', '#/mundo', 'mapa']];
+const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['Detupaper', '#/revista', 'diario'], ['Mapa de destinos', '#/mundo', 'mapa']];
 const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)]]; // cómo viajar / a dónde
 function pintarEncabezado() {
   const h = (location.hash || '#/').replace(/\+/g, '%20');
@@ -179,7 +179,7 @@ function pintarPie() {
       <div><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p style="max-width:280px">Paquetes y salidas grupales desde Argentina.<br><a href="tel:08102202222">0810 220 2222</a><br><a href="mailto:info@deturista.com">info@deturista.com</a><br>Lunes a viernes de 9 a 20, sábados de 9 a 18.</p></div>
       <div><h4>Regiones</h4><ul>${reg}</ul></div>
       <div><h4>Destinos</h4><ul>${top}</ul></div>
-      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">Mapa de destinos</a></li><li><a href="#/revista">El Paper, la revista</a></li><li><a href="#/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
+      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">Mapa de destinos</a></li><li><a href="#/revista">Detupaper, la revista</a></li><li><a href="#/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#/ayuda/preguntas-frecuentes">Preguntas frecuentes</a></li><li><a href="#/ayuda/arrepentimiento">Botón de arrepentimiento</a></li><li><a href="#/ayuda/terminos">Términos y condiciones</a></li><li><a href="#/ayuda/defensa-del-consumidor">Defensa del consumidor</a></li></ul></div>
     </div>
     <div class="legal"><span>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
@@ -272,7 +272,7 @@ function home() {
     { foto: f0('Punta Cana', 1), video: 'caribe', corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
     { foto: f0('Estambul', 1), video: 'grupales', corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
     { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
-    { foto: f0('El Calafate', 1), corto: 'El Paper', pildoras: ['La revista'], titulo: 'El glaciar que se rompe solo', texto: 'Cosas para saber antes de ir. Empezá por el Perito Moreno.', cta: 'Leer la nota', href: '#/revista/perito-moreno' },
+    { foto: f0('El Calafate', 1), corto: 'Detupaper', pildoras: ['La revista'], titulo: 'El glaciar que se rompe solo', texto: 'Cosas para saber antes de ir. Empezá por el Perito Moreno.', cta: 'Leer la nota', href: '#/revista/perito-moreno' },
   ];
   const html = `
   ${V.portada(slides, buscadorHTML())}
@@ -310,7 +310,7 @@ function home() {
   ${GC.inicio()}
 
   <section class="correo">${imagen(f0('Santorini', 1), '100vw')}<div class="envase">
-    <h2 class="titulo-k">Enterate de las salidas nuevas</h2><p>Salidas nuevas, campañas y las notas de El Paper.</p>
+    <h2 class="titulo-k">Enterate de las salidas nuevas</h2><p>Salidas nuevas, campañas y las notas de Detupaper.</p>
     <form id="f-boletin"><label class="oculto-v" for="b-mail">Tu mail</label><input id="b-mail" type="email" required placeholder="Tu mail"><button class="boton primario chico">Suscribirme</button></form>
   </div></section>`;
   $app.innerHTML = html;
@@ -831,7 +831,7 @@ function router() {
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'El Paper, revista de viajes' }[partes[0]];
+  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); $app.focus({ preventScroll: true }); }
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
