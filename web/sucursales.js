@@ -2,14 +2,16 @@
    El mapa sale de argentina.js (límites oficiales del IGN) y se dibuja acá; las estampillas también son dibujo propio. */
 window.SUCURSALES = h => {
 const { esc, ic, WA } = h;
-/* dir: null = no figura en la web actual. hora: solo Paraná publica la del local; las demás hay que pedirlas y cargarlas acá. c = [longitud, latitud], aproximada a escala de país */
+/* cid = la ficha del local en Google Maps, la misma que enlaza la web actual. c = [longitud, latitud], aproximada a escala de país.
+   hora: Paraná la publica la web actual. Las otras cinco salen de Google Maps, visto un jueves (24/12/2026): falta que el equipo confirme lunes a viernes y el sábado. */
+const HABIL = 'Lunes a viernes de 9 a 20. Los sábados, consultá al 0810 220 2222';
 const LISTA = [
-  { n: 'CABA', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', c: [-58.39, -34.6], k: '#E9A92B' },
-  { n: 'Pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', c: [-58.86, -34.45], k: '#4E9A63' },
-  { n: 'La Plata', prov: 'Buenos Aires', dir: 'Diagonal 74 n.º 1648, entre 49 y 50', c: [-57.96, -34.92], k: '#7DB6DC' },
-  { n: 'Córdoba', prov: 'Córdoba', dir: 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', c: [-64.19, -31.43], k: '#E2703A' },
-  { n: 'Paraná', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86', hora: 'Todos los días de 10 a 21', c: [-60.49, -31.75], k: '#F0C9A0' },
-  { n: 'Mendoza', prov: 'Mendoza', dir: 'General Espejo 143, Ciudad de Mendoza', c: [-68.85, -32.89], k: '#B9D3E8' },
+  { n: 'CABA', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', hora: HABIL, cid: '11693321038017998434', c: [-58.39, -34.6], k: '#E9A92B' },
+  { n: 'Pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', hora: HABIL, cid: '11701964326516081757', c: [-58.86, -34.45], k: '#4E9A63' },
+  { n: 'La Plata', prov: 'Buenos Aires', dir: 'Diagonal 74 n.º 1648, entre 49 y 50', hora: HABIL, cid: '14222061728126026551', c: [-57.96, -34.92], k: '#7DB6DC' },
+  { n: 'Córdoba', prov: 'Córdoba', dir: 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', hora: HABIL, cid: '5394341628917467609', c: [-64.19, -31.43], k: '#E2703A' },
+  { n: 'Paraná', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86', hora: 'Todos los días de 10 a 21', cid: '6830832401590842856', c: [-60.49, -31.75], k: '#F0C9A0' },
+  { n: 'Mendoza', prov: 'Mendoza', dir: 'General Espejo 143, Ciudad de Mendoza', hora: HABIL, cid: '9807771641755614807', c: [-68.85, -32.89], k: '#B9D3E8' },
 ];
 /* ---------- dibujos, en 100 × 92 ---------- */
 const arbol = (x, y, s = 1, a = '#1F5A3A', b = '#2F7A4C') => `<path d="M${x} ${y}v${-9 * s}" stroke="#4A2E1C" stroke-width="${1.6 * s}"/><path fill="${b}" d="M${x} ${y - 26 * s}c${7 * s} ${5 * s} ${8 * s} ${20 * s} 0 ${20 * s}s${-7 * s} ${-15 * s} 0 ${-20 * s}"/><path fill="${a}" d="M${x} ${y - 26 * s}c${7 * s} ${5 * s} ${8 * s} ${20 * s} 0 ${20 * s}"/>`;
@@ -53,7 +55,7 @@ function mapa(cual) {
     <defs><path id="su-suelo" d="${suelo}"/></defs><use href="#su-suelo" class="sm-sombra" transform="translate(${-14 * e} ${v.alto + 16 * e})"/><g class="sm-tierra">${Array.from({ length: v.alto }, (_, i) => `<use href="#su-suelo" class="sm-canto" y="${v.alto - i}"/>`).join('')}<use href="#su-suelo" class="sm-suelo"/><path class="sm-limites" d="${Object.values(A.prov).map(a => camino(a, p)).join('')}"/>${orden.map(bloque).join('')}${CERROS.map(cerro).join('')}${MONTE.map(copa).join('')}</g>${hilos}</svg>
     ${LISTA.map((s, i) => `<${s.dir ? `a target="_blank" rel="noopener" href="${enMapa(s)}"` : 'button'} class="se" data-suc="${esc(s.n)}" aria-label="Sucursal ${esc(s.n)}${s.dir ? `, ${esc(s.dir)}. ${esc(s.hora || '')} Ver en Google Maps` : ''}" style="left:${v.en[s.n][0]}%;top:${v.en[s.n][1]}%;width:${v.sello}%;--g:${[-4, 3, -2, 5, -5, 2, 4, -3][i]}deg;--d:${i * 90}ms">${estampilla(s)}</${s.dir ? 'a' : 'button'}>`).join('')}</div>`;
 }
-const lugarDe = s => encodeURIComponent(`${s.dir.replace(/\. Todos los días.*/, '')}, ${s.n}, Argentina`); const enMapa = s => `https://www.google.com/maps/search/?api=1&query=${lugarDe(s)}`, ruta = s => `https://www.google.com/maps/dir/?api=1&destination=${lugarDe(s)}`;
+const lugarDe = s => encodeURIComponent(`${s.dir.replace(/\. Todos los días.*/, '')}, ${s.n}, Argentina`); const enMapa = s => `https://www.google.com/maps?cid=${s.cid}`, ruta = s => `https://www.google.com/maps/dir/?api=1&destination=${lugarDe(s)}`;
 const HORARIO = 'de lunes a viernes de 9 a 20 y los sábados de 9 a 18';
 const acciones = s => `${s.dir ? `<a class="boton borde chico" target="_blank" rel="noopener" href="${ruta(s)}">${ic('pin', 'ch')} Cómo llegar</a>` : ''}<a class="boton borde chico" href="#/contacto?sucursal=${encodeURIComponent(s.n)}">${ic('mail', 'ch')} Escribir</a><a class="boton wa chico" target="_blank" rel="noopener" href="${WA('Hola, quiero ir a la sucursal ' + s.n)}">${ic('whatsapp', 'ch')} WhatsApp</a>`;
 const donde = s => esc(s.dir || 'Escribinos y te pasamos la dirección.');
