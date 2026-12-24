@@ -92,7 +92,7 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 
 ## 5. Preguntas para quien hace el admin
 
-1. **¿Qué es `has_allotment`?** La maqueta lo guarda como `lugares`, pero trae valores como 4901 o 5778: parece el id de un cupo, no una cantidad. ¿Dónde está la cantidad real de lugares?
+1. **¿Qué es `has_allotment`?** La maqueta lo guarda como `lugares`, pero trae valores como 4901 o 5778: es el número del aéreo, no una cantidad. La cantidad está en el admin («Cupos disponibles» de cada salida): ¿puede venir en la API?
 2. **¿`max_pax` es el máximo por habitación, por reserva o los lugares que quedan?** La maqueta lo usa como tope de personas por viaje.
 3. **Seña con varios viajes**: si uno la acepta y otro no, ¿se paga la seña de uno y el total del otro? La maqueta hace eso.
 4. En 2139, 2211, 2213 y 2256 el paquete dice que acepta seña, pero ninguna salida trae el monto. ¿Cuál vale?
@@ -145,3 +145,6 @@ Hoy se guarda a mano el HTML del envío en `web/newsletter/` y se cambia la fech
 - **Para el newsletter**: con la cuenta, o con el mail que dejó en el boletín, se arma una etiqueta por persona («Caribe», «Salidas grupales», «sale desde Córdoba») y el Hub manda a cada grupo lo suyo. Al que dejó algo en el carrito se le puede escribir una vez.
 - **Permiso**: casilla aparte y sin marcar («Quiero que me recomienden viajes según lo que miro»), explicada en la política de privacidad, con baja en cada mail y borrado a pedido (Ley 25.326). Legales tiene que aprobar el texto. Definir cuánto tiempo se guarda; propuesta: 12 meses.
 - **Comprar no debería pedir cuenta**: se compra con el mail y, al terminar, se ofrece crear la cuenta con ese mismo mail para ver viajes, pagos y vouchers. Las compras anteriores se unen por el mail, una vez verificado.
+
+## Vuelos, hoteles y traslados sueltos
+`#/vuelos`, `#/hoteles` y `#/traslados` (`servicios.js`) ya tienen formulario y pantalla de resultados. Los resultados son un ejemplo de diseño: los tiene que traer un motor de reservas externo, siempre a través del servidor, porque la clave no puede ir al navegador. La búsqueda viaja en la dirección: `desde`, `hasta`, `ida`, `vuelta`, `tramo=ida`, `hora`, `pax`, `hab`. Falta pasar los nombres de ciudades a códigos de aeropuerto y de destino, y sumar las edades de los menores.
