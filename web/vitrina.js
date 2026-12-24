@@ -102,7 +102,7 @@ function portada(slides, buscador) {
         <a class="boton blanco" href="${s.href}">${esc(s.cta)} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
       <div class="r-control"><div class="r-fila">${slides.map((s, i) => `<button class="r-card" data-slide="${i}" style="order:${i}" ${i ? '' : 'hidden'} aria-label="Ver: ${esc(s.corto)}">${imagen(s.foto, '220px')}<span><small>${esc(s.pildoras[0])}</small>${esc(s.corto)}</span></button>`).join('')}</div>
         <div class="r-linea">${flechas()}<button class="redondo" data-pausa aria-label="Pausar los banners">${PAUSA}</button><span class="r-barra"><i style="transform:scaleX(${1 / slides.length})"></i></span><span class="r-num" aria-hidden="true"><b>01</b></span></div></div>
-    </div></section><div class="envase buscador">${buscador}</div>`;
+    </div></section><div class="busca-banda"><div class="envase buscador">${buscador}</div></div>`;
 }
 function activarPortada(raiz) {
   const el = raiz.querySelector('.rota'); if (!el) return; const DURA = 6000, CRECE = 720, SUAVE = 'cubic-bezier(.65,0,.25,1)';

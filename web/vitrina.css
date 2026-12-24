@@ -349,3 +349,7 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 .pie-der { text-align: right; display: grid; justify-items: end; align-content: start; } .pie-tel { font: 400 36px/1 Knockout, Impact, sans-serif; color: #fff; white-space: nowrap; } .pie-der p { margin: 10px 0 8px; line-height: 1.5; }
 .pie-der h3 { margin: 24px 0 10px; font-size: 15px; } .pie-der h3 a { color: #fff; display: inline-flex; align-items: center; gap: 6px; } .pie-der ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; }
 .pie-legal { background: #180429; font-size: 12.5px; color: #B9AACF; padding: 20px 0; } .pie-legal .envase { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 32px; align-items: center; } .pie-legal p { margin: 0; line-height: 1.6; } .pie-legal ul { display: flex; flex-direction: column; gap: 6px; text-align: right; } .pie .pie-legal .logo { width: 112px; height: 34px; margin: 0; }
+
+/* --- buscador de la portada: en su propia banda, sin pisar la foto ni la sección que sigue --- */
+.busca-banda { background: var(--morado); padding: 22px 0; position: relative; z-index: 5; } .busca-banda .buscador { margin-top: 0; } .busca-banda .buscador form { box-shadow: none; }
+@media (min-width: 901px) { .hero.rota .r-cont { padding-bottom: 36px; } }

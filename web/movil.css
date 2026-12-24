@@ -30,7 +30,7 @@
   .meses, .chips.desliza { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
 
   /* ---------- 3 · inicio ---------- */
-  .hero .r-cont { padding-top: 22px; padding-bottom: 66px; gap: 16px; }
+  .hero .r-cont { padding-top: 22px; padding-bottom: 24px; gap: 16px; }
   .hero .r-pildoras { margin-bottom: 12px; gap: 6px; }
   .r-pildoras span { padding: 4px 9px; }
   .r-texto .titulo-k { font-size: clamp(42px, 12.4vw, 76px); }
@@ -243,3 +243,4 @@
   .r-texto .titulo-k, .pagina h1 { text-wrap: balance; }
 }
 @media (max-width: 900px) { .gc-casa .gc-pila { height: 350px; } .gc-casa .gc-pila .gc { top: 52%; } .gc-casa .gc-pila.abierta .gc { top: 62%; } .gc-pila.abierta .gc:nth-child(1) { transform: translate(-13%, -46%) rotate(-9deg); } .gc-pila.abierta .gc:nth-child(2) { transform: translate(13%, -40%) rotate(8deg); } .gc-pila.abierta .gc:nth-child(3) { transform: translate(-1%, -42%) rotate(-2deg); } }
+@media (max-width: 900px) { .busca-banda { padding: 16px 0; } }

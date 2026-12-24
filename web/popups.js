@@ -1,6 +1,6 @@
 /* Pop-ups: la campaña al entrar y «¿Ya te vas?» para dejar el mail.
    - Campaña: una vez por visita, a los 2,5 s. Se cambia en CAMPANA (o se apaga con null).
-   - Salida: al cerrar la campaña con la cruz, o en compu cuando el mouse se va por arriba. Una vez por visita; nunca más si ya dejó el mail.
+   - Salida: solo cuando parece que se va. En compu, el mouse sale por arriba; en el celular, vuelve para arriba de golpe. Nunca antes de 30 s en la web (45 en el celular) ni de 20 s desde que se cerró la campaña. Una vez por visita; nunca más si ya dejó el mail.
    Nunca en el carrito ni en la compra. Para mirarlos cuando quieras: ?pop=campana y ?pop=salida. */
 window.POPUPS = h => {
 const { P, ic, esc, ars, imagen, FOTOS, desde, proxima, filtrar } = h;
@@ -15,18 +15,18 @@ function abrir(clase, titulo, html, alCerrar) {
   const d = document.createElement('dialog'); d.className = 'pop ' + clase; d.setAttribute('aria-labelledby', titulo); d.tabIndex = -1; d.autofocus = true; d.innerHTML = html;
   const antes = document.body.style.overflow; document.body.append(d); d.showModal(); d.focus({ preventScroll: true }); document.body.style.overflow = 'hidden';
   const irse = () => d.close(); addEventListener('hashchange', irse);
-  let como = '';
-  d.addEventListener('click', e => { if (e.target.closest('[data-x]')) { como = 'cruz'; d.close(); } else if (e.target === d || e.target.closest('[data-no], a')) d.close(); });
-  d.addEventListener('close', () => { removeEventListener('hashchange', irse); document.body.style.overflow = antes; d.remove(); alCerrar?.(como); });
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x], [data-no], a')) d.close(); });
+  d.addEventListener('close', () => { removeEventListener('hashchange', irse); document.body.style.overflow = antes; d.remove(); alCerrar?.(); });
   return d;
 }
+let cerrada = 0;
 function campana() {
   const ps = filtrar({ cat: CAMPANA.cat }), min = Math.min(...ps.filter(proxima).map(p => desde(p).ars || Infinity)); if (!ps.length) return;
   marca('dt_campana', '1');
   abrir('pop-camp', 'pop-t1', `${cruz}<div class="pc-foto">${imagen((FOTOS[CAMPANA.foto[0]] || [])[CAMPANA.foto[1]], '(max-width:900px) 100vw, 860px', true)}</div>
     <h2 class="titulo-k" id="pop-t1">${CAMPANA.cat.split(' ').map(x => `<span>${esc(x)}</span>`).join(' ')}</h2>
     <div class="pc-pie"><p><b>${ps.length} viajes para elegir.</b> ${isFinite(min) ? `Desde ${ars(min)} por persona.` : ''}</p><a class="boton blanco" href="${url}">Ver los viajes ${ic('flecha', 'ch')}</a></div>`,
-  como => { if (como === 'cruz') setTimeout(salida, 350); });
+  () => { cerrada = Date.now(); });
 }
 function salida(forzar) {
   if (!forzar && (marca('dt_salida') || suscripto() || !libre())) return; marca('dt_salida', '1');
@@ -44,8 +44,10 @@ function arrancar() {
   const pedido = new URLSearchParams(location.search).get('pop');
   if (pedido === 'campana' && CAMPANA) return campana(); if (pedido === 'salida') return salida(true);
   if (CAMPANA && !marca('dt_campana')) { let n = 0; const t = setInterval(() => { if (++n > 40 || marca('dt_campana')) return clearInterval(t); if (n > 4 && libre() && !document.hidden) { clearInterval(t); campana(); } }, 500); }
-  const desdeCuando = Date.now();
-  if (matchMedia('(hover: hover)').matches) document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - desdeCuando > 8000) salida(); });
+  const llego = Date.now(), listo = seg => Date.now() - llego > seg * 1000 && Date.now() - cerrada > 20000;
+  if (matchMedia('(hover: hover)').matches) return document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0 && listo(30)) salida(); });
+  let y = scrollY, t = Date.now(); // celular: sube más de una pantalla y media en menos de un segundo
+  addEventListener('scroll', () => { const n = Date.now(); if (scrollY > y || n - t > 900) { y = scrollY; t = n; } else if (y - scrollY > innerHeight * 1.5 && listo(45)) { y = scrollY; salida(); } }, { passive: true });
 }
 return { arrancar, suscripto };
 };
