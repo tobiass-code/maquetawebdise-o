@@ -91,7 +91,8 @@ const SERVICIO = [['desayuno', '^(desayuno|\\d* ?desayunos)'], ['todoinc', '^(al
   ['vuelo', '^(vuelos?|aereos?|pasajes? aereos?|tickets? aereos?)'], ['traslado', '^(traslados?|transporte|transfer|bus|autobus|recorrido en (bus|autocar))'], ['hotel', '^([\\d ]*(noches?|dias)( de)? (de )?(solo )?(alojamiento|hotel)|alojamiento|hotel|hospedaje)'], ['comida', '^([\\d ]*(comidas?|almuerzos?|cenas?)|media pension|pension completa|regimen)'], ['guia', '^(guias?|coordinador|acompanante|acompanamiento)'], ['experiencias', '^(entradas?|ticket|acceso)'], ['excursion', '^(excursion|tour|visitas?|city tour|paseo|safari|snorkel|mirador|le incluimos una visita)'], ['impuesto', '^(iva|impuestos?|tasas?|gastos|propinas?)']].map(([k, r]) => [k, new RegExp(r)]);
 window.PAISAJES = DIBUJOS;
 /* devuelve el ícono del servicio, o '' si el texto no habla de uno */
-window.icServicio = (t, cls = '') => { const x = plano(t).replace(/^[^a-z0-9]+/, ''), r = SERVICIO.find(([, e]) => e.test(x)); return r ? icp(r[0], cls) : ''; };
+window.nomServicio = t => { const x = plano(t).replace(/^[^a-z0-9]+/, ''); return (SERVICIO.find(([, e]) => e.test(x)) || [''])[0]; };
+window.icServicio = (t, cls = '') => { const n = nomServicio(t); return n ? icp(n, cls) : ''; };
 window.icp = (n, cls = '') => `<svg class="icp ${cls}" viewBox="0 0 32 32" aria-hidden="true">${DIBUJOS[n] || DIBUJOS.todos}</svg>`;
 window.icLugar = (t, region, cls = '') => { const x = plano(t); return icp((LUGAR.find(([, e]) => e.test(x)) || [])[0] || REGION[t] || REGION[region] || 'todos', cls); };
 })();
