@@ -106,3 +106,8 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 12. ¿El precio incluye todos los impuestos y percepciones (`has_tax`, `uses_dolar_mep`)?
 13. ¿ViajeFlex (`viajeflex_options`) se vende en la compra online? La maqueta no lo ofrece.
 14. ¿Hay ambiente de prueba y qué dominios se van a autorizar?
+
+## PDF de los viajes y acceso del equipo
+- `web/pdf.js` arma el PDF en el navegador (jsPDF en `web/lib/`, tipografías en `web/fuentes/pdf/`): del paquete, de una salida, o de varias salidas desde `#/equipo`.
+- El acceso a `#/equipo` es **ficticio** (usuario y clave a la vista en el código). No protege nada: solo muestra datos que ya son públicos. Antes de sumar algo interno (costos, comisiones, cupos) hace falta un login de verdad, con la sesión validada en el servidor.
+- `POST /sesion` | usuario y clave del equipo | cookie de sesión `HttpOnly`. `GET /equipo/salidas` | con sesión | salidas con lo que el equipo necesite ver.

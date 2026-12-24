@@ -43,6 +43,7 @@ window.ICONOS = {
   diario: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7 8.5h7M7 12h3v3.5H7zM12.5 12H14M12.5 15.5H14"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
   menos: '<path d="M5 12h14"/>',
+  bajar: '<path d="M12 4v11M7.5 10.500 12 15l4.500-4.500M5 19.500h14"/>',
   basura: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
 };
 window.ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${window.ICONOS[n] || ''}</svg>`;

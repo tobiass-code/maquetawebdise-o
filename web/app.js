@@ -99,9 +99,13 @@ function foto(p, extra = '', marcas = true, pie = '', titulo = '', tam) {
     ${marcas ? `<div class="marcas">${avisos(p).slice(0, 2).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}</div>` : ''}
     <span class="nombre" aria-hidden="true">${esc(nombre)}${pie}</span></div>`;
 }
-function galeria(p) {
+function fotosDe(p) {
   const ls = [lugarFoto(p), ...p.destinos.filter(d => d !== lugarFoto(p) && FOTOS[d] && !p.ciudades_salida.includes(d))]; const fs = [];
   for (let v = 0; v < 5 && fs.length < 5; v++) for (const l of ls) { const f = (FOTOS[l] || [])[(v + (l === ls[0] ? TURNO[p.id] : 0)) % (FOTOS[l] || [1]).length]; if (f && fs.length < 5 && !fs.some(x => x.f.u === f.u)) fs.push({ l, f }); }
+  return fs;
+}
+function galeria(p) {
+  const fs = fotosDe(p);
   if (!fs.length) return `<div class="galeria n1">${foto(p, '', false)}</div>`;
   const n = fs.length >= 5 ? 5 : fs.length >= 3 ? 3 : 1;
   return `<div class="galeria n${n}">${fs.slice(0, n).map(({ l, f }, i) => `<div class="foto con-foto ${claseRegion(p)}">${imagen(f, i ? '(max-width:900px) 91vw, 25vw' : '(max-width:900px) 100vw, 50vw', !i)}<span class="nombre" aria-hidden="true">${esc(l)}</span></div>`).join('')}</div><p class="credito">Fotos: ${[...new Set(fs.slice(0, n).map(x => x.f.a).filter(Boolean))].map(esc).join(', ')}</p>`;
@@ -205,13 +209,13 @@ function pintarPie() {
     <div class="pie-der"><a class="pie-tel" href="tel:08102202222">0810 220 2222</a><p>Lunes a viernes de 9 a 20<br>Sábados de 9 a 18</p><a href="mailto:info@deturista.com">info@deturista.com</a>
       <h3><a href="#/sucursales">Sucursales ${ic('flecha', 'ch')}</a></h3><ul>${SU.LISTA.map(x => li(SU.enMapa(x), esc(x.n), `${fuera} aria-label="${esc(x.n)}, ver en Google Maps"`)).join('')}</ul></div>
   </div>
-  <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}</ul></div></div>`;
+  <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}${li('#/equipo', 'Acceso del equipo')}</ul></div></div>`;
   document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
-const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL); const { tarjeta, fila } = V;
+const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -295,7 +299,6 @@ function home() {
     { foto: f0('Punta Cana', 1), video: 'caribe', corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
     { foto: f0('Estambul', 1), video: 'grupales', corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
     { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
-    { foto: f0('El Calafate', 1), corto: 'Detupaper', pildoras: ['La revista'], titulo: 'El glaciar que se rompe solo', texto: 'Cosas para saber antes de ir. Empezá por el Perito Moreno.', cta: 'Leer la nota', href: '#/revista/perito-moreno' },
   ];
   const html = `
   ${V.portada(slides, buscadorHTML())}
@@ -425,18 +428,24 @@ function listado(q) {
 }
 
 /* quién acompaña: las líneas del paquete tal cual, sin sumar nada. Si no lo dice, el bloque no sale */
-function quienAcompana(p) {
-  if (!esGrupal(p)) return ''; const d = p.descripcion || {}; const L = k => (d[k] || []).filter(x => typeof x === 'string' && !/propina|NOCHES|personal del crucero|embarcadero/i.test(x));
+function acompanan(p) {
+  if (!esGrupal(p)) return []; const d = p.descripcion || {}; const L = k => (d[k] || []).filter(x => typeof x === 'string' && !/propina|NOCHES|personal del crucero|embarcadero/i.test(x));
   const uno = (ks, e) => { for (const k of ks) { const x = L(k).find(t => e.test(t)); if (x) return x; } };
   const no = uno(['importante', 'intro'], /no (incluye acompañante|ser[aá] acompañada)/i);
   const quien = no || uno(['incluye'], /coordinador|^acompañante|acompañamiento desde/i) || uno(['importante', 'intro'], /(coordinador|acompañante).*desde buenos aires/i);
   const minimo = no ? '' : quien && /m[ií]nimo/i.test(quien) ? '' : uno(['importante', 'intro'], /acompañad.*m[ií]nimo|m[ií]nimo.*acompañada/i) || (quien && uno(['importante'], /salida garantizada.*m[ií]nimo/i));
   const lider = !quien && !minimo && JSON.stringify(d.itinerario || '').match(/Encuentro en [^.]*?Tour Leader[^.]*?regreso a Argentina/)?.[0];
   const guia = uno(['incluye'], /^(gu[ií]a (?!virtual)|bus con gu[ií]a|recorrido en (bus|autocar).*gu[ií]a|traslados, visitas.*gu[ií]a|autocar.*gu[ií]a|transporte.*gu[ií]a|visitas y excursiones.*gu[ií]a|entradas, visitas.*gu[ií]a|gu[ií]as locales)/i);
-  const ls = [...new Set([quien, minimo, lider, guia].filter(Boolean))].map(x => x.replace(/^[^\wÁÉÍÓÚ¿¡(]+|^\(\*\)\s*/gu, ''));
+  return [...new Set([quien, minimo, lider, guia].filter(Boolean))].map(x => x.replace(/^[^\wÁÉÍÓÚ¿¡(]+|^\(\*\)\s*/gu, ''));
+}
+function quienAcompana(p) {
+  const ls = acompanan(p);
   return ls.length ? `<section class="bloque" id="acompana"><h2>Quién te acompaña</h2><ul class="lista-ic info">${ls.map(x => `<li>${ic('grupo')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '';
 }
 
+/* las descripciones de hotel vienen cortadas a un largo fijo: se deja hasta la última frase completa */
+const frases = t => { t = String(t || '').trim(); if (!t || /[.!?…)»"]$/.test(t)) return t; const i = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! ')); return i > 40 ? t.slice(0, i + 1) : t + '…'; };
+const introDe = p => (p.descripcion?.intro || []).filter(l => !/^(Tarifa|💵|🏨|Visitando)/i.test(l) && !/_-|:\s*$/.test(l) && l.length > 30 && l !== l.toUpperCase() && !/D[ÍI]AS\s*\/\s*\d+\s*NOCHES/i.test(l));
 function ficha(id, q) {
   const p = porId[id]; if (!p) return noEncontrada(true);
   const sal = salidasVigentes(p); const d = p.descripcion || {};
@@ -448,7 +457,7 @@ function ficha(id, q) {
   if (sActual()) estado.mes = mesDe(sActual().fecha); else estado.mes = meses[0];
   const minGlobal = Math.min(...sal.map(s => (precioSalida(s) || {}).ars || Infinity));
   const servicios = [['avion', 'Vuelos', p.vuelo], ['cama', 'Alojamiento', p.incluye_hotel], ['auto', 'Traslados', p.incluye_traslado], ['mapa', 'Excursiones', p.incluye_excursiones], ['escudo', 'Asistencia al viajero', p.incluye_asistencia]];
-  const intro = (d.intro || []).filter(l => !/^(Tarifa|💵|🏨|Visitando)/i.test(l) && !/_-|:\s*$/.test(l) && l.length > 30 && l !== l.toUpperCase() && !/D[ÍI]AS\s*\/\s*\d+\s*NOCHES/i.test(l));
+  const intro = introDe(p);
   const conLinks = t => esc(t).replace(/(https?:\/\/|www\.)[^\s<]*[^\s<.,;:)]/g, u => `<a class="enlace" target="_blank" rel="noopener" href="${u.startsWith('http') ? u : 'https://' + u}">${u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`);
   const lista = (arr, icono, cls) => `<ul class="lista-ic ${cls}">${arr.map(x => /:\s*$/.test(x) ? `<li class="subt">${esc(x.replace(/^[^\wÁÉÍÓÚ¿¡(]+/, ''))}</li>` : `<li>${ic(icono)}<span>${conLinks(x.replace(/^[💰📌💳🧳💵👉]+\s*/u, ''))}</span></li>`).join('')}</ul>`;
 
@@ -461,6 +470,7 @@ function ficha(id, q) {
       <h1 class="${p.titulo.length > 45 ? 'largo' : ''}">${esc(p.titulo)}</h1>
       <p class="sub">${esc(p.subtitulo)}</p>
       <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}<span>${ic('pin')}${esc(ruta(p))}</span><span>${ic('avion')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
+      <button class="boton borde chico b-pdf" data-pdf="paquete">${ic('bajar', 'ch')}<span>Descargar PDF</span></button>
     </div>
   </div>
   <div class="anclas"><div class="envase"><nav aria-label="Secciones del paquete">${[['resumen', 'Resumen'], ['salidas', 'Fechas y precios'], ['incluye', 'Qué incluye'], d.pagos ? ['pagos', 'Cómo se paga'] : null, VJ.conMapa(p) ? ['recorrido', 'Mapa'] : null, d.itinerario ? ['itinerario', 'Itinerario'] : null, ['hoteles', 'Hoteles'], ['vuelos', 'Vuelos'], ['info', 'Info importante']].filter(Boolean).map(([a, t]) => `<a href="#/paquete/${p.id}" data-ancla="${a}">${t}</a>`).join('')}</nav></div></div>
@@ -471,7 +481,7 @@ function ficha(id, q) {
         ${intro.length ? `<div class="chico suave" style="margin-top:16px">${intro.slice(0, 3).map(l => `<p style="margin:6px 0">${esc(l)}</p>`).join('')}</div>` : ''}
       </section>
       ${quienAcompana(p)}
-      <section class="bloque" id="salidas"><h2>Fechas y precios</h2><div id="cal"></div></section>
+      <section class="bloque" id="salidas"><h2>Fechas y precios</h2><div id="cal"></div>${sal.length ? `<div class="pdf-salida"><p id="pdf-que"></p><button class="boton borde chico" data-pdf="salida">${ic('bajar', 'ch')}<span>PDF de esta salida</span></button></div>` : ''}</section>
       <section class="bloque" id="incluye"><h2>Qué incluye</h2><div class="dos-col">
         <div><h3 style="margin-bottom:12px">Incluye</h3>${lista(d.incluye || ['Consultá con un asesor el detalle de servicios.'], 'check', 'si')}</div>
         <div><h3 style="margin-bottom:12px">No incluye</h3>${lista(d.no_incluye || ['Lo que no figure en «Incluye».'], 'cruz', 'no')}</div>
@@ -510,7 +520,7 @@ function ficha(id, q) {
     const ops = s.opciones;
     el.innerHTML = `${ops.length > 1 ? `<p class="chico suave" style="margin:0 0 10px">Esta salida tiene ${ops.length} opciones de hotel. Elegí la que más te guste:</p><div class="opciones-hotel">${ops.map((o, i) => `<button class="chip ${i === estado.opcion ? 'activo' : ''}" data-op="${i}">Opción ${i + 1} · ${o.montos.DOUBLE ? ars(o.montos.DOUBLE.ars) : ''}</button>`).join('')}</div>` : ''}
       ${d.hoteles ? `<p class="chico suave" style="margin:0 0 10px">Hoteles previstos o similares:</p><ul class="lista-ic info" style="margin-bottom:16px">${d.hoteles.map(h => { const [c, ...r] = h.split(':'); return `<li>${ic('cama')}<span><b>${esc(c)}</b>${r.length ? ': ' + esc(r.join(':')) : ''}</span></li>`; }).join('')}</ul>` : ''}
-      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="h-noches">${h.noches ? `${h.noches}<small>${h.noches === 1 ? 'noche' : 'noches'}</small>` : ic('cama', 'g')}</div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${esc(h.regimen)}</span>` : ''}${h.destino ? `<span>${ic('pin')}${esc(h.destino)}</span>` : ''}</div>${h.texto ? `<p>${esc(h.texto)}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
+      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="h-noches">${h.noches ? `${h.noches}<small>${h.noches === 1 ? 'noche' : 'noches'}</small>` : ic('cama', 'g')}</div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${esc(h.regimen)}</span>` : ''}${h.destino ? `<span>${ic('pin')}${esc(h.destino)}</span>` : ''}</div>${h.texto ? `<p>${esc(frases(h.texto))}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
     el.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { estado.opcion = +b.dataset.op; todo(); });
   };
   const pintarVue = () => {
@@ -570,7 +580,8 @@ function ficha(id, q) {
   };
   const abrirCaja = si => { const a = document.getElementById('caja').closest('aside'); a.classList.toggle('abierta', si); MOV.caja?.(a, si); if (si) { a.setAttribute('role', 'dialog'); a.setAttribute('aria-modal', 'true'); window._cerrarCaja = () => abrirCaja(false); } else { a.removeAttribute('role'); a.removeAttribute('aria-modal'); window._cerrarCaja = null; document.querySelector('#barra [data-elegir]')?.focus(); } document.body.style.overflow = si ? 'hidden' : ''; if (si) a.querySelector('select')?.focus(); };
   document.getElementById('caja').closest('aside').addEventListener('click', e => { if (e.target.tagName === 'ASIDE') abrirCaja(false); });
-  const todo = () => { pintarCal(); pintarHot(); pintarVue(); pintarCaja(); };
+  $app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => b.dataset.pdf === 'salida' ? PDF.deSalida(b, p, sActual()) : PDF.dePaquete(b, p));
+  const todo = () => { if (sActual()) document.getElementById('pdf-que').innerHTML = `<b>Salida del ${fechaLarga(sActual().fecha)}</b> con sus vuelos, hoteles y precios.`; pintarCal(); pintarHot(); pintarVue(); pintarCaja(); };
   todo(); VJ.activarMapa($app, p); VJ.activarDias($app);
   $app.querySelectorAll('[data-ancla]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const sec = document.getElementById(a.dataset.ancla); if (sec.matches('details')) sec.open = true; sec.scrollIntoView({ behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); sec.tabIndex = -1; sec.focus({ preventScroll: true }); }));
   const secs = [...$app.querySelectorAll('.bloque[id]')];
@@ -809,11 +820,12 @@ function aviso(t) { const d = document.createElement('div'); d.className = 'toas
 
 /* el paisaje del pie acompaña a lo que se está mirando */
 let vuelta = Math.floor(Math.random() * SILUETAS.claves.length);
-function paisajePie(partes, q) {
+function paisajeDe(partes, q) {
   const p = partes[0] === 'paquete' && porId[+partes[1]]; const t = quitarTildes(p ? p.titulo + ' ' + p.destinos.join(' ') : partes[0] === 'buscar' ? (q.q || '') : partes[1] || ''); const reg = p ? p.region : q.region;
   const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', 'Sudamérica': 'rio', Argentina: 'patagonia', 'Norteamérica': 'ciudad', Experiencias: 'ciudad' }[reg];
-  SILUETAS.poner(k || SILUETAS.claves[vuelta++ % SILUETAS.claves.length]);
+  return k;
 }
+const paisajePie = (partes, q) => SILUETAS.poner(paisajeDe(partes, q) || SILUETAS.claves[vuelta++ % SILUETAS.claves.length]);
 
 /* ---------- router ---------- */
 const TITULO = document.title; // el del inicio, el de index.html
@@ -844,13 +856,14 @@ function router() {
   else if (partes[0] === 'sucursales') SU.pagina($app);
   else if (partes[0] === 'contacto') contacto(q);
   else if (partes[0] === 'mundo') GL.pagina($app);
+  else if (partes[0] === 'equipo') PDF.pagina($app);
   else if (partes[0] === 'giftcards' || (partes[0] === 'ayuda' && partes[1] === 'giftcards')) GC.pagina($app);
   else if (partes[0] === 'quienes-somos' || (partes[0] === 'ayuda' && partes[1] === 'quienes-somos')) EQ.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
+  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });

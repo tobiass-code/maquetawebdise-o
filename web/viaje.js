@@ -105,5 +105,22 @@ function activarDias(raiz) {
     const t = e.target.closest('.d-todos'); if (t) { s.querySelector('.dias').classList.remove('corto'); const n = s.querySelector('.resto'); t.remove(); n.tabIndex = -1; n.focus({ preventScroll: true }); if (!quieto()) s.querySelectorAll('.resto').forEach((x, i) => x.animate({ opacity: [0, 1] }, { duration: 420, delay: Math.min(i, 5) * 70, fill: 'backwards' })); }
   });
 }
-return { conMapa, mapaHTML, activarMapa, diasHTML, activarDias };
+/* el mismo mapa, quieto, para el PDF */
+async function lienzo(p, w, hh) {
+  try { await traerTierra(); await document.fonts.load('600 30px Poppins'); } catch { return null; } const r = paradas(p), ps = r.ps.map(q => ({ ...q, x: q.lo, y: merc(q.la) })), c = Object.assign(document.createElement('canvas'), { width: w, height: hh }), x = c.getContext('2d');
+  const xs = ps.map(q => q.x), ys = ps.map(q => q.y), a = Math.min(...xs), b = Math.max(...xs), u = Math.min(...ys), d = Math.max(...ys), k = Math.min(w * .7 / Math.max(b - a, 4.5), hh * .68 / Math.max(d - u, 2.2)), px = ([X, Y]) => [(X - (a + b) / 2) * k + w / 2, (Y - (u + d) / 2) * k + hh / 2];
+  x.fillStyle = '#E3EEF0'; x.fillRect(0, 0, w, hh); x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 3;
+  for (const pais of armar()) { const es = ps.some(q => [[0, 0], [0, .25], [0, -.25], [.25, 0], [-.25, 0]].some(([ex, ey]) => pais.some(f => q.lo + ex >= f.caja[0] && q.lo + ex <= f.caja[2] && q.la + ey >= f.caja[1] && q.la + ey <= f.caja[3] && dentro(q.lo + ex, q.la + ey, f.r)))); x.beginPath();
+    for (const f of pais) { const [i, t] = px([f.caja[0], merc(Math.min(84, f.caja[3]))]), [e, v] = px([f.caja[2], merc(Math.max(-84, f.caja[1]))]); if (e < 0 || i > w || Math.max(t, v) < 0 || Math.min(t, v) > hh) continue; f.r.forEach(([X, Y], n) => x[n ? 'lineTo' : 'moveTo'](...px([X, merc(Math.max(-84, Math.min(84, Y)))]))); x.closePath(); }
+    x.fillStyle = es ? COLOR[p.region] : '#C3D3D3'; x.fill(); x.stroke(); }
+  if (r.linea) { x.beginPath(); for (let i = 1; i < ps.length; i++) { const [x1, y1] = px([ps[i - 1].x, ps[i - 1].y]), [x2, y2] = px([ps[i].x, ps[i].y]), l = Math.hypot(x2 - x1, y2 - y1), g = Math.min(l * .16, 110) * (x2 >= x1 ? 1 : -1); if (l) { x.moveTo(x1, y1); x.quadraticCurveTo((x1 + x2) / 2 + (y2 - y1) / l * g, (y1 + y2) / 2 - (x2 - x1) / l * g, x2, y2); } } x.strokeStyle = '#1D1626'; x.lineWidth = 6; x.stroke(); }
+  const fijas = []; ps.forEach(q => { if (!q.paso && !fijas.some(z => z.l === q.l)) fijas.push(q); }); const cajas = []; const choca = (q, z) => q[0] < z[2] && q[2] > z[0] && q[1] < z[3] && q[3] > z[1];
+  x.textBaseline = 'middle'; const pines = fijas.map(q => { const [X, Y] = px([q.x, q.y]), n = r.linea ? q.todos.join('·') : ''; x.font = '600 28px Poppins'; const an = Math.max(48, x.measureText(n).width + 28); return { q, X, Y, n, an }; });
+  for (let v = 0; v < 8; v++) for (const m of pines) for (const o of pines) if (m !== o) { const f = (m.an + o.an) / 2 + 3, dx = o.X - m.X || .1, dy = o.Y - m.Y, l = Math.hypot(dx, dy); if (l < f) { const e = (f - l) / 2 / l; m.X -= dx * e; m.Y -= dy * e; o.X += dx * e; o.Y += dy * e; } }
+  pines.forEach(m => cajas.push([m.X - m.an / 2, m.Y - 24, m.X + m.an / 2, m.Y + 24]));
+  for (const m of pines) { x.fillStyle = '#1D1626'; x.beginPath(); x.roundRect(m.X - m.an / 2, m.Y - 24, m.an, 48, 24); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '600 28px Poppins'; if (m.n) x.fillText(m.n, m.X, m.Y + 2); else { x.beginPath(); x.arc(m.X, m.Y, 8, 0, 7); x.fill(); }
+    const t = nombre(m.q.l); x.font = '600 32px Poppins'; const tw = x.measureText(t).width; const sitio = [[m.X + m.an / 2 + 10, m.Y], [m.X - m.an / 2 - 10 - tw, m.Y], [m.X - tw / 2, m.Y + 46], [m.X - tw / 2, m.Y - 46]].map(([i, y]) => [i, y - 20, i + tw, y + 20]).find(z => z[0] > 8 && z[2] < w - 8 && z[1] > 4 && z[3] < hh - 4 && !cajas.some(o => choca(z, o))); if (!sitio) continue; cajas.push(sitio); x.textAlign = 'left'; x.lineWidth = 9; x.strokeStyle = '#fff'; x.strokeText(t, sitio[0], sitio[1] + 22); x.fillStyle = '#1D1626'; x.fillText(t, sitio[0], sitio[1] + 22); }
+  return c;
+}
+return { lienzo, limpio, conMapa, mapaHTML, activarMapa, diasHTML, activarDias };
 };
