@@ -30,7 +30,7 @@ Número de WhatsApp, cupones, pago con Mercado Pago, legales. Qué necesita del 
 - `viaje.js`, `mapa.js`, `recorridos.js`: mapa del recorrido y día por día. `scripts/lugares.json` tiene las coordenadas y `scripts/mapa.py` arma los datos.
 - `animaciones.js` / `animaciones.css`: movimientos (`window.MOV`); con «reducir movimiento» no hay ninguno.
 - `revista.js` / `revista.css`: **Detupaper** (`#/revista`). Portada de diario digital: una nota principal, dos al costado y tres abajo; cada una se abre a pantalla completa (`body.leyendo`) y se cierra con el botón o Escape. Titulares en Knockout, cuerpo en Poppins, fotos reales. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
-- `newsletter.js`: los viajes del último newsletter (`#/revista/newsletter`). **Se cambia una vez por semana y es el único archivo que hay que tocar**; las instrucciones están arriba de todo.
+- `newsletter.js` y `newsletter/`: el último mail enviado, tal cual (`#/revista/newsletter`). **Una vez por semana** se guarda el HTML nuevo como `newsletter/AAAA-MM-DD.html` y se cambian la fecha y la frase en `newsletter.js`. Las imágenes siguen alojadas donde las puso el envío: si se borran de ahí, dejan de verse.
 
 - `siluetas.js`: paisajes del borde del pie y de las giftcards. `giftcards.js`: `#/giftcards`, basada en la Detugift actual; cada monto tiene su tarjeta (tabla `DISENOS`) y un monto libre usa la del escalón que alcanza (montos y cotización publicados el 23/12/2026; no cobra).
 - `ustedes.js`: álbum 3D de pasajeros (`#/revista/ustedes`) y reseñas (`#/revista/resenas`). Todo lo que muestran es ejemplo y está marcado así hasta tener material real.

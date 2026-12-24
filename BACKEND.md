@@ -121,7 +121,7 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 - La recomendación usa la ciudad con salidas publicadas más cercana en línea recta, no por ruta.
 
 ## Newsletter de la semana
-Hoy se carga a mano en `web/newsletter.js`. En la web real tiene que entrar solo:
+Hoy se guarda a mano el HTML del envío en `web/newsletter/` y se cambia la fecha en `web/newsletter.js`. En la web real tiene que entrar solo:
 - Cuando se aprueba el envío, el Hub avisa a la web (`POST /newsletters`, con clave de servidor a servidor) con `fecha`, `asunto`, los viajes (`id`, título, destacado, cuotas) y el HTML del mail.
 - `GET /newsletters/ultimo` alimenta la tira de Detupaper; `GET /newsletters/{fecha}` guarda cada envío en su propia dirección. Uno nuevo no pisa al anterior.
 - Los viajes se muestran con el diseño de la web, a partir de los datos. El HTML del mail está hecho para casillas de correo: sirve como «Ver el mail original», dentro de un `iframe` con `sandbox` y sin scripts, y sin los enlaces de seguimiento ni de baja de quien lo recibió.

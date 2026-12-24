@@ -887,7 +887,7 @@ function router() {
   else if (partes[0] === 'quienes-somos' || (partes[0] === 'ayuda' && partes[1] === 'quienes-somos')) EQ.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
-  else if (partes[0] === 'revista' && partes[1] === 'newsletter') $app.innerHTML = RV.newsletter();
+  else if (partes[0] === 'revista' && partes[1] === 'newsletter') { $app.innerHTML = RV.newsletter(); RV.activarNews(); }
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
   const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];

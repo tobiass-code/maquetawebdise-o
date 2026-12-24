@@ -121,10 +121,21 @@ const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}"
 
 /* el último newsletter: los datos están en newsletter.js, que se cambia una vez por semana */
 const NL = window.NEWSLETTER, CORTA = NL.fecha.split('-').slice(1).reverse().map(Number).join('/');
-const tiraNews = `<a class="nl-tira" href="#/revista/newsletter"><b>Newsletter ${CORTA}</b><p>Los ${NL.grupos.reduce((t, g) => t + g.viajes.length, 0)} viajes que mandamos por mail esta semana.</p><span>Ver el newsletter ${ic('flecha', 'ch')}</span></a>`;
-const viajeNews = v => { const p = porId[v.id], f = v.foto ? v.foto.u ? v.foto : (FOTOS[v.foto] || [])[0] : h.fotoDe(p);
-  return `<li><a class="nl-v" ${p ? `href="${h.urlP(p)}"` : `href="${v.link}" target="_blank" rel="noopener"`}>${im(f, '(max-width:900px) 112px, 210px')}<div><p class="ceja">${esc(v.tipo)}</p><h3>${esc(v.titulo)}</h3><p>${esc(v.destacado)}</p>${v.info ? `<p class="nl-d">${esc(v.info)}</p>` : ''}</div><p class="nl-p">${v.cuotas} cuotas de<b>${h.ars(v.cuota)}</b><span>${p ? 'Ver el viaje' : 'Ver en deturista.com'}</span></p></a></li>`; };
-const newsletter = () => `${cabezal('newsletter')}<div class="envase nl"><header class="nl-cab"><h1>El newsletter</h1><time datetime="${NL.fecha}">${CORTA}</time></header><p class="nl-sub">Cuotas en pesos publicadas en el envío del ${CORTA}. Pueden cambiar: el precio vigente es el que ves al abrir cada viaje.</p>${NL.grupos.map(g => `<section class="nl-g"><h2>${esc(g.titulo)}</h2><ul>${g.viajes.map(viajeNews).join('')}</ul></section>`).join('')}</div>`;
+const tiraNews = `<a class="nl-tira" href="#/revista/newsletter"><b>Newsletter ${CORTA}</b><p>${esc(NL.titulo)}.</p><span>Ver el newsletter ${ic('flecha', 'ch')}</span></a>`;
+const newsletter = () => `${cabezal('newsletter')}<div class="envase nl"><header class="nl-cab"><h1>El newsletter</h1><time datetime="${NL.fecha}">${CORTA}</time></header><p class="nl-sub">El mail del ${CORTA}, tal como salió. Las cuotas pueden cambiar: el precio vigente es el que ves al abrir cada viaje.</p><iframe class="nl-mail" src="newsletter/${NL.fecha}.html" title="Newsletter del ${CORTA}: ${esc(NL.titulo)}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe></div>`;
+/* el mail va en un marco aparte, sin permiso para ejecutar nada: acá se le ajustan el alto y los links */
+function activarNews() {
+  const m = document.querySelector('.nl-mail'); if (!m) return;
+  const alto = () => { const d = m.contentDocument; if (d && d.body) m.style.height = d.body.firstElementChild.nextElementSibling.offsetHeight + 'px'; };
+  const listo = () => { const d = m.contentDocument; if (!d || !d.querySelector('a')) return;
+    d.querySelectorAll('a[href]').forEach(a => { const u = new URL(a.href), p = porId[(u.pathname.match(/\/paquete\/(\d+)/) || [])[1]];
+      if (p) { a.href = location.pathname + h.urlP(p); a.target = '_top'; }
+      else if (/(^|\.)deturista\.com$/.test(u.hostname)) { [...u.searchParams.keys()].filter(k => k.startsWith('utm_')).forEach(k => u.searchParams.delete(k)); if (u.pathname === '/') { a.href = location.pathname + '#/'; a.target = '_top'; } else a.href = u.href; }
+      else if (/^(tel|mailto):$/.test(u.protocol)) a.target = '_top';
+      if (a.target === '_blank') a.rel = 'noopener'; });
+    alto(); new ResizeObserver(alto).observe(m); d.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', alto)); };
+  m.addEventListener('load', listo);
+}
 
 /* primero la nota de lo que la persona estuvo mirando; si no miró nada, el orden de siempre */
 const ORDEN = [2, 0, 3, 1, 4, 5].map(i => NOTAS[i]);
@@ -145,5 +156,5 @@ function pagina(id) {
 }
 const inicio = () => { const [c, a, d] = ordenadas(); return `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo"><span class="sr">Detupaper</span></h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-portada">${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(a, 'lado')}${nota(d, 'lado')}</div></div></div></section>`; };
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
-return { cabezal, newsletter, indice, pagina, inicio, deViaje, NOTAS, porNota };
+return { cabezal, newsletter, activarNews, indice, pagina, inicio, deViaje, NOTAS, porNota };
 };
