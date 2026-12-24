@@ -215,7 +215,7 @@ function pintarPie() {
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), SV = window.SERVICIOS(UTIL); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -287,7 +287,8 @@ let paxBuscado = 0;
 const urlP = p => `#/paquete/${p.id}${paxBuscado && paxBuscado !== 2 ? '?pax=' + paxBuscado : ''}`;
 
 /* ---------- pantallas ---------- */
-function home() {
+function home(q = {}) {
+  let que = q.que || 'paquetes'; // la pestaña del buscador: cambia todo lo que sigue
   const grupales = P.filter(p => p.categorias.includes('Salidas Grupales') && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9')).slice(0, 8);
   const arg = P.filter(p => p.region === 'Argentina' && proxima(p)).slice(0, 8);
   const pestH = REGIONES.filter(r => r !== 'Experiencias');
@@ -304,7 +305,7 @@ function home() {
   ];
   /* según lo que miró en este navegador: qué va primero, con qué región abre y qué viajes se le sugieren */
   const primeroGru = GUSTOS.grupales() && grupales.length, vistos = GUSTOS.vistos().map(i => porId[i]).filter(Boolean), sugeridos = parecidos(vistos);
-  const banda = `<div class="busca-banda"><div class="envase buscador" data-buscador>${SV.pestanas('paquetes')}<div class="b-hueco">${buscadorHTML()}</div></div></div>`;
+  const banda = '<div data-banda></div>'; // acá va el buscador: es siempre el mismo, no se redibuja al cambiar de pestaña
   const secGrupales = grupales.length ? `<section class="vitrina" id="grupales"><div class="v-fondo"></div>${primeroGru ? banda : ''}<div class="envase">
     <div class="cab-seccion"><div><p class="volanta">Con fecha de salida</p><h2 class="titulo-k">Salidas grupales</h2></div><a class="enlace" href="#/buscar?cat=Salidas%20Grupales">Ver las ${enCat('Salidas Grupales')} ${ic('flecha', 'ch')}</a></div>
     ${V.flujo('fl-grupales', grupales, 'foto')}
@@ -313,9 +314,7 @@ function home() {
     <div class="cab-seccion"><div><p class="volanta">Según lo que estuviste viendo</p><h2 class="titulo-k">Viajes parecidos</h2></div><button class="enlace" data-olvidar>Olvidar lo que miré</button></div>
     ${V.riel(sugeridos)}
   </div></section>` : '';
-  const html = `
-  ${V.portada(slides)}
-  ${primeroGru ? secGrupales + secParecidos : ''}
+  const paquetes = () => `${primeroGru ? secGrupales + secParecidos : ''}
 
   <section class="vitrina" id="precios"><div class="v-fondo"></div>${primeroGru ? '' : banda}<div class="envase">
     <div class="cab-seccion"><div><p class="volanta">De menor a mayor precio</p><h2 class="titulo-k">Paquetes por destino</h2></div>
@@ -335,7 +334,27 @@ function home() {
 
   ${V.experiencias()}
 
-  ${primeroGru ? '' : secGrupales}
+  ${primeroGru ? '' : secGrupales}`;
+  /* lo mismo para vuelos, hoteles o traslados */
+  const productos = t => { const T = PR.TXT[t], rs = PR.regiones(t), par = PR.parecidos(t, vistos), hay = par.length > 2, lista = hay ? par : PR.elegidos(t), a = PR.deRegion(t, 'Argentina').slice(0, 8);
+    return `<section class="vitrina" id="precios"><div class="v-fondo"></div>${banda}<div class="envase">
+    <div class="cab-seccion"><div><p class="volanta">${T.volanta}</p><h2 class="titulo-k">${T.donde}</h2></div>
+      <div class="chips desliza" role="group" aria-label="Región">${rs.map(r => `<button class="chip" aria-pressed="false" data-tab="${r}">${NOMBRE_REGION[r] || r}</button>`).join('')}</div></div>
+    <div id="car-reg"></div>
+    <p class="p-nota">${T.nota} <a class="enlace" href="#/${t}">${T.todos} ${ic('flecha', 'ch')}</a></p>
+  </div></section>
+  <section class="seccion" id="parecidos"><div class="envase">
+    <div class="cab-seccion"><div><p class="volanta">${hay ? 'Según lo que estuviste viendo' : T.porque}</p><h2 class="titulo-k">${hay ? T.par : T.rec}</h2></div>${hay ? '<button class="enlace" data-olvidar>Olvidar lo que miré</button>' : ''}</div>
+    ${V.riel(lista, PR.tarjeta)}
+  </div></section>
+  ${V.regiones(t, PR)}
+  <section class="seccion"><div class="envase">
+    <div class="cab-seccion"><div><p class="volanta">${T.argV}</p><h2 class="titulo-k">${T.arg}</h2></div></div>
+    ${V.riel(a, PR.tarjeta)}
+  </div></section>`; };
+  const html = `
+  ${V.portada(slides)}
+  <div id="segun"></div>
 
   ${GL.inicio()}
 
@@ -349,18 +368,35 @@ function home() {
 
   ${GC.inicio()}`;
   $app.innerHTML = html;
-  activarBuscador($app); SV.activarPortada($app, buscadorHTML, activarBuscador);
-  V.activarPortada($app); V.activarRegiones($app); GL.activar($app); GC.activarInicio($app);
-  V.activarFlujo(document.getElementById('fl-grupales'), grupales, $app.querySelector('#grupales .v-fondo'));
+  const segun = document.getElementById('segun'), caja = document.createElement('div'); caja.className = 'busca-banda';
+  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`;
   const pintarReg = r => {
-    const ps = P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
-    c.innerHTML = ps.length ? V.flujo('fl-precios', ps, 'blanca') : ''; V.activarFlujo(c.firstElementChild, ps, $app.querySelector('#precios .v-fondo'));
-    document.getElementById('ver-reg').href = '#/buscar?region=' + encodeURIComponent(r);
-    $app.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('activo', b.dataset.tab === r); b.setAttribute('aria-pressed', b.dataset.tab === r); });
+    const prod = que !== 'paquetes', ps = prod ? PR.deRegion(que, r).slice(0, 9) : P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
+    c.innerHTML = ps.length ? V.flujo('fl-precios', ps, 'blanca', prod ? PR.cinta : null) : ''; V.activarFlujo(c.firstElementChild, ps, segun.querySelector('#precios .v-fondo'));
+    const v = document.getElementById('ver-reg'); if (v) v.href = '#/buscar?region=' + encodeURIComponent(r);
+    segun.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('activo', b.dataset.tab === r); b.setAttribute('aria-pressed', b.dataset.tab === r); });
   };
-  $app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { GUSTOS.anotar(b.dataset.tab, 1); pintarReg(b.dataset.tab); }));
-  pintarReg(pestH.includes(GUSTOS.region()) ? GUSTOS.region() : pestH[0]); V.activarExperiencias($app); $app.querySelectorAll('.riel').forEach(V.activarRiel);
-  $app.querySelector('[data-olvidar]')?.addEventListener('click', () => { GUSTOS.olvidar(); router(); aviso('Listo, la web vuelve a verse como para todos.'); });
+  const pintar = () => {
+    const foco = caja.contains(document.activeElement) ? document.activeElement : null; segun.innerHTML = que === 'paquetes' ? paquetes() : productos(que); segun.querySelector('[data-banda]').replaceWith(caja); foco?.focus({ preventScroll: true });
+    V.activarRegiones(segun); segun.querySelectorAll('.riel').forEach(V.activarRiel);
+    if (que === 'paquetes') { V.activarFlujo(document.getElementById('fl-grupales'), grupales, segun.querySelector('#grupales .v-fondo')); V.activarExperiencias(segun); }
+    const rs = que === 'paquetes' ? pestH : PR.regiones(que); pintarReg(rs.includes(GUSTOS.region()) ? GUSTOS.region() : rs[0]);
+  };
+  pintar(); if (que === 'paquetes') activarBuscador(caja);
+  /* cambio de pestaña: lo de abajo se desenfoca, se va y vuelve con lo elegido. La dirección guarda la pestaña, para volver con «atrás» o compartirla */
+  let turno = 0;
+  SV.activarPortada(caja, buscadorHTML, activarBuscador, t => {
+    que = t; const n = ++turno; history.replaceState(history.state, '', t === 'paquetes' ? '#/' : '#/?que=' + t); segun.classList.add('cambia');
+    setTimeout(() => { if (n !== turno || !segun.isConnected) return; pintar(); void segun.offsetHeight; segun.classList.remove('cambia'); contar(t); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320);
+  });
+  const contar = t => { decir.textContent = t === 'paquetes' ? 'Mostrando paquetes' : 'Mostrando ' + PR.TXT[t].mas; }; const decir = document.createElement('p'); decir.className = 'solo-lector'; decir.setAttribute('role', 'status'); segun.after(decir);
+  segun.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'), v = e.target.closest('[data-ver-region]');
+    if (b) { GUSTOS.anotar(b.dataset.tab, 1); pintarReg(b.dataset.tab); }
+    else if (v) { pintarReg(v.dataset.verRegion); const s = segun.querySelector('#precios .cab-seccion'); s.querySelector(`[data-tab="${v.dataset.verRegion}"]`).focus({ preventScroll: true }); scrollTo({ top: s.getBoundingClientRect().top + scrollY - document.getElementById('encabezado').offsetHeight - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    else if (e.target.closest('[data-olvidar]')) { GUSTOS.olvidar(); router(); aviso('Listo, la web vuelve a verse como para todos.'); }
+  });
+  V.activarPortada($app); GL.activar($app); GC.activarInicio($app);
 }
 
 /* viajes parecidos a los que miró: suman el destino en común, la región, el tipo de viaje y un precio cercano. No repite los que ya vio */
@@ -853,7 +889,7 @@ const paisajePie = (partes, q) => SILUETAS.poner(paisajeDe(partes, q) || SILUETA
 const TITULO = document.title; // el del inicio, el de index.html
 /* la dirección la puede escribir cualquiera: lo que no tiene la forma esperada se ignora */
 function limpiarQ(q) {
-  const forma = { mes: /^\d{4}-(0[1-9]|1[0-2])$/, max: /^\d{1,12}$/, noches: /^\d{1,3}-\d{1,3}$/, pax: /^[1-8]$/, salida: /^\d+$/, paquete: /^\d+$/, ver: /^(incluye|pagos|info)$/ };
+  const forma = { mes: /^\d{4}-(0[1-9]|1[0-2])$/, max: /^\d{1,12}$/, noches: /^\d{1,3}-\d{1,3}$/, pax: /^[1-8]$/, que: /^(vuelos|hoteles|traslados)$/, salida: /^\d+$/, paquete: /^\d+$/, ver: /^(incluye|pagos|info)$/ };
   for (const k in forma) if (k in q && !forma[k].test(q[k])) delete q[k];
   if (q.region && !REGIONES.includes(q.region)) { q.q ||= q.region; delete q.region; }
   return q;
@@ -873,7 +909,7 @@ function router() {
     const p = partes[0] === 'paquete' && porId[+partes[1]], n = partes[0] === 'revista' && RV.porNota[partes[1]], gr = q.cat === 'Salidas Grupales';
     if (p) GUSTOS.anotar(p.region, 2, p.categorias.includes('Salidas Grupales') ? 1 : 0, p.id); else if (n) GUSTOS.anotar(n.region, 2); else if (partes[0] === 'buscar' && (q.region || gr)) GUSTOS.anotar(q.region, 3, gr ? 3 : 0);
   }
-  if (!partes.length) home();
+  if (!partes.length) home(q);
   else if (partes[0] === 'buscar') listado(q);
   else if (partes[0] === 'paquete') ficha(+partes[1], q);
   else if (/^(vuelos|hoteles|traslados)$/.test(partes[0])) SV.pagina($app, partes[0], q, tarjeta);

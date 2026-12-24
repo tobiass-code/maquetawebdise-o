@@ -143,16 +143,16 @@ function activarPortada(raiz) {
 
 /* ---------- 2 · cards en 3D ---------- */
 /* tipo «blanca»: card con ficha y precio. tipo «foto»: foto alta y el destino gigante por delante */
-function flujo(id, ps, tipo) {
+function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y traslados (productos.js)
   return `<div class="flujo ${tipo}" id="${id}" data-tipo="${tipo}" data-cambia aria-roledescription="carrusel">
-    <div class="fl-escena">${ps.map((p, i) => tipo === 'blanca'
+    <div class="fl-escena">${ps.map((p, i) => otra ? otra(p, i) : tipo === 'blanca'
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
     ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
-  const f = fotoDe(p); if (!fondo || !f) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
+  const f = p.f || fotoDe(p); if (!fondo || !f) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
 }
 /* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse sobre una card se frena y esa pasa al frente.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
@@ -210,7 +210,7 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
 }
 
 /* fila de cards con flechas a los costados; el lado donde sigue habiendo viajes termina en un difuminado */
-const riel = ps => `<div class="riel"><button class="redondo ri-f" data-riel="-1" aria-label="Ver los viajes anteriores">${ic('atras')}</button><div class="carrusel crece" data-cambia>${ps.map(tarjeta).join('')}</div><button class="redondo ri-f der" data-riel="1" aria-label="Ver más viajes">${ic('flecha')}</button></div>`;
+const riel = (ps, card = tarjeta) => `<div class="riel"><button class="redondo ri-f" data-riel="-1" aria-label="Ver los viajes anteriores">${ic('atras')}</button><div class="carrusel crece" data-cambia>${ps.map(x => card(x)).join('')}</div><button class="redondo ri-f der" data-riel="1" aria-label="Ver más viajes">${ic('flecha')}</button></div>`;
 function activarRiel(el) {
   const c = el.querySelector('.carrusel'), [a, b] = el.querySelectorAll('.ri-f'); activarCrece(c);
   const ver = () => { const antes = c.scrollLeft > 4, mas = c.scrollLeft < c.scrollWidth - c.clientWidth - 4; c.classList.toggle('hay-antes', antes); c.classList.toggle('hay-mas', mas); a.disabled = !antes; b.disabled = !mas; el.classList.toggle('sin-f', !antes && !mas); };
@@ -273,14 +273,14 @@ function seccion(q, ps) {
   return '';
 }
 const REG_HOME = REGIONES.filter(r => r !== 'Experiencias'); // Experiencias tiene su propio slide
-function regiones() {
-  const R = REG_HOME.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => !DE_PASO.includes(d)).sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
-  return `<section class="regiones" aria-roledescription="carrusel" aria-label="Viajes por región" style="--reg:${COLOR[R[0].r]}">
+function regiones(t, PR) { // con «t» (vuelos, hoteles o traslados) muestra las ciudades de ese producto
+  const R = t ? PR.regiones(t).map(r => ({ r, n: PR.cuantos(t, r), fondo: FONDO[r].find(d => FOTOS[d]), cs: PR.porCiudad(t, r) })) : REG_HOME.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => !DE_PASO.includes(d)).sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
+  return `<section class="regiones" aria-roledescription="carrusel" aria-label="${t ? PR.TXT[t].mas[0].toUpperCase() + PR.TXT[t].mas.slice(1) : 'Viajes'} por región" style="--reg:${COLOR[R[0].r]}">
     <div class="g-fondos">${R.map((x, i) => `<div class="g-fondo ${i ? '' : 'activa'}">${imagen((FOTOS[x.fondo] || [])[0], '100vw')}</div>`).join('')}</div>
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
-        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" class="${i ? '' : 'activa'}">${ic('flecha', 'g-flecha')}${x.r}</button>`).join('')}</div>
-        ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${FRASE[x.r]}</p><a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
-      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
+        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" data-color="${COLOR[x.r]}" class="${i ? '' : 'activa'}">${ic('flecha', 'g-flecha')}${x.r}</button>`).join('')}</div>
+        ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${t ? '' : FRASE[x.r]}</p>${t ? `<button type="button" class="boton g-ver" data-ver-region="${x.r}">Ver ${plural(x.n, ...PR.TXT[t].cuenta)} ${ic('flecha', 'ch')}</button>` : `<a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a>`}</div>`).join('')}</div>
+      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.cs ? x.cs.map((c, k) => `<a class="g-card" href="${esc(c.href)}">${imagen(FOTOS[c.d][c.d === x.fondo ? 1 % FOTOS[c.d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(c.d)}</b><small>${c.sub}</small><em class="g-ir">Ver ${c.n > 1 ? PR.TXT[t].mas : t === 'vuelos' ? 'vuelos' : 'el ' + PR.TXT[t].uno} ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
       <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;
 }
 function activarRegiones(raiz) {
@@ -289,7 +289,7 @@ function activarRegiones(raiz) {
     const antes = i; i = (n + F.length) % F.length; if (antes === i) return;
     F.forEach((f, k) => { f.classList.toggle('activa', k === i); f.classList.toggle('sale', k === antes); }); [D, K].forEach(L => L.forEach((x, k) => { x.classList.toggle('activa', k === i); x.inert = k !== i; }));
     N.forEach((b, k) => { b.classList.toggle('activa', k === i); b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (foco) N[i].focus();
-    el.style.setProperty('--reg', COLOR[REG_HOME[i]]); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0;
+    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0;
     if (quieto()) return;
     F[i].animate({ clipPath: ['circle(0% at 78% 60%)', 'circle(120% at 78% 60%)'] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' });
     [...K[i].children].forEach((c, k) => c.animate({ opacity: [0, 1], transform: [`translateX(${60 + k * 24}px)`, 'none'] }, { duration: 620, delay: 160 + k * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));

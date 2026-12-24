@@ -1,6 +1,6 @@
 /* Vuelos, hoteles y traslados por separado: las pestañas del buscador, un formulario por producto y la pantalla de resultados.
    Los resultados son un EJEMPLO DE DISEÑO, sin horarios, nombres ni precios: los trae el motor de reservas cuando se conecte. Los paquetes de abajo sí son reales. */
-window.SERVICIOS = h => {
+window.SERVICIOS = (h, PR) => {
 const { P, esc, ic, plural, WA, filtrar, aviso, fechaCorta } = h;
 const TIPOS = { paquetes: ['equipaje', 'Paquetes'], vuelos: ['vuelo', 'Vuelos'], hoteles: ['hotel', 'Hoteles'], traslados: ['traslado', 'Traslados'] };
 const plano = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -53,11 +53,12 @@ function activarForm(f) {
 }
 
 /* portada: las pestañas cambian el formulario ahí mismo */
-function activarPortada(raiz, paquetes, activarPaquetes) {
+function activarPortada(raiz, paquetes, activarPaquetes, alCambiar) {
   const caja = raiz.querySelector('[data-buscador]'); if (!caja) return; const hueco = caja.querySelector('.b-hueco');
   caja.querySelector('.pest').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
     caja.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); const t = b.dataset.tipo;
-    hueco.innerHTML = t === 'paquetes' ? paquetes() : form(t); t === 'paquetes' ? activarPaquetes(raiz) : activarForm(hueco.querySelector('form')); });
+    hueco.innerHTML = t === 'paquetes' ? paquetes() : form(t); t === 'paquetes' ? activarPaquetes(raiz) : activarForm(hueco.querySelector('form')); alCambiar(t); });
+  activarForm(hueco.querySelector('.serv-form'));
 }
 
 /* ---------- resultados ---------- */
@@ -66,8 +67,8 @@ const FILTROS = { vuelos: [['Escalas', ['Directo', '1 escala', '2 o más']], ['E
 const precio = (que, b) => `<div class="s-precio"><small>${que}</small>${N}<button class="boton primario chico" type="button" data-ejemplo>${b}</button></div>`;
 const tramoV = (a, b, t, esc_) => `<div class="s-tramo-v"><small>${t}</small><div><b>00:00</b><span>${esc(a)}</span></div><div class="s-linea"><small>${esc_}</small><i></i></div><div><b>00:00</b><span>${esc(b)}</span></div></div>`;
 function filas(tipo, q) {
-  if (tipo === 'vuelos') return ['Directo', '1 escala', '1 escala'].map(e => `<article class="s-fila"><div class="s-que"><p class="s-marca">${icp('vuelo')} Aerolínea</p>${tramoV(q.desde, q.hasta, 'Ida', e)}${q.tramo === 'ida' ? '' : tramoV(q.hasta, q.desde, 'Vuelta', e)}<ul class="s-datos"><li>${icp('bolso')} Artículo personal</li><li>${icp('equipaje')} Valija de cabina</li></ul></div>${precio('Por persona, final', 'Elegir vuelo')}</article>`).join('');
-  if (tipo === 'hoteles') return [5, 4, 4].map(e => `<article class="s-fila s-hotel"><div class="s-foto">${icp('hotel')}<small>Foto del hotel</small></div><div class="s-que"><h3>Nombre del hotel</h3><p class="s-marca" aria-label="${e} estrellas">${'★'.repeat(e)}</p><ul class="s-datos"><li>${icp('lugar')} Zona, en ${esc(q.hasta)}</li><li>${icp('desayuno')} Régimen</li><li>${icp('agenda')} Hasta cuándo se cancela sin cargo</li></ul></div>${precio(q.ida && q.vuelta ? `Total, ${plural(Math.max(1, Math.round((new Date(q.vuelta) - new Date(q.ida)) / 864e5)), 'noche', 'noches')}` : 'Total', 'Ver habitaciones')}</article>`).join('');
+  if (tipo === 'vuelos') { const v = PR.buscar('vuelos', q.hasta)[0], ls = v ? PR.lineas(v).slice(0, 4) : ['Aerolínea', 'Aerolínea', 'Aerolínea']; return ls.map(l => [l, 'Escalas']).map(([l, e]) => `<article class="s-fila"><div class="s-que"><p class="s-marca">${icp('vuelo')} ${esc(l)}</p>${tramoV(q.desde, q.hasta, 'Ida', e)}${q.tramo === 'ida' ? '' : tramoV(q.hasta, q.desde, 'Vuelta', e)}<ul class="s-datos"><li>${icp('bolso')} Artículo personal</li><li>${icp('equipaje')} Valija de cabina</li></ul></div>${precio('Por persona, final', 'Elegir vuelo')}</article>`).join(''); }
+  if (tipo === 'hoteles') { const hs = PR.buscar('hoteles', q.hasta).sort((a, b) => (b.nombre === q.hotel) - (a.nombre === q.hotel)).slice(0, 8); return (hs.length ? hs : [{ estrellas: 5 }, { estrellas: 4 }, { estrellas: 4 }]).map(x => { const e = x.estrellas; return `<article class="s-fila s-hotel"><div class="s-foto">${icp('hotel')}<small>Foto del hotel</small></div><div class="s-que"><h3>${esc(x.nombre || 'Nombre del hotel')}</h3><p class="s-marca" aria-label="${e} estrellas">${'★'.repeat(e)}</p><ul class="s-datos"><li>${icp('lugar')} Zona, en ${esc(q.hasta)}</li><li>${icp('desayuno')} ${x.nombre ? PR.regimen(x) : 'Régimen'}</li><li>${icp('agenda')} Hasta cuándo se cancela sin cargo</li></ul></div>${precio(q.ida && q.vuelta ? `Total, ${plural(Math.max(1, Math.round((new Date(q.vuelta) - new Date(q.ida)) / 864e5)), 'noche', 'noches')}` : 'Total', 'Ver habitaciones')}</article>`; }).join(''); }
   return [['Privado', 'Solo para vos y quienes viajan con vos'], ['Compartido', 'Con otros pasajeros del mismo horario']].map(([t, d]) => `<article class="s-fila"><div class="s-que"><h3>${t}</h3><p class="chico suave" style="margin:2px 0 10px">${d}</p><ul class="s-datos"><li>${icp('traslado')} Vehículo</li><li>${icp('gente')} ${plural(+q.pax || 2, 'pasajero', 'pasajeros')}</li><li>${icp('equipaje')} Valijas que entran</li><li>${icp('lugar')} Punto de encuentro</li></ul></div>${precio('Total del traslado', 'Elegir traslado')}</article>`).join('');
 }
 const TIT = { vuelos: q => `${q.desde} a ${q.hasta}`, hoteles: q => `Hoteles en ${q.hasta}`, traslados: q => `${q.desde} a ${q.hasta}` };
@@ -82,7 +83,7 @@ function pagina($app, tipo, q, tarjeta) {
   <div class="s-cab"><div class="envase buscador">${pestanas(tipo, true)}<div class="b-hueco">${form(tipo, q)}</div></div></div>
   <div class="envase s-cuerpo">
     <h1 class="titulo-k">${esc(hay ? TIT[tipo](q) : VACIO[tipo][0])}</h1><p class="suave">${esc(hay ? resumen : VACIO[tipo][1])}</p>
-    ${hay ? `<p class="s-ejemplo">${ic('info')}<span><b>Ejemplo de diseño.</b> Así se van a ver los resultados. Los nombres, horarios y precios los trae el buscador cuando se conecte.</span></p>
+    ${hay ? `<p class="s-ejemplo">${ic('info')}<span><b>Ejemplo de diseño.</b> ${PR.buscar(tipo, q.hasta).length && tipo !== 'traslados' ? `${tipo === 'vuelos' ? 'Las aerolíneas' : 'Los hoteles'} son de nuestros paquetes. ` : ''}Los ${tipo === 'hoteles' ? 'precios, las fotos y la disponibilidad' : 'horarios y precios'} los trae el buscador cuando se conecte.</span></p>
     <div class="s-cols"><aside class="s-filtros" aria-label="Filtros de ejemplo">${FILTROS[tipo].map(([t, l]) => `<fieldset><legend>${t}</legend>${l.map(x => `<label><input type="checkbox" data-ejemplo> ${x}</label>`).join('')}</fieldset>`).join('')}</aside><div class="s-lista">${filas(tipo, q)}</div></div>` : ''}
     <div class="ayuda-fila"><div><b>¿Preferís que lo busque un asesor?</b><div class="chico suave">Pasanos los datos y te mandamos opciones.</div></div><a class="boton wa chico" href="${wa}" target="_blank" rel="noopener">${ic('whatsapp')} Hablar con un asesor</a></div>
     ${paq.length ? `<section class="s-paq"><h2 class="titulo-k">También podés ir con todo resuelto</h2><p class="suave">Paquetes publicados que pasan por ${esc(q.hasta)}.</p><div class="carrusel de-tres" data-cambia>${paq.map(tarjeta).join('')}</div></section>` : ''}
@@ -90,5 +91,5 @@ function pagina($app, tipo, q, tarjeta) {
   activarForm($app.querySelector('.serv-form'));
   $app.querySelector('.s-cuerpo').addEventListener('click', e => { const x = e.target.closest('[data-ejemplo]'); if (x) { if (x.type === 'checkbox') x.checked = false; aviso('Es un ejemplo de diseño: se activa cuando se conecte el buscador.'); } });
 }
-return { TIPOS, pestanas, activarPortada, pagina, titulo: (t, q) => q.hasta && (t === 'hoteles' || q.desde) ? (t === 'hoteles' ? '' : TIPOS[t][1] + ' ') + TIT[t](q) : VACIO[t][0] };
+return { TIPOS, pestanas, form, activarPortada, pagina, titulo: (t, q) => q.hasta && (t === 'hoteles' || q.desde) ? (t === 'hoteles' ? '' : TIPOS[t][1] + ' ') + TIT[t](q) : VACIO[t][0] };
 };
