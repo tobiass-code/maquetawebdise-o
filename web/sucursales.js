@@ -3,8 +3,8 @@
 window.SUCURSALES = h => {
 const { esc, ic, WA } = h;
 /* cid = la ficha del local en Google Maps, la misma que enlaza la web actual. c = [longitud, latitud], aproximada a escala de país.
-   hora: Paraná la publica la web actual. Las otras cinco salen de Google Maps, visto un jueves (24/12/2026): falta que el equipo confirme lunes a viernes y el sábado. */
-const HABIL = 'Lunes a viernes de 9 a 20. Los sábados, consultá al 0810 220 2222';
+   hora: Paraná la publica la web actual. Las otras cinco las confirmó el equipo (24/12/2026). */
+const HABIL = 'Lunes a viernes de 9 a 20 y sábados de 9 a 18';
 const LISTA = [
   { n: 'CABA', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', hora: HABIL, cid: '11693321038017998434', c: [-58.39, -34.6], k: '#E9A92B' },
   { n: 'Pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', hora: HABIL, cid: '11701964326516081757', c: [-58.86, -34.45], k: '#4E9A63' },
