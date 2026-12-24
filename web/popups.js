@@ -30,7 +30,7 @@ function campana() {
 }
 function salida(forzar) {
   if (!forzar && (marca('dt_salida') || suscripto() || !libre())) return; marca('dt_salida', '1');
-  const d = abrir('pop-sale', 'pop-t2', `${cruz}<div class="ps-gente" aria-hidden="true"><img src="img/equipo/28.webp" alt=""><img src="img/equipo/26.webp" alt=""></div>
+  const d = abrir('pop-sale', 'pop-t2', `${cruz}<div class="ps-foto"><img src="img/pop-diario.webp" width="848" height="1264" alt="Personaje animado leyendo un diario que dice deTurista Newsletter"></div>
     <div class="ps-txt"><h2 class="titulo-k" id="pop-t2">¿Ya te vas?</h2><p>Dejanos tu mail y te escribimos cuando haya viajes nuevos, con fecha y precio. Vos elegís cuál te llevás.</p>
       <form novalidate><label for="ps-mail">Tu mail</label><input id="ps-mail" type="email" autocomplete="email" inputmode="email" placeholder="nombre@mail.com" aria-describedby="ps-msj"><p class="ps-msj" id="ps-msj" role="alert"></p><button class="boton oscuro ancho">Quiero enterarme</button></form>
       <button class="ps-no" data-no>Hoy no, gracias</button><p class="ps-letra">Te das de baja cuando quieras. <a href="#/ayuda/terminos">Términos y condiciones</a></p></div>`);
