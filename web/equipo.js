@@ -1,5 +1,5 @@
 /* Quiénes somos: a la izquierda el texto y los filtros (sucursal y área), a la derecha los retratos, que siguen el filtro.
-   Fotos: img/equipo/NN.webp (NN = su orden en equipo-datos.js), las publicadas en deturista.com con el fondo cambiado por un gris claro. */
+   Fotos: img/equipo/NN.webp (NN = su orden en equipo-datos.js), las publicadas en deturista.com recortadas y sin fondo: el color de la card se cambia en equipo.css (.eq-r). */
 window.EQUIPO = h => {
 const { esc, ic, plural } = h; const PAUSA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', SIGUE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>'; const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORDEN = ['CABA', 'Pilar', 'La Plata', 'Córdoba', 'Paraná', 'Mendoza'];
