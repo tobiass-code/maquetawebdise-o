@@ -141,7 +141,7 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 600; }
 .sello.morado { background: var(--lila-2); color: var(--morado); }
 .reg-Caribe { --g: #0B7F86; }
 .reg-Europa { --g: #1F3A5F; }
-.reg-Sudamérica { --g: #B4531A; }
+.reg-Sudamérica { --g: #B4531A; } .reg-Brasil { --g: #1C6A40; } .reg-Exóticos { --g: #4A3C92; }
 .reg-Argentina { --g: #0E6C86; }
 .reg-Norteamérica { --g: #8E2733; }
 .reg-Experiencias { --g: #8A1450; }
@@ -426,7 +426,7 @@ details.cp summary::-webkit-details-marker { display: none; }
 .caja .boton { white-space: normal; line-height: 1.2; text-align: center; }
 .boton small { display: block; font-size: 12.5px; font-weight: 500; }
 .contador > span:first-child { white-space: nowrap; font-size: 14px; }
-.reg-Sudamérica.foto { --tono: 0deg !important; }
+.reg-Sudamérica.foto, .reg-Brasil.foto { --tono: 0deg !important; }
 .tarjeta .datos-mini { min-height: 3.2em; align-content: flex-start; }
 .sin-base .filtros { visibility: hidden; }
 .busq-resumen { display: none; }

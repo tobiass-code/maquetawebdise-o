@@ -111,3 +111,7 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 - `web/pdf.js` arma el PDF en el navegador (jsPDF en `web/lib/`, tipografías en `web/fuentes/pdf/`): del paquete, de una salida, o de varias salidas desde `#/equipo`.
 - El acceso a `#/equipo` es **ficticio** (usuario y clave a la vista en el código). No protege nada: solo muestra datos que ya son públicos. Antes de sumar algo interno (costos, comisiones, cupos) hace falta un login de verdad, con la sesión validada en el servidor.
 - `POST /sesion` | usuario y clave del equipo | cookie de sesión `HttpOnly`. `GET /equipo/salidas` | con sesión | salidas con lo que el equipo necesite ver.
+
+## Regiones y fechas de los shows
+- El catálogo solo trae Caribe, Europa, Sudamérica y Argentina. La maqueta separa Brasil, Norteamérica, Exóticos y Experiencias con listas de ID (`app.js`, arriba). La API debería mandar la región ya resuelta.
+- La fecha de cada recital o partido está escrita dentro de la descripción: `CUANDO` en `vitrina.js` la tiene a mano. Hace falta un campo `fecha_evento` (y `fecha_evento_fin`) para sacar de la web lo que ya pasó.

@@ -7,9 +7,10 @@ const LINDO = { Paris: 'París', Amsterdam: 'Ámsterdam', Berlin: 'Berlín', Mil
 P.forEach(p => { p.destinos = [...new Set(p.destinos.map(d => LINDO[d] || d))]; p.ciudades_salida = p.ciudades_salida.map(d => LINDO[d] || d); });
 Object.entries(LINDO).forEach(([a, b]) => { if (window.FOTOS?.[a] && !window.FOTOS[b]) window.FOTOS[b] = window.FOTOS[a]; });
 /* el catálogo todavía carga estos viajes en Sudamérica o Europa: acá se les da su región (en la API sería un campo del paquete) */
-const EEUU = [2011, 2160, 2247, 2260, 2271, 2291, 2331, 2345], CON_DESTINO = [2261, 2277, 2287]; // CON_DESTINO: recitales y deporte afuera, que siguen también en su región
+const EEUU = [2011, 2160, 2247, 2260, 2271, 2291, 2331, 2345], CON_DESTINO = [2261, 2277, 2287],
+  BRASIL = [146, 770, 1506, 1514, 1585, 1631, 1662, 1962, 2196, 2210, 2231, 2253, 2277, 2278, 2290, 2296], EXOTICOS = [1959, 2072, 2122, 2127, 2170, 2200, 2224, 2234, 2237, 2256, 2258, 2259, 2261, 2274, 2287, 2321]; // CON_DESTINO: recitales y deporte afuera, que siguen también en su región
 const esExperiencia = p => p.id === 2172 || p.categorias.some(c => c === 'Eventos musicales' || c === 'Experiencias deportivas');
-P.forEach(p => { if (EEUU.includes(p.id)) p.region = 'Norteamérica'; else if (esExperiencia(p) && !CON_DESTINO.includes(p.id)) p.region = 'Experiencias'; });
+P.forEach(p => { if (EEUU.includes(p.id)) p.region = 'Norteamérica'; else if (BRASIL.includes(p.id)) p.region = 'Brasil'; else if (EXOTICOS.includes(p.id)) p.region = 'Exóticos'; else if (esExperiencia(p) && !CON_DESTINO.includes(p.id)) p.region = 'Experiencias'; });
 const enRegion = (p, r) => p.region === r || (r === 'Experiencias' && esExperiencia(p));
 /* fotos de Unsplash para lo que el Catálogo Meta todavía no tiene */
 const deUnsplash = l => l.map(([u, a]) => ({ u: 'https://images.unsplash.com/photo-' + u, a, p: 'unsplash' }));
@@ -34,8 +35,8 @@ const quitarTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const HAB = { DOUBLE: ['Doble', 2], SINGLE: ['Single', 1], TRIPLE: ['Triple', 3], QUADRUPLE: ['Cuádruple', 4], DOUBLE_SHARED: ['Doble a compartir', 1], FAMILIY_1: ['Family Plan 2+1', 3], FAMILIY_2: ['Family Plan 2+2', 4] };
 const ORDEN_HAB = ['DOUBLE', 'SINGLE', 'TRIPLE', 'QUADRUPLE', 'DOUBLE_SHARED', 'FAMILIY_1', 'FAMILIY_2'];
-const REGIONES = ['Caribe', 'Europa', 'Sudamérica', 'Argentina', 'Norteamérica', 'Experiencias'];
-const NOMBRE_REGION = { 'Sudamérica': 'Brasil y Sudamérica', Europa: 'Europa y exóticos', 'Norteamérica': 'Estados Unidos y Canadá' };
+const REGIONES = ['Europa', 'Argentina', 'Sudamérica', 'Brasil', 'Caribe', 'Norteamérica', 'Exóticos', 'Experiencias'];
+const NOMBRE_REGION = {}; // por si alguna se muestra con otro nombre
 const WA = texto => 'https://wa.me/?text=' + encodeURIComponent(texto); // número a completar
 const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }); // las salidas que ya pasaron no se ofrecen
 const esGrupal = p => p.categorias.includes('Salidas Grupales'); // el tipo «Salida grupal» de la API también viene en paquetes que no lo son
@@ -165,8 +166,7 @@ function setCarrito(c) { carrito = c; guardar('dt_carrito', c); pintarEncabezado
 /* ---------- encabezado y pie ---------- */
 const PESTANAS = [
   ['Todos los paquetes', '#/buscar', 'brujula'], ['Salidas grupales', '#/buscar?cat=Salidas%20Grupales', 'grupo'], ['Travel Sale', '#/buscar?cat=Travel%20Sale', 'etiqueta'],
-  ['Caribe', '#/buscar?region=Caribe', 'palmera'], ['Europa y exóticos', '#/buscar?region=Europa', 'edificio'],
-  ['Brasil y Sudamérica', '#/buscar?region=Sudam%C3%A9rica', 'sol'], ['Argentina', '#/buscar?region=Argentina', 'montana'], ['EE. UU. y Canadá', '#/buscar?region=Norteam%C3%A9rica', 'avion'], ['Experiencias', '#/buscar?region=Experiencias', 'copa'],
+  ...[['Europa', 'edificio'], ['Argentina', 'montana'], ['Sudamérica', 'mapa'], ['Brasil', 'sol'], ['Caribe', 'palmera'], ['Norteamérica', 'avion'], ['Exóticos', 'brujula'], ['Experiencias', 'copa']].map(([r, i]) => [r, '#/buscar?region=' + encodeURIComponent(r), i]),
 ];
 const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['Detupaper', '#/revista', 'diario'], ['Mapa de destinos', '#/mundo', 'mapa']];
 const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)]]; // cómo viajar / a dónde
@@ -290,7 +290,7 @@ const urlP = p => `#/paquete/${p.id}${paxBuscado && paxBuscado !== 2 ? '?pax=' +
 function home() {
   const grupales = P.filter(p => p.categorias.includes('Salidas Grupales') && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9')).slice(0, 8);
   const arg = P.filter(p => p.region === 'Argentina' && proxima(p)).slice(0, 8);
-  const pestH = ['Caribe', 'Europa', 'Sudamérica', 'Norteamérica'];
+  const pestH = REGIONES.filter(r => r !== 'Experiencias');
   const enCat = c => filtrar({ cat: c }).length; const f0 = (l, n = 0) => (FOTOS[l] || [])[n];
   const slides = [
     { foto: f0('Capadocia', 4), corto: 'Solo disfrutá', pildoras: ['Vuelo', 'Hotel', 'Traslados', 'En cuotas'], titulo: 'Viajes resueltos para que solo disfrutes', texto: 'Paquetes y salidas grupales desde Argentina, con un asesor que te acompaña.', cta: 'Ver paquetes', href: '#/buscar' },
@@ -298,6 +298,7 @@ function home() {
     { foto: f0('Bariloche'), corto: 'Argentina en 12 cuotas', pildoras: ['Sin interés', plural(enCat('Argentina en 12 cuotas sin interés'), 'escapada', 'escapadas')], titulo: 'Argentina en <span class="n-p">12</span> cuotas', texto: 'Escapadas en pesos, sin interés.', cta: 'Ver escapadas', href: '#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s' },
     { foto: f0('Punta Cana', 1), video: 'caribe', corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
     { foto: f0('Estambul', 1), video: 'grupales', corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
+    { foto: f0('Eventos Musicales'), corto: 'Experiencias', pildoras: ['Recitales', 'Festivales', 'Deporte'], titulo: 'Viajá a ver un show', texto: 'El recital o el partido, con el viaje ya armado.', cta: 'Ver experiencias', href: '#/buscar?region=Experiencias' },
     { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
   ];
   const html = `
@@ -307,15 +308,17 @@ function home() {
     <div class="cab-seccion"><div><p class="volanta">De menor a mayor precio</p><h2 class="titulo-k">Paquetes por destino</h2></div>
       <div class="chips desliza" role="group" aria-label="Región">${pestH.map((r, i) => `<button class="chip ${i ? '' : 'activo'}" aria-pressed="${!i}" data-tab="${r}">${NOMBRE_REGION[r] || r}</button>`).join('')}</div></div>
     <div id="car-reg"></div>
-    <p style="text-align:center;margin:18px 0 0"><a class="enlace" id="ver-reg" href="#/buscar?region=Caribe">Ver todos ${ic('flecha', 'ch')}</a></p>
+    <p style="text-align:center;margin:18px 0 0"><a class="enlace" id="ver-reg" href="#/buscar?region=Europa">Ver todos ${ic('flecha', 'ch')}</a></p>
   </div></section>
 
   <section class="seccion"><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">En pesos y en cuotas</p><h2 class="titulo-k">Escapadas por Argentina</h2></div><a class="enlace" href="#/buscar?region=Argentina">Ver todas ${ic('flecha', 'ch')}</a></div>
-    <div class="carrusel" data-cambia>${arg.map(tarjeta).join('')}</div>
+    <div class="carrusel crece" data-cambia>${arg.map(tarjeta).join('')}</div>
   </div></section>
 
   ${V.regiones()}
+
+  ${V.experiencias()}
 
   ${grupales.length ? `<section class="vitrina" id="grupales"><div class="v-fondo"></div><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">Con fecha de salida</p><h2 class="titulo-k">Salidas grupales</h2></div><a class="enlace" href="#/buscar?cat=Salidas%20Grupales">Ver las ${enCat('Salidas Grupales')} ${ic('flecha', 'ch')}</a></div>
@@ -324,11 +327,11 @@ function home() {
 
   ${GL.inicio()}
 
-  <section class="gente"><div class="envase"><h2 class="titulo-k">Te atiende <br>una persona</h2></div>
-    <div class="ge-fila" aria-hidden="true">${[60, 14, 35, 6, 26, 40, 28, 33, 81].map((n, i) => `<img src="img/equipo/${String(n).padStart(2, '0')}.webp" alt="" loading="lazy" style="--i:${i}">`).join('')}</div>
-    <div class="ge-piso"><div class="envase"><div><h3>Te ayuda a elegir</h3><p>Por WhatsApp, por teléfono o en la sucursal. Y sigue tu reserva hasta que viajás.</p><a class="enlace" href="#/quienes-somos">Conocé al equipo ${ic('flecha', 'ch')}</a></div>
-      <div><h3>Está cerca</h3><p>Seis sucursales: CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza.</p><a class="enlace" href="#/sucursales">Encontrá la tuya ${ic('flecha', 'ch')}</a></div>
-      <div><h3>Pagás como te sirva</h3><p>Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.</p><a class="enlace" href="#/ayuda/preguntas-frecuentes">Formas de pago ${ic('flecha', 'ch')}</a></div></div></div></section>
+  <section class="trio"><h2 class="sr">Cómo te acompañamos</h2><div class="envase">${[
+    ['personas', 'Te ayudamos a elegir', 'Por WhatsApp, por teléfono o en la sucursal. Y seguimos tu reserva hasta que viajás.', 'Conocé al equipo', '#/quienes-somos'],
+    ['pin', 'Estamos cerca', 'Seis sucursales: CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza.', 'Encontrá la tuya', '#/sucursales'],
+    ['tarjeta', 'Pagás como te sirva', 'Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.', 'Formas de pago', '#/ayuda/preguntas-frecuentes'],
+  ].map(([i, t, x, c, u]) => `<a href="${u}">${ic(i)}<h3>${t}</h3><p>${x}</p><span class="enlace">${c} ${ic('flecha', 'ch')}</span></a>`).join('')}</div></section>
 
   ${RV.inicio()}
 
@@ -344,7 +347,7 @@ function home() {
     $app.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('activo', b.dataset.tab === r); b.setAttribute('aria-pressed', b.dataset.tab === r); });
   };
   $app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => pintarReg(b.dataset.tab)));
-  pintarReg('Caribe');
+  pintarReg(pestH[0]); V.activarExperiencias($app); V.activarCrece($app.querySelector('.crece'));
 }
 
 function filtrar(q) {
@@ -822,7 +825,7 @@ function aviso(t) { const d = document.createElement('div'); d.className = 'toas
 let vuelta = Math.floor(Math.random() * SILUETAS.claves.length);
 function paisajeDe(partes, q) {
   const p = partes[0] === 'paquete' && porId[+partes[1]]; const t = quitarTildes(p ? p.titulo + ' ' + p.destinos.join(' ') : partes[0] === 'buscar' ? (q.q || '') : partes[1] || ''); const reg = p ? p.region : q.region;
-  const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', 'Sudamérica': 'rio', Argentina: 'patagonia', 'Norteamérica': 'ciudad', Experiencias: 'ciudad' }[reg];
+  const k = [[/estambul|capadocia|turquia/, 'turquia'], [/japon|tokio|kioto|osaka/, 'japon'], [/rio de janeiro|buzios|brasil/, 'rio'], [/salta|jujuy|cafayate|purmamarca|norte/, 'norte'], [/buenos aires/, 'ciudad'], [/cordoba|sierras|merlo|carlos paz/, 'sierras'], [/bariloche|calafate|ushuaia|perito|glaciar|patagonia/, 'patagonia'], [/santorini|grecia|mykonos/, 'costa']].find(([e]) => e.test(t))?.[1] || { Caribe: 'caribe', Europa: 'europa', Brasil: 'rio', 'Sudamérica': 'norte', 'Exóticos': 'japon', Argentina: 'patagonia', 'Norteamérica': 'ciudad', Experiencias: 'ciudad' }[reg];
   return k;
 }
 const paisajePie = (partes, q) => SILUETAS.poner(paisajeDe(partes, q) || SILUETAS.claves[vuelta++ % SILUETAS.claves.length]);
@@ -863,7 +866,7 @@ function router() {
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa y destinos exóticos', 'Sudamérica': 'Paquetes a Brasil y Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Estados Unidos y Canadá', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
+  const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
