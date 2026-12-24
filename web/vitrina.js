@@ -94,13 +94,13 @@ function activarVideos(raiz) {
 function portada(slides) {
   return `<section class="hero rota" aria-roledescription="carrusel" aria-label="Destacados">
     <div class="r-tiempo"><i></i></div>
-    <div class="r-fondos">${slides.map((s, i) => `<div class="r-fondo ${i ? '' : 'activa'}">${imagen(s.foto, '100vw', !i)}${video(s.video)}</div>`).join('')}</div>
+    <div class="r-fondos">${slides.map((s, i) => `<div class="r-fondo ${i ? '' : 'activa'}" style="--y:${s.y}%"><picture><source media="(max-width: 759px)" srcset="video/h-${s.clip}-cel.webp"><img class="im" src="video/h-${s.clip}.webp" alt="" decoding="async" ${i ? '' : 'fetchpriority="high"'}></picture>${video('h-' + s.clip)}</div>`).join('')}</div>
     <div class="envase r-cont">
       <div class="r-textos">${slides.map((s, i) => `<div class="r-texto ${i ? '' : 'activa'}" role="group" aria-roledescription="banner" aria-label="${i + 1} de ${slides.length}" ${i ? 'inert' : ''}>
         <p class="r-pildoras">${s.pildoras.map(x => `<span>${esc(x)}</span>`).join('')}</p>
         <${i ? 'h2' : 'h1'} class="titulo-k"><span class="r-sube">${s.titulo}</span></${i ? 'h2' : 'h1'}><p class="r-bajada">${esc(s.texto)}</p>
         <a class="boton blanco" href="${s.href}">${esc(s.cta)} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
-      <div class="r-control"><div class="r-fila">${slides.map((s, i) => `<button class="r-card" data-slide="${i}" style="order:${i}" ${i ? '' : 'hidden'} aria-label="Ver: ${esc(s.corto)}">${imagen(s.foto, '220px')}<span><small>${esc(s.pildoras[0])}</small>${esc(s.corto)}</span></button>`).join('')}</div>
+      <div class="r-control"><div class="r-fila">${slides.map((s, i) => `<button class="r-card" data-slide="${i}" style="order:${i}" ${i ? '' : 'hidden'} aria-label="Ver: ${esc(s.corto)}"><img class="im" src="video/h-${s.clip}-cel.webp" alt="" decoding="async"><span><small>${esc(s.pildoras[0])}</small>${esc(s.corto)}</span></button>`).join('')}</div>
         <div class="r-linea">${flechas()}<button class="redondo" data-pausa aria-label="Pausar los banners">${PAUSA}</button><span class="r-barra"><i style="transform:scaleX(${1 / slides.length})"></i></span><span class="r-num" aria-hidden="true"><b>01</b></span></div></div>
     </div></section>`;
 }
@@ -148,7 +148,7 @@ function flujo(id, ps, tipo) {
     <div class="fl-escena">${ps.map((p, i) => tipo === 'blanca'
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
-    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div>` : ''}</div>`;
+    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
@@ -197,8 +197,8 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
     T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; }); enfocar();
     pasarFondo(fondo, ps[i]);
   };
-  const mover = d => { const enfocado = el.contains(document.activeElement); i = (i + d + n) % n; pintar(); if (enfocado) T[i]?.querySelector('h3 a').focus({ preventScroll: true }); };
-  el.addEventListener('click', e => { const c = e.target.closest('.fl-card'); if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
+  const mover = d => { const enfocado = el.contains(document.activeElement) && !document.activeElement.matches('.fl-lado'); i = (i + d + n) % n; pintar(); if (enfocado) T[i]?.querySelector('h3 a').focus({ preventScroll: true }); };
+  el.addEventListener('click', e => { const f = e.target.closest('.fl-lado'); if (f) { toca = Date.now() + 5000; return mover(+f.dataset.irA); } const c = e.target.closest('.fl-card'); if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
   manejar(el, mover); pintar();
   /* pasa sola cada 2 s, sin botones. Se frena con el mouse o el foco encima, si no se ve o si hay algo abierto; después de tocarla con el dedo descansa 5 s */
   let encima = false, seVe = false, toca = 0, falta = 2000;
@@ -249,7 +249,7 @@ function seccion(q, ps) {
   if (q.q) return '';
   if (q.region && FRASE[q.region] && !q.cat) {
     const r = q.region, ds = DEST(r).slice(0, 7), f = FONDO[r].find(d => FOTOS[d]);
-    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
+    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'h-caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
       <nav class="sec-ds" aria-label="${r === 'Experiencias' ? 'Experiencias' : 'Destinos'}">${r === 'Experiencias' ? SHOWS().slice(0, 7).map(p => `<a href="${urlP(p)}">${imagen(fotoDe(p), '180px')}<b>${esc(corto(p))}</b></a>`).join('') : ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {

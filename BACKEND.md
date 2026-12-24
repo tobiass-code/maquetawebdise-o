@@ -54,7 +54,7 @@ Una reserva puede combinar habitaciones: `total` es la suma de `ars × personas`
 | `POST /reservas` | id de cotización, contacto, pasajeros (o «después»), sucursal, medio de pago, aceptación de términos | número de reserva, estado, dirección de pago |
 | `GET /reservas/{numero}` + clave de un solo uso | | estado del pago y resumen, para `#/listo` |
 | `POST /pagos/aviso` | aviso de Mercado Pago (firmado) | 200 |
-| `POST /giftcards` | monto en USD, diseño, para quién, comprador (con CUIL), cuotas | dirección de pago; el código sale por mail al acreditarse |
+| `POST /giftcards` | monto en USD, para quién, comprador (con CUIL), cuotas | dirección de pago; la tarjeta del mail sale del monto (tabla `DISENOS` de `web/giftcards.js`); el código sale por mail al acreditarse |
 | `POST /consultas` | nombre, celular, mail, fecha, personas, mensaje, paquete, salida, sucursal | ok |
 | `POST /boletin` | mail, de dónde vino (pie de cualquier página, pop-up de salida) | ok (con confirmación por mail y baja) |
 | `GET` y `POST /resenas` | reseña con número de reserva | solo las aprobadas; las nuevas quedan en revisión |

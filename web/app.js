@@ -180,7 +180,8 @@ function pintarEncabezado() {
       <div class="enc-acc">
         ${EXTRAS.map(([t, u, i]) => `<a href="${u}" class="solo-esc">${ic(i)} ${t}</a>`).join('')}
         <a href="#/contacto" class="solo-esc">${ic('tel')} Contacto</a>
-        <a href="${WA('Hola, quiero consultar por un viaje')}" target="_blank" rel="noopener" class="wa-top solo-esc">${ic('whatsapp')} WhatsApp</a>
+        <a href="tel:08102202222" class="solo-esc enc-tel" aria-label="Llamar al 0810 220 2222">0810 220 2222</a>
+        <a href="tel:08102202222" class="solo-cel" aria-label="Llamar al 0810 220 2222">${ic('tel')}</a>
         <a href="#/carrito" class="carrito-boton" aria-label="Tu viaje, ${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'vacío'}">${ic('carrito')}<span class="solo-esc">Tu viaje</span>${n ? `<span class="burbuja">${n}</span>` : ''}</a>
         <button class="solo-cel" data-accion="menu" aria-label="Abrir menú">${ic('menu')}</button>
       </div>
@@ -290,15 +291,16 @@ function home() {
   const grupales = P.filter(p => p.categorias.includes('Salidas Grupales') && proxima(p)).sort((a, b) => (proxima(a).fecha || '9').localeCompare(proxima(b).fecha || '9')).slice(0, 8);
   const arg = P.filter(p => p.region === 'Argentina' && proxima(p)).slice(0, 8);
   const pestH = REGIONES.filter(r => r !== 'Experiencias');
-  const enCat = c => filtrar({ cat: c }).length; const f0 = (l, n = 0) => (FOTOS[l] || [])[n];
+  const enCat = c => filtrar({ cat: c }).length;
+  /* «clip»: video/h-<clip>.mp4 y su primer cuadro en .webp (con «-cel» para el celular). «y»: qué altura del cuadro se ve cuando la portada es apaisada */
   const slides = [
-    { foto: f0('Capadocia', 4), corto: 'Solo disfrutá', pildoras: ['Vuelo', 'Hotel', 'Traslados', 'En cuotas'], titulo: 'Viajes resueltos para que solo disfrutes', texto: 'Paquetes y salidas grupales desde Argentina, con un asesor que te acompaña.', cta: 'Ver paquetes', href: '#/buscar' },
-    { foto: f0('Aruba'), corto: 'Travel Sale', pildoras: ['Campaña activa', plural(enCat('Travel Sale'), 'paquete', 'paquetes')], titulo: 'Travel Sale', texto: 'Elegí destino y fecha entre los paquetes de la campaña.', cta: 'Ver ofertas', href: '#/buscar?cat=Travel%20Sale' },
-    { foto: f0('Bariloche'), corto: 'Argentina en 12 cuotas', pildoras: ['Sin interés', plural(enCat('Argentina en 12 cuotas sin interés'), 'escapada', 'escapadas')], titulo: 'Argentina en <span class="n-p">12</span> cuotas', texto: 'Escapadas en pesos, sin interés.', cta: 'Ver escapadas', href: '#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s' },
-    { foto: f0('Punta Cana', 1), video: 'caribe', corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
-    { foto: f0('Estambul', 1), video: 'grupales', corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
-    { foto: f0('Eventos Musicales'), corto: 'Experiencias', pildoras: ['Recitales', 'Festivales', 'Deporte'], titulo: 'Viajá a ver un show', texto: 'El recital o el partido, con el viaje ya armado.', cta: 'Ver experiencias', href: '#/buscar?region=Experiencias' },
-    { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
+    { clip: 'capadocia', y: 30, corto: 'Solo disfrutá', pildoras: ['Vuelo', 'Hotel', 'Traslados', 'En cuotas'], titulo: 'Viajes resueltos para que solo disfrutes', texto: 'Paquetes y salidas grupales desde Argentina, con un asesor que te acompaña.', cta: 'Ver paquetes', href: '#/buscar' },
+    { clip: 'paris', y: 85, corto: 'Travel Sale', pildoras: ['Campaña activa', plural(enCat('Travel Sale'), 'paquete', 'paquetes')], titulo: 'Travel Sale', texto: 'Elegí destino y fecha entre los paquetes de la campaña.', cta: 'Ver ofertas', href: '#/buscar?cat=Travel%20Sale' },
+    { clip: 'argentina', y: 12, corto: 'Argentina en 12 cuotas', pildoras: ['Sin interés', plural(enCat('Argentina en 12 cuotas sin interés'), 'escapada', 'escapadas')], titulo: 'Argentina en <span class="n-p">12</span> cuotas', texto: 'Escapadas en pesos, sin interés.', cta: 'Ver escapadas', href: '#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s' },
+    { clip: 'caribe', y: 75, corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
+    { clip: 'estambul', y: 0, corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
+    { clip: 'show', y: 35, corto: 'Experiencias', pildoras: ['Recitales', 'Festivales', 'Deporte'], titulo: 'Viajá a ver un show', texto: 'El recital o el partido, con el viaje ya armado.', cta: 'Ver experiencias', href: '#/buscar?region=Experiencias' },
+    { clip: 'amalfi', y: 30, corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
   ];
   const html = `
   ${V.portada(slides)}

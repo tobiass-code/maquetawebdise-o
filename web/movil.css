@@ -146,12 +146,10 @@
   .gc-arma { padding-block: 28px 16px; gap: 24px; }
   .gc-arma section + section { margin-top: 30px; }
   .gc-arma h2 { font-size: 34px; margin-bottom: 12px; }
-  .gc-montos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .gc-montos { gap: 8px; }
   .gc-montos button, .gc-montos label { padding: 10px; min-height: 70px; }
   .gc-montos button b { font-size: 23px; }
   .gc-montos label { grid-column: 1 / -1; }
-  .gc-dis { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 7px 16px; }
-  .gc-dis button { flex: 0 0 146px; }
 
   /* ---------- 8 · El Paper, Ustedes y Reseñas ---------- */
   .pp-cabeza .pp-logo { min-height: 44px; }
@@ -216,7 +214,7 @@
   .gc-mini { display: flex; align-items: center; gap: 14px; position: sticky; top: 56px; z-index: 20; background: #fff; border-bottom: 1px solid var(--borde); margin: -28px -16px 20px; padding: 10px 16px; }
   .gc-mini > div { flex: 0 0 112px; } .gc-mini .gc { border-radius: 9px; box-shadow: none; max-width: none; }
   .gc-mini > p { margin: 0; font-size: 14px; color: var(--gris); } .gc-mini > p b { display: block; font: 400 28px/1 Knockout, Impact, sans-serif; color: var(--negro); }
-  .gc-elige .gc-montos, .gc-elige .gc-dis, .gc-elige input { scroll-margin-top: 170px; } .gc-elige + section { margin-top: 30px; }
+  .gc-elige .gc-montos, .gc-elige input { scroll-margin-top: 170px; } .gc-elige + section { margin-top: 30px; }
 }
 
 /* repaso de pulido */
