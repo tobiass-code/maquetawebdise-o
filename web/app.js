@@ -77,9 +77,9 @@ function avisos(p) {
 function claseRegion(p) { return 'reg-' + p.region; }
 function iconosIncluye(p) {
   const i = [];
-  if (p.vuelo) i.push(['avion', 'Vuelos']); if (p.incluye_hotel) i.push(['cama', 'Hotel']);
-  if (p.incluye_traslado) i.push(['auto', 'Traslados']); if (p.incluye_excursiones) i.push(['mapa', 'Excursiones']);
-  if (p.incluye_asistencia) i.push(['escudo', 'Asistencia']);
+  if (p.vuelo) i.push(['vuelo', 'Vuelos']); if (p.incluye_hotel) i.push(['hotel', 'Hotel']);
+  if (p.incluye_traslado) i.push(['traslado', 'Traslados']); if (p.incluye_excursiones) i.push(['excursion', 'Excursiones']);
+  if (p.incluye_asistencia) i.push(['asistencia', 'Asistencia']);
   return i;
 }
 const lugar = p => p.destinos.find(d => !p.ciudades_salida.includes(d) && !/eventos/i.test(d)) || p.destinos[0] || p.titulo;
@@ -340,10 +340,10 @@ function home() {
   ${GL.inicio()}
 
   <section class="trio"><h2 class="sr">Cómo te acompañamos</h2><div class="envase">${[
-    ['personas', 'Te ayudamos a elegir', 'Por WhatsApp, por teléfono o en la sucursal. Y seguimos tu reserva hasta que viajás.', 'Conocé al equipo', '#/quienes-somos'],
-    ['pin', 'Estamos cerca', 'Seis sucursales: CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza.', 'Encontrá la tuya', '#/sucursales'],
-    ['tarjeta', 'Pagás como te sirva', 'Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.', 'Formas de pago', '#/ayuda/preguntas-frecuentes'],
-  ].map(([i, t, x, c, u]) => `<a href="${u}">${ic(i)}<h3>${t}</h3><p>${x}</p><span class="enlace">${c} ${ic('flecha', 'ch')}</span></a>`).join('')}</div></section>
+    ['charla', 'Te ayudamos a elegir', 'Por WhatsApp, por teléfono o en la sucursal. Y seguimos tu reserva hasta que viajás.', 'Conocé al equipo', '#/quienes-somos'],
+    ['lugar', 'Estamos cerca', 'Seis sucursales: CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza.', 'Encontrá la tuya', '#/sucursales'],
+    ['pago', 'Pagás como te sirva', 'Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.', 'Formas de pago', '#/ayuda/preguntas-frecuentes'],
+  ].map(([i, t, x, c, u]) => `<a href="${u}">${icp(i)}<h3>${t}</h3><p>${x}</p><span class="enlace">${c} ${ic('flecha', 'ch')}</span></a>`).join('')}</div></section>
 
   ${RV.inicio()}
 
@@ -462,7 +462,7 @@ function acompanan(p) {
 }
 function quienAcompana(p) {
   const ls = acompanan(p);
-  return ls.length ? `<section class="bloque" id="acompana"><h2>Quién te acompaña</h2><ul class="lista-ic info">${ls.map(x => `<li>${ic('grupo')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '';
+  return ls.length ? `<section class="bloque" id="acompana"><h2>Quién te acompaña</h2><ul class="lista-ic info">${ls.map(x => `<li>${icp('guia')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '';
 }
 
 /* las descripciones de hotel vienen cortadas a un largo fijo: se deja hasta la última frase completa */
@@ -478,10 +478,10 @@ function ficha(id, q) {
   const sActual = () => sal.find(s => s.id === estado.salida);
   if (sActual()) estado.mes = mesDe(sActual().fecha); else estado.mes = meses[0];
   const minGlobal = Math.min(...sal.map(s => (precioSalida(s) || {}).ars || Infinity));
-  const servicios = [['avion', 'Vuelos', p.vuelo], ['cama', 'Alojamiento', p.incluye_hotel], ['auto', 'Traslados', p.incluye_traslado], ['mapa', 'Excursiones', p.incluye_excursiones], ['escudo', 'Asistencia al viajero', p.incluye_asistencia]];
+  const servicios = [['vuelo', 'Vuelos', p.vuelo], ['hotel', 'Alojamiento', p.incluye_hotel], ['traslado', 'Traslados', p.incluye_traslado], ['excursion', 'Excursiones', p.incluye_excursiones], ['asistencia', 'Asistencia al viajero', p.incluye_asistencia]];
   const intro = introDe(p);
   const conLinks = t => esc(t).replace(/(https?:\/\/|www\.)[^\s<]*[^\s<.,;:)]/g, u => `<a class="enlace" target="_blank" rel="noopener" href="${u.startsWith('http') ? u : 'https://' + u}">${u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`);
-  const lista = (arr, icono, cls) => `<ul class="lista-ic ${cls}">${arr.map(x => /:\s*$/.test(x) ? `<li class="subt">${esc(x.replace(/^[^\wÁÉÍÓÚ¿¡(]+/, ''))}</li>` : `<li>${ic(icono)}<span>${conLinks(x.replace(/^[💰📌💳🧳💵👉]+\s*/u, ''))}</span></li>`).join('')}</ul>`;
+  const lista = (arr, icono, cls) => `<ul class="lista-ic ${cls}">${arr.map(x => /:\s*$/.test(x) ? `<li class="subt">${esc(x.replace(/^[^\wÁÉÍÓÚ¿¡(]+/, ''))}</li>` : `<li>${(cls === 'si' && icServicio(x)) || ic(icono)}<span>${conLinks(x.replace(/^[💰📌💳🧳💵👉]+\s*/u, ''))}</span></li>`).join('')}</ul>`;
 
   $app.innerHTML = `
   <div class="envase">
@@ -491,7 +491,7 @@ function ficha(id, q) {
       <div class="chips">${avisos(p).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}${p.tipo !== 'Paquete' && p.tipo !== 'Salida grupal' ? `<span class="sello morado">${esc(p.tipo)}</span>` : ''}</div>
       <h1 class="${p.titulo.length > 45 ? 'largo' : ''}">${esc(p.titulo)}</h1>
       <p class="sub">${esc(p.subtitulo)}</p>
-      <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${ic('cama')}${textoNoches(p)}</span>` : ''}<span>${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</span><span>${ic('avion')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
+      <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${icp('hotel')}${textoNoches(p)}</span>` : ''}<span>${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</span><span>${icp('vuelo')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
       <button class="boton borde chico b-pdf" data-pdf="paquete">${ic('bajar', 'ch')}<span>Descargar PDF</span></button>
     </div>
   </div>
@@ -499,7 +499,7 @@ function ficha(id, q) {
   <div class="envase ficha">
     <div>
       <section class="bloque" id="resumen"><h2>Resumen</h2>
-        <div class="servicios">${servicios.map(([i, t, si]) => `<div class="servicio ${si ? '' : 'no'}">${ic(si ? i : 'cruz')}${si ? t : t + ': no incluye'}</div>`).join('')}</div>
+        <div class="servicios">${servicios.map(([i, t, si]) => `<div class="servicio ${si ? '' : 'no'}">${si ? icp(i) : ic('cruz')}${si ? t : t + ': no incluye'}</div>`).join('')}</div>
         ${intro.length ? `<div class="chico suave" style="margin-top:16px">${intro.slice(0, 3).map(l => `<p style="margin:6px 0">${esc(l)}</p>`).join('')}</div>` : ''}
       </section>
       ${quienAcompana(p)}
@@ -541,8 +541,8 @@ function ficha(id, q) {
     if (!s) { el.innerHTML = '<p class="suave">Elegí una fecha para ver los hoteles.</p>'; return; }
     const ops = s.opciones;
     el.innerHTML = `${ops.length > 1 ? `<p class="chico suave" style="margin:0 0 10px">Esta salida tiene ${ops.length} opciones de hotel. Elegí la que más te guste:</p><div class="opciones-hotel">${ops.map((o, i) => `<button class="chip ${i === estado.opcion ? 'activo' : ''}" data-op="${i}">Opción ${i + 1} · ${o.montos.DOUBLE ? ars(o.montos.DOUBLE.ars) : ''}</button>`).join('')}</div>` : ''}
-      ${d.hoteles ? `<p class="chico suave" style="margin:0 0 10px">Hoteles previstos o similares:</p><ul class="lista-ic info" style="margin-bottom:16px">${d.hoteles.map(h => { const [c, ...r] = h.split(':'); return `<li>${ic('cama')}<span><b>${esc(c)}</b>${r.length ? ': ' + esc(r.join(':')) : ''}</span></li>`; }).join('')}</ul>` : ''}
-      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="h-noches">${h.noches ? `${h.noches}<small>${h.noches === 1 ? 'noche' : 'noches'}</small>` : ic('cama', 'g')}</div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${esc(h.regimen)}</span>` : ''}${h.destino ? `<span>${ic('pin')}${esc(h.destino)}</span>` : ''}</div>${h.texto ? `<p>${esc(frases(h.texto))}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
+      ${d.hoteles ? `<p class="chico suave" style="margin:0 0 10px">Hoteles previstos o similares:</p><ul class="lista-ic info" style="margin-bottom:16px">${d.hoteles.map(h => { const [c, ...r] = h.split(':'); return `<li>${icp('hotel')}<span><b>${esc(c)}</b>${r.length ? ': ' + esc(r.join(':')) : ''}</span></li>`; }).join('')}</ul>` : ''}
+      <div class="hoteles">${(ops[estado.opcion] || ops[0]).hoteles.map(h => `<div class="hotel"><div class="h-noches">${h.noches ? `${h.noches}<small>${h.noches === 1 ? 'noche' : 'noches'}</small>` : icp('hotel')}</div><div class="info"><h3>${esc(h.nombre)}</h3><div class="datos-mini" style="margin-top:4px">${h.estrellas ? `<span class="estrellas" aria-label="${h.estrellas} estrellas">${ic('estrella').repeat(h.estrellas)}</span>` : ''}${h.regimen ? `<span>${icServicio(h.regimen)}${esc(h.regimen)}</span>` : ''}${h.destino ? `<span>${icp('lugar')}${esc(h.destino)}</span>` : ''}</div>${h.texto ? `<p>${esc(frases(h.texto))}</p>` : ''}</div></div>`).join('') || '<p class="suave">Hoteles previstos o similares: los confirma el asesor al reservar.</p>'}</div>`;
     el.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { estado.opcion = +b.dataset.op; todo(); });
   };
   const pintarVue = () => {
@@ -550,7 +550,7 @@ function ficha(id, q) {
     if (!s || !s.vuelos.length) { el.innerHTML = '<p class="suave">Los vuelos se confirman al reservar.</p>'; return; }
     const eq = (s.equipaje || '').split(',');
     el.innerHTML = `<div class="vuelos">${s.vuelos.map(v => `<div class="pasaje"><div class="p-cuerpo"><p class="p-tipo">${esc(v.tipo)} · ${fechaLarga(v.sale && v.sale.slice(0, 10))}</p><div class="p-ruta"><div><div class="cod">${esc(v.ap1)}</div><div class="hs">${hora(v.sale)}</div><div class="mini suave">${esc(v.de)}</div></div><div class="p-via">${ic('avion')}</div><div><div class="cod">${esc(v.ap2)}</div><div class="hs">${hora(v.llega)}</div>${otroDia(v)}<div class="mini suave">${esc(v.a)}</div></div></div></div><div class="p-talon"><div><small>Aerolínea</small><b>${esc(v.aerolinea || 'A confirmar')}</b></div>${v.vuelo ? `<div><small>Vuelo</small><b>${esc(v.vuelo)}</b></div>` : ''}</div></div>`).join('')}</div>
-      <div class="equipaje">${eq.includes('HAND') ? `<span class="servicio">${ic('mochila')}Artículo personal</span>` : ''}${eq.includes('CARRY_ON') ? `<span class="servicio">${ic('valija')}Valija de cabina (carry on)</span>` : ''}${eq.includes('CHECKED') || eq.includes('BAGGAGE') ? `<span class="servicio">${ic('valija')}Valija despachada</span>` : `<span class="servicio no">${ic('cruz')}Sin valija despachada</span>`}</div>`;
+      <div class="equipaje">${eq.includes('HAND') ? `<span class="servicio">${icp('bolso')}Artículo personal</span>` : ''}${eq.includes('CARRY_ON') ? `<span class="servicio">${icp('equipaje')}Valija de cabina (carry on)</span>` : ''}${eq.includes('CHECKED') || eq.includes('BAGGAGE') ? `<span class="servicio">${icp('equipaje')}Valija despachada</span>` : `<span class="servicio no">${ic('cruz')}Sin valija despachada</span>`}</div>`;
   };
   const pintarCaja = () => {
     const ae = document.activeElement; const fid = ae && document.getElementById('caja')?.contains(ae) ? (ae.id ? '#' + ae.id : null) : null;
@@ -624,7 +624,7 @@ function carritoPag() {
     <div class="compra"><div>
       <h1 class="titulo-k" style="font-size:44px;margin-bottom:16px">Tu viaje</h1>
       ${items.map(({ it, i, t }) => `<div class="bloque item-carrito">${foto(t.p, '', false)}<div><a href="#/paquete/${t.p.id}?salida=${t.s.id}"><h3>${esc(t.p.titulo)}</h3></a>
-        <div class="datos-mini" style="margin-top:8px"><span>${ic('calendario')}${fechaLarga(t.s.fecha)} → ${fechaCorta(t.s.vuelta)}</span><span>${ic('cama')}${textoCuartos(t.c)}</span><span>${ic('personas')}${plural(t.pers, 'persona', 'personas')}</span></div>
+        <div class="datos-mini" style="margin-top:8px"><span>${icp('agenda')}${fechaLarga(t.s.fecha)} → ${fechaCorta(t.s.vuelta)}</span><span>${icp('hotel')}${textoCuartos(t.c)}</span><span>${icp('gente')}${plural(t.pers, 'persona', 'personas')}</span></div>
         ${t.o.hoteles.length ? `<p class="mini suave" style="margin:8px 0 0">${t.o.hoteles.map(h => esc(h.nombre)).join(' · ')}</p>` : ''}</div>
         <div style="text-align:right">${cuentaCuartos(t.c).map(([h, n]) => `<div class="mini suave">${t.c.length > n ? HAB[h][0] + ': ' : ''}${ars(t.o.montos[h].ars)} × ${n * HAB[h][1]}</div>`).join('')}<div style="font-size:20px;font-weight:700">${ars(t.total)}</div><button class="enlace" style="background:none;border:0;margin-top:8px" data-quitar="${i}">${ic('basura', 'ch')} Quitar</button></div></div>`).join('')}
       <p class="chico suave">${ic('info', 'ch')} La disponibilidad y el precio se confirman al reservar. Mirá las condiciones en ${items.length > 1 ? 'la sección «Cómo se paga» de ' : ''}${items.map(({ t }) => `<a class="enlace" href="#/paquete/${t.p.id}?salida=${t.s.id}&ver=pagos">${items.length > 1 ? esc(t.p.titulo) : '«Cómo se paga»'}</a>`).join(', ')}.</p>
@@ -704,9 +704,9 @@ function compra(paso) {
       </div>
       <h3 style="margin:22px 0 10px">Medio de pago</h3>
       <div class="medios">
-        <label class="medio"><input type="radio" name="medio" value="mp" checked>${ic('tarjeta')}<span><b>Tarjeta de crédito o débito</b><br><span class="mini suave">Con Mercado Pago. Las cuotas disponibles las ves antes de pagar.</span></span></label>
-        <label class="medio"><input type="radio" name="medio" value="transf">${ic('sucursal')}<span><b>Transferencia bancaria</b><br><span class="mini suave">Te mandamos los datos por mail.</span></span></label>
-        <label class="medio"><input type="radio" name="medio" value="suc">${ic('pin')}<span><b>En una sucursal</b><br><span class="mini suave">Pagás en efectivo o tarjeta en el local.</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="mp" checked>${icp('pago')}<span><b>Tarjeta de crédito o débito</b><br><span class="mini suave">Con Mercado Pago. Las cuotas disponibles las ves antes de pagar.</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="transf">${icp('banco')}<span><b>Transferencia bancaria</b><br><span class="mini suave">Te mandamos los datos por mail.</span></span></label>
+        <label class="medio"><input type="radio" name="medio" value="suc">${icp('local')}<span><b>En una sucursal</b><br><span class="mini suave">Pagás en efectivo o tarjeta en el local.</span></span></label>
       </div>
       <details class="cp" style="margin-top:18px"><summary class="enlace">¿Tenés un código de descuento?</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="cupon" name="cupon" autocapitalize="characters" aria-label="Código de descuento" style="flex:1;min-width:0;width:100%"><button type="button" class="boton borde chico" data-cupon>Aplicar</button></div><span class="mini suave" data-cupon-msj></span></details>
       ${[...new Set(items.map(x => x.t.p))].filter(p => p.descripcion?.pagos).map((p, _, ps) => `<section class="cond"><h3>Condiciones de pago${ps.length > 1 ? `: ${esc(p.titulo)}` : ' del paquete'}</h3><ul>${p.descripcion.pagos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}

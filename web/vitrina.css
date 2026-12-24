@@ -452,3 +452,11 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 }
 button.enlace { background: none; border: 0; }
 .gl-op div > span { flex: 1; text-align: left; }
+
+/* íconos de servicios: más grandes que los de los botones, para que se lea el dibujo */
+.trae .icp { width: 22px; height: 22px; color: var(--morado); margin-right: -1px; } .trae { gap: 12px; }
+.servicio .icp { width: 32px; height: 32px; stroke-width: 1.55; color: var(--morado); } .lista-ic .icp { width: 26px; height: 26px; color: var(--morado); margin-top: -1px; } .lista-ic:is(.si, .info) li:not(.subt) { grid-template-columns: 28px minmax(0, 1fr); } .lista-ic.si .ic { margin-left: 3px; }
+.trio a > .icp { width: 60px; height: 60px; stroke-width: 1.4; color: var(--morado); } .h-noches .icp { width: 40px; height: 40px; color: var(--morado); } .equipaje .servicio .icp { width: 26px; height: 26px; } .medio > .icp { width: 30px; height: 30px; color: var(--morado); }
+@media (max-width: 900px) { .trio a > .icp { width: 34px; height: 34px; grid-row: 1/4; } }
+@media (min-width: 901px) and (max-width: 1200px) { .tarjeta .trae { flex-wrap: wrap; gap: 6px 10px; font-size: 12px; } .tarjeta .trae .icp { width: 19px; height: 19px; } .tarjeta .trae li { gap: 4px; } }
+@media (min-width: 901px) and (max-width: 1200px) { .carrusel.de-tres .linea-d { display: flex; flex-wrap: wrap; font-size: 12px; white-space: normal; } .carrusel.de-tres .linea-d span { white-space: nowrap; } .carrusel.de-tres .linea-d span + span { border-left: 0; margin-left: 0; padding-left: 0; flex-basis: 100%; } }
