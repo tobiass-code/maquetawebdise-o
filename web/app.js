@@ -323,7 +323,7 @@ function home() {
   <section class="gente"><div class="envase"><h2 class="titulo-k">Te atiende <br>una persona</h2></div>
     <div class="ge-fila" aria-hidden="true">${[60, 14, 35, 6, 26, 40, 28, 33, 81].map((n, i) => `<img src="img/equipo/${String(n).padStart(2, '0')}.webp" alt="" loading="lazy" style="--i:${i}">`).join('')}</div>
     <div class="ge-piso"><div class="envase"><div><h3>Te ayuda a elegir</h3><p>Por WhatsApp, por teléfono o en la sucursal. Y sigue tu reserva hasta que viajás.</p><a class="enlace" href="#/quienes-somos">Conocé al equipo ${ic('flecha', 'ch')}</a></div>
-      <div><h3>Está cerca</h3><p>Ocho sucursales: CABA, Pilar, Tortugas Open Mall, La Plata, Córdoba, Paraná, Mendoza y Salta.</p><a class="enlace" href="#/sucursales">Encontrá la tuya ${ic('flecha', 'ch')}</a></div>
+      <div><h3>Está cerca</h3><p>Seis sucursales: CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza.</p><a class="enlace" href="#/sucursales">Encontrá la tuya ${ic('flecha', 'ch')}</a></div>
       <div><h3>Pagás como te sirva</h3><p>Transferencia, online o en la sucursal, según el paquete. Algunos se reservan con una seña.</p><a class="enlace" href="#/ayuda/preguntas-frecuentes">Formas de pago ${ic('flecha', 'ch')}</a></div></div></div></section>
 
   ${RV.inicio()}

@@ -217,7 +217,7 @@ Sirve para país, ciudad, categoría y búsqueda.
 
 ### 4.10 Sucursales · P2 (nueva)
 Hoy solo están en el footer.
-- [ ] Mapa con las 8: Pilar, Callao y Córdoba (CABA), TOM Tortugas Open Mall, La Plata, Nueva Córdoba, Paraná, Mendoza, Salta.
+- [ ] Mapa con las 6: Pilar, Callao y Córdoba (CABA), La Plata, Nueva Córdoba, Paraná, Mendoza.
 - [ ] Ficha por sucursal: foto, dirección, horario, cómo llegar, WhatsApp.
 
 ### 4.11 Quiénes somos · P3
