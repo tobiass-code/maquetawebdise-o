@@ -146,7 +146,7 @@ function activarPortada(raiz) {
 function flujo(id, ps, tipo) {
   return `<div class="flujo ${tipo}" id="${id}" data-tipo="${tipo}" data-cambia aria-roledescription="carrusel">
     <div class="fl-escena">${ps.map((p, i) => tipo === 'blanca'
-    ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
+    ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
     ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
 }
@@ -209,6 +209,15 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
   if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-texto.activa .fl-gigante')); }
 }
 
+/* fila de cards con flechas a los costados; el lado donde sigue habiendo viajes termina en un difuminado */
+const riel = ps => `<div class="riel"><button class="redondo ri-f" data-riel="-1" aria-label="Ver los viajes anteriores">${ic('atras')}</button><div class="carrusel crece" data-cambia>${ps.map(tarjeta).join('')}</div><button class="redondo ri-f der" data-riel="1" aria-label="Ver más viajes">${ic('flecha')}</button></div>`;
+function activarRiel(el) {
+  const c = el.querySelector('.carrusel'), [a, b] = el.querySelectorAll('.ri-f'); activarCrece(c);
+  const ver = () => { const antes = c.scrollLeft > 4, mas = c.scrollLeft < c.scrollWidth - c.clientWidth - 4; c.classList.toggle('hay-antes', antes); c.classList.toggle('hay-mas', mas); a.disabled = !antes; b.disabled = !mas; el.classList.toggle('sin-f', !antes && !mas); };
+  el.addEventListener('click', e => { const f = e.target.closest('.ri-f'); if (f) c.scrollBy({ left: +f.dataset.riel * (c.children[1].offsetLeft - c.children[0].offsetLeft) * 2, behavior: quieto() ? 'auto' : 'smooth' }); });
+  c.addEventListener('scroll', ver, { passive: true }); new ResizeObserver(ver).observe(c); ver();
+}
+
 /* «Escapadas por Argentina»: la card bajo el mouse crece y las demás se achican (el resto está en el CSS). Acá solo se elige desde dónde crece, para que no se corte en los bordes */
 function activarCrece(el) {
   if (!el) return; [...el.children].forEach(c => c.addEventListener('mouseenter', () => { const e = el.getBoundingClientRect(), w = c.offsetWidth, x = e.left + c.offsetLeft - el.scrollLeft, sobra = w * .55; const izq = Math.min(1, Math.max(0, (x - e.left) / sobra)), der = Math.min(1, Math.max(0, (e.right - x - w) / sobra)); c.style.setProperty('--ox', (izq < .5 ? izq : der < .5 ? 1 - der : .5) * 100 + '%'); }));
@@ -249,7 +258,7 @@ function seccion(q, ps) {
   if (q.q) return '';
   if (q.region && FRASE[q.region] && !q.cat) {
     const r = q.region, ds = DEST(r).slice(0, 7), f = FONDO[r].find(d => FOTOS[d]);
-    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'h-caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t"><h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
+    return `<section class="sec sec-reg ${r === 'Caribe' ? 'mar' : ''}" style="--reg:${COLOR[r]}"><div class="sec-foto">${imagen(FOTOS[f][r === 'Caribe' ? 1 % FOTOS[f].length : 0], '100vw', true)}${video({ Caribe: 'h-caribe', Europa: 'europa' }[r])}</div>${PAUSAR}<div class="envase"><div class="sec-t">${icLugar(r)}<h1 class="titulo-k">${esc(NOMBRE_REGION[r] || r)}</h1><p>${FRASE[r]}</p><p class="sec-n">${plural(ps.length, 'viaje', 'viajes')}${vivos.length ? `, desde <b>${ars(minimo(vivos))}</b> por persona` : ''}</p></div>
       <nav class="sec-ds" aria-label="${r === 'Experiencias' ? 'Experiencias' : 'Destinos'}">${r === 'Experiencias' ? SHOWS().slice(0, 7).map(p => `<a href="${urlP(p)}">${imagen(fotoDe(p), '180px')}<b>${esc(corto(p))}</b></a>`).join('') : ds.map(d => `<a href="${con({ region: r, q: d })}">${imagen(FOTOS[d][d === f ? FOTOS[d].length - 1 : 0], '180px')}<b>${esc(d)}</b></a>`).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Salidas Grupales' && !q.region) {
@@ -299,5 +308,5 @@ function activarRegiones(raiz) {
   }));
   el.querySelector('.g-nombres').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); } });
 }
-return { activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, experiencias, activarExperiencias, activarCrece, tres };
+return { activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, experiencias, activarExperiencias, riel, activarRiel, tres };
 };

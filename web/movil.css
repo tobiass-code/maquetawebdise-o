@@ -61,7 +61,7 @@
   .sec-ds b { font-size: 21px; }
   .sec-gru > .envase:first-child { padding-top: 22px; gap: 14px; }
   .sec-gru h1 { font-size: clamp(42px, 12vw, 72px); }
-  .sec-gru .sec-foto { height: 104px; }
+  .sec-gru .sec-foto { height: 210px; }
   .sec-meses { padding-block: 14px 12px; }
   .cab-listado { padding: 8px 0; margin-bottom: 8px; gap: 8px 12px; align-items: center; }
   .cab-listado:not(:has(h1)) { position: sticky; top: 56px; z-index: 20; background: #fff; flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; }

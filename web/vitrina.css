@@ -408,7 +408,7 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 .g-nombres button { transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .4s, height .5s cubic-bezier(.2,.7,.2,1), padding .5s cubic-bezier(.2,.7,.2,1), margin .5s cubic-bezier(.2,.7,.2,1); } .g-nombres button.activa:not(:first-child) { margin-top: .16em; }
 .gl-rotulos .gl-sale { background: #fff; color: var(--morado-osc); margin: 12px 0 0; translate: -50% 0; }
 /* el buscador comparte el fondo con «Paquetes por destino» */
-#precios { padding-top: 0; } #precios .buscador { color: var(--tinta); }
+.vitrina:has(> .busca-banda) { padding-top: 0; } .vitrina .buscador { color: var(--tinta); }
 
 /* contacto: una sola columna, con «hablar ahora» debajo del título y el formulario después */
 .p-contacto .compra { grid-template-columns: minmax(0, 760px); justify-content: center; }
@@ -429,3 +429,26 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 
 /* teléfono en el encabezado */
 .enc-tel { white-space: nowrap; } .enc-acc a.enc-tel { color: var(--morado); font-weight: 700; font-size: 15px; }
+
+/* ===== íconos propios (paisajes.js) ===== */
+.icp { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .icp .k { fill: var(--rosa); stroke: none; } .icp .t { stroke: var(--rosa); } .icp .b { fill: #fff; stroke: none; }
+.enc-acc .icp { color: var(--morado); } .pestanas a .icp { width: 32px; height: 32px; stroke-width: 1.55; color: var(--morado); transition: transform .3s cubic-bezier(.2,.9,.3,1.3); } .pestanas a:hover .icp { transform: translateY(-3px); }
+.pestanas a { flex-direction: column; gap: 3px; padding-top: 4px; } .pestanas .icp { overflow: visible; }
+@media (min-width: 901px) { .pestanas a, .pestanas a .icp { transition: padding .25s, height .25s, opacity .2s, transform .3s; } .encabezado.baja .pestanas a { gap: 0; padding-top: 10px; } .encabezado.baja .pestanas a .icp { height: 0; opacity: 0; } }
+.gl-op div .icp { width: 26px; height: 26px; color: var(--morado); vertical-align: middle; margin-right: 10px; }
+.sugerencias .icp, .menu-cel .icp { width: 30px; height: 30px; color: var(--morado); } .datos-mini .icp { width: 24px; height: 24px; color: var(--morado); }
+.fl-pin .icp { display: inline-block; width: 22px; height: 22px; vertical-align: -.4em; margin-right: 6px; color: var(--morado); } .sec-t > .icp { width: 68px; height: 68px; stroke-width: 1.4; margin-bottom: 14px; display: block; } .sec-reg .icp .k { fill: #fff; } .sec-reg .icp .t { stroke: #fff; }
+.gl-ficha h3:has(.icp) { display: flex; align-items: center; gap: 10px; } .gl-ficha h3 .icp { width: 36px; height: 36px; color: var(--morado); }
+@media (min-width: 901px) and (max-width: 1240px) { .enc-acc > a.solo-esc .icp { display: none; } }
+@media (max-width: 900px) { .pestanas a { justify-content: center; } .pestanas a .icp { width: 28px; height: 28px; } }
+
+/* fila con flechas y borde difuminado */
+@property --fi { syntax: '<length>'; inherits: false; initial-value: 0px; } @property --fd { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.riel { position: relative; } .ri-f { display: none; }
+@media (min-width: 901px) {
+  .riel .crece { transition: --fi .3s, --fd .3s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fi), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fi), #000 calc(100% - var(--fd)), transparent); } .riel .crece.hay-antes { --fi: 46px; } .riel .crece.hay-mas { --fd: 46px; }
+  .ri-f { display: grid; position: absolute; z-index: 7; top: 190px; left: -26px; background: #fff; color: var(--negro); border-color: #fff; box-shadow: var(--sombra-2); transition: opacity .25s, background .2s, color .2s; } .ri-f.der { left: auto; right: -26px; } .ri-f:hover { background: var(--negro); color: #fff; } .ri-f:disabled { opacity: 0; pointer-events: none; } .sin-f .ri-f { display: none; }
+  .cab-seccion:has(+ .riel) { position: relative; z-index: 8; }
+}
+button.enlace { background: none; border: 0; }
+.gl-op div > span { flex: 1; text-align: left; }

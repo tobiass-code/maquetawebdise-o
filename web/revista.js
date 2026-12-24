@@ -126,8 +126,11 @@ const viajeNews = v => { const p = porId[v.id], f = v.foto ? v.foto.u ? v.foto :
   return `<li><a class="nl-v" ${p ? `href="${h.urlP(p)}"` : `href="${v.link}" target="_blank" rel="noopener"`}>${im(f, '(max-width:900px) 112px, 210px')}<div><p class="ceja">${esc(v.tipo)}</p><h3>${esc(v.titulo)}</h3><p>${esc(v.destacado)}</p>${v.info ? `<p class="nl-d">${esc(v.info)}</p>` : ''}</div><p class="nl-p">${v.cuotas} cuotas de<b>${h.ars(v.cuota)}</b><span>${p ? 'Ver el viaje' : 'Ver en deturista.com'}</span></p></a></li>`; };
 const newsletter = () => `${cabezal('newsletter')}<div class="envase nl"><header class="nl-cab"><h1>El newsletter</h1><time datetime="${NL.fecha}">${CORTA}</time></header><p class="nl-sub">Cuotas en pesos publicadas en el envío del ${CORTA}. Pueden cambiar: el precio vigente es el que ves al abrir cada viaje.</p>${NL.grupos.map(g => `<section class="nl-g"><h2>${esc(g.titulo)}</h2><ul>${g.viajes.map(viajeNews).join('')}</ul></section>`).join('')}</div>`;
 
+/* primero la nota de lo que la persona estuvo mirando; si no miró nada, el orden de siempre */
+const ORDEN = [2, 0, 3, 1, 4, 5].map(i => NOTAS[i]);
+const ordenadas = () => { const v = GUSTOS.vistos(), p = n => (n.region === GUSTOS.region() ? GUSTOS.puntos(n.region) : 0) + n.paquetes.filter(x => v.includes(x)).length * 3; return [...ORDEN].sort((x, y) => p(y) - p(x)); };
 function indice() {
-  const [a, b, c, d, e, f] = NOTAS;
+  const [c, a, d, b, e, f] = ordenadas();
   return `${cabezal()}<div class="envase pp-indice"><h1 class="solo-lector">Detupaper, la revista de DeTurista</h1>
     <div class="pp-portada">${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(a, 'lado')}${nota(d, 'lado')}</div></div>
     ${tiraNews}<div class="pp-mas">${nota(b, 'chica')}${nota(e, 'chica')}${nota(f, 'chica')}</div></div>`;
@@ -140,7 +143,7 @@ function pagina(id) {
     <section class="seccion"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Viajes que pasan por ahí</h2></div></div>${ps.length > 2 ? `<div class="carrusel" data-cambia>${ps.map(V.tarjeta).join('')}</div>` : ps.map(V.fila).join('')}</div></section>
     <section class="seccion lila"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Seguí leyendo</h2></div><a class="enlace" href="#/revista">Ver todas ${ic('flecha', 'ch')}</a></div><div class="pp-mas">${otras.map(o => nota(o, 'chica')).join('')}</div></div></section>`;
 }
-const inicio = () => `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo"><span class="sr">Detupaper</span></h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-portada">${nota(NOTAS[2], 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(NOTAS[0], 'lado')}${nota(NOTAS[3], 'lado')}</div></div></div></section>`;
+const inicio = () => { const [c, a, d] = ordenadas(); return `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo"><span class="sr">Detupaper</span></h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-portada">${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(a, 'lado')}${nota(d, 'lado')}</div></div></div></section>`; };
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
 return { cabezal, newsletter, indice, pagina, inicio, deViaje, NOTAS, porNota };
 };

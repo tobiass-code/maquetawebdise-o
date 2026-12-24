@@ -86,7 +86,7 @@ El navegador muestra; **nunca decide**. Todo importe que llegue del navegador se
 - Documentos y nacimientos. En la maqueta viven en `sessionStorage` mientras se compra y se borran al confirmar. En la real van al servidor por HTTPS y no se guardan en el navegador.
 - Datos de tarjeta: los toma Mercado Pago, no pasan por la web ni por el servidor propio.
 
-En `localStorage` puede quedar solo el carrito (ids y cantidades).
+En `localStorage` puede quedar solo el carrito (ids y cantidades) y los gustos (`dt_gustos`: puntaje por región, por salidas grupales y los ids de los últimos 12 viajes vistos).
 
 Al publicar, subir solo lo que usa la página: hoy también se publican `web/scripts/`, `web/capturas/` y `web/README.md`.
 
@@ -127,3 +127,21 @@ Hoy se carga a mano en `web/newsletter.js`. En la web real tiene que entrar solo
 - Los viajes se muestran con el diseño de la web, a partir de los datos. El HTML del mail está hecho para casillas de correo: sirve como «Ver el mail original», dentro de un `iframe` con `sandbox` y sin scripts, y sin los enlaces de seguimiento ni de baja de quien lo recibió.
 - Las cuotas son las del día del envío. Si el viaje cambió de precio o salió de la web, manda la ficha: se avisa o se saca el renglón.
 - Falta definir de qué base sale la cuota del mail (doble, familiar…): la planilla no lo dice y no coincide con la que muestra la ficha.
+
+## Lo que mira cada persona
+
+**Hoy, en la maqueta** (`web/gustos.js`): sin cuenta y sin servidor. El navegador recuerda qué regiones, salidas grupales, viajes y notas abrió. Con eso el inicio sube «Salidas grupales» debajo de la portada si es lo que más mira, «Paquetes por destino» abre en su región, aparece «Viajes parecidos» y Detupaper pone primero la nota de esa región. «Olvidar lo que miré» lo borra. En otro navegador o dispositivo empieza de cero.
+
+**Lo que falta para que siga a la persona** [PROPUESTA]
+
+| Pedido | Recibe | Devuelve |
+|---|---|---|
+| `POST /cuentas` y `POST /cuentas/sesion` | mail; se entra con un código o un enlace que llega por mail | cookie de sesión `HttpOnly` |
+| `POST /eventos` | tipo, id de viaje o región, fecha | 204 |
+| `GET /cuentas/mia/sugerencias` | con sesión | orden del inicio, viajes parecidos y nota principal |
+| `DELETE /cuentas/mia/eventos` | con sesión | borra lo registrado |
+
+- **Qué clicks guardar**: viaje abierto, región o «Salidas grupales», búsqueda (destino, mes, desde dónde), nota leída, viaje sumado al carrito, cotización pedida y reserva. No hace falta guardar cada movimiento.
+- **Para el newsletter**: con la cuenta, o con el mail que dejó en el boletín, se arma una etiqueta por persona («Caribe», «Salidas grupales», «sale desde Córdoba») y el Hub manda a cada grupo lo suyo. Al que dejó algo en el carrito se le puede escribir una vez.
+- **Permiso**: casilla aparte y sin marcar («Quiero que me recomienden viajes según lo que miro»), explicada en la política de privacidad, con baja en cada mail y borrado a pedido (Ley 25.326). Legales tiene que aprobar el texto. Definir cuánto tiempo se guarda; propuesta: 12 meses.
+- **Comprar no debería pedir cuenta**: se compra con el mail y, al terminar, se ofrece crear la cuenta con ese mismo mail para ver viajes, pagos y vouchers. Las compras anteriores se unen por el mail, una vez verificado.
