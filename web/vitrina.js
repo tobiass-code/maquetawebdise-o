@@ -148,8 +148,7 @@ function flujo(id, ps, tipo) {
     <div class="fl-escena">${ps.map((p, i) => tipo === 'blanca'
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${ic('pin', 'ch')}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
     : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
-    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div>` : ''}
-    ${tipo === 'blanca' ? '' : `<div class="fl-mando">${flechas('Viaje anterior', 'Viaje siguiente')}<span class="fl-num"><b>1</b> de ${ps.length}</span><button class="redondo fl-pausa" data-pausa aria-label="Pausar el pase automático">${PAUSA}</button></div>`}</div>`;
+    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div>` : ''}</div>`;
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
@@ -196,20 +195,17 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
   const pintar = () => {
     C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
     T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; }); enfocar();
-    el.querySelector('.fl-num b').textContent = i + 1;
     pasarFondo(fondo, ps[i]);
   };
-  const mover = d => { i = (i + d + n) % n; pintar(); };
-  el.addEventListener('click', e => { const f = e.target.closest('[data-ir-a]'), c = e.target.closest('.fl-card'); if (f) mover(+f.dataset.irA); else if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
+  const mover = d => { const enfocado = el.contains(document.activeElement); i = (i + d + n) % n; pintar(); if (enfocado) T[i]?.querySelector('h3 a').focus({ preventScroll: true }); };
+  el.addEventListener('click', e => { const c = e.target.closest('.fl-card'); if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
   manejar(el, mover); pintar();
-  /* pasa solo cada 5 s. Espera si el mouse o el foco están encima, si no se ve o si hay algo abierto; después de tocarlo descansa 12 s */
-  const bp = el.querySelector('[data-pausa]'), num = el.querySelector('.fl-num'); let parado = quieto(), encima = false, seVe = false, toca = 0;
-  const pinta = () => { bp.innerHTML = parado ? SEGUIR : PAUSA; bp.setAttribute('aria-label', parado ? 'Que pasen solos' : 'Pausar el pase automático'); num.setAttribute('aria-live', parado ? 'polite' : 'off'); }; pinta();
-  bp.addEventListener('click', () => { parado = !parado; toca = 0; pinta(); });
+  /* pasa sola cada 2 s, sin botones. Se frena con el mouse o el foco encima, si no se ve o si hay algo abierto; después de tocarla con el dedo descansa 5 s */
+  let encima = false, seVe = false, toca = 0, falta = 2000;
   el.addEventListener('pointerenter', e => { encima = e.pointerType === 'mouse'; }); el.addEventListener('pointerleave', () => { encima = false; });
-  ['pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (!e.target.closest('[data-pausa]')) toca = Date.now() + 12000; }));
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') toca = Date.now() + 5000; });
   new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; }, { threshold: .5 }).observe(el);
-  let falta = 5; const reloj = setInterval(() => { if (!el.isConnected) return clearInterval(reloj); if (parado || encima || !seVe || document.hidden || Date.now() < toca || el.querySelector(':focus-visible') || document.body.style.overflow === 'hidden') { falta = 5; return; } if (--falta <= 0) { falta = 5; mover(1); } }, 1000);
+  if (!quieto()) { const reloj = setInterval(() => { if (!el.isConnected) return clearInterval(reloj); if (encima || !seVe || document.hidden || Date.now() < toca || el.querySelector(':focus-visible') || document.body.style.overflow === 'hidden') { falta = 2000; return; } if ((falta -= 250) <= 0) { falta = 2000; mover(1); } }, 250); }
   if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-texto.activa .fl-gigante')); }
 }
 
