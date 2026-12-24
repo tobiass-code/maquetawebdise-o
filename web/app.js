@@ -302,9 +302,9 @@ function home() {
     { foto: f0('Santorini'), corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Una giftcard para que elija a dónde.', cta: 'Armar una giftcard', href: '#/giftcards' },
   ];
   const html = `
-  ${V.portada(slides, buscadorHTML())}
+  ${V.portada(slides)}
 
-  <section class="vitrina" id="precios"><div class="v-fondo"></div><div class="envase">
+  <section class="vitrina" id="precios"><div class="v-fondo"></div><div class="busca-banda"><div class="envase buscador">${buscadorHTML()}</div></div><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">De menor a mayor precio</p><h2 class="titulo-k">Paquetes por destino</h2></div>
       <div class="chips desliza" role="group" aria-label="Región">${pestH.map((r, i) => `<button class="chip ${i ? '' : 'activo'}" aria-pressed="${!i}" data-tab="${r}">${NOMBRE_REGION[r] || r}</button>`).join('')}</div></div>
     <div id="car-reg"></div>
