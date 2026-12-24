@@ -123,7 +123,7 @@ function activarPortada(raiz) {
       mover(F[i], { left: [`${desde.left - caja.left}px`, '0px'], top: [`${desde.top - caja.top}px`, '0px'], width: [`${desde.width}px`, `${caja.width}px`], height: [`${desde.height}px`, `${caja.height}px`], borderRadius: ['14px', '0px'] }, { duration: CRECE, easing: SUAVE });
       mover(F[antes], { filter: ['brightness(1)', 'brightness(.12)'] }, { duration: CRECE, easing: SUAVE });
       /* 2 · el texto viejo se va para la izquierda */
-      mover(T[antes], { visibility: ['visible', 'visible'], opacity: [1, 0], transform: ['none', 'translateX(-90px)'] }, { duration: 360, easing: 'ease-in' });
+      mover(T[antes], { opacity: [1, 0], transform: ['none', 'translateX(-90px)'] }, { duration: 360, easing: 'ease-in' });
       /* 3 · la fila se corre un lugar, una atrás de otra */
       K.filter((k, j) => j !== i).sort((a, b) => a.style.order - b.style.order).forEach((k, o) => { const j = K.indexOf(k), x = k.getBoundingClientRect().left; const de = eran[j] != null && eran[j] > x - 1 ? eran[j] - x : k.offsetWidth * 1.4; mover(k, { transform: [`translateX(${de}px)`, 'none'], opacity: eran[j] == null || eran[j] <= x - 1 ? [0, 1] : [1, 1] }, { duration: CRECE, delay: 60 + o * 55, easing: SUAVE, fill: 'backwards' }); });
       /* 4 · el título nuevo sube desde la máscara, después lo demás */

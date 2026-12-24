@@ -29,7 +29,8 @@ Número de WhatsApp, cupones, pago con Mercado Pago, legales. Qué necesita del 
 - `vitrina.js` / `vitrina.css`: portada que rota, coverflow, regiones, cards y el cambio de card a panel con todas las salidas (el contenedor lleva `data-cambia`; el botón, `data-salidas=ID`).
 - `viaje.js`, `mapa.js`, `recorridos.js`: mapa del recorrido y día por día. `scripts/lugares.json` tiene las coordenadas y `scripts/mapa.py` arma los datos.
 - `animaciones.js` / `animaciones.css`: movimientos (`window.MOV`); con «reducir movimiento» no hay ninguno.
-- `revista.js` / `revista.css`: **El Paper** (`#/revista`). Seis notas, cada una con su diseño. Las tapas son ilustraciones propias (`img/ilus/`, generadas con IA en Magnific, proyecto «REDISEÑO WEB»); adentro van fotos reales. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
+- `revista.js` / `revista.css`: **Detupaper** (`#/revista`). Portada de diario digital: una nota principal, dos al costado y tres abajo; cada una se abre a pantalla completa (`body.leyendo`) y se cierra con el botón o Escape. Titulares en Knockout, cuerpo en Poppins, fotos reales. Los textos son borradores con sus fuentes al pie: el equipo los revisa antes de publicar.
+- `newsletter.js`: los viajes del último newsletter (`#/revista/newsletter`). **Se cambia una vez por semana y es el único archivo que hay que tocar**; las instrucciones están arriba de todo.
 
 - `siluetas.js`: paisajes del borde del pie y de las giftcards. `giftcards.js`: `#/giftcards` (montos y cotización publicados el 23/12/2026; no cobra).
 - `ustedes.js`: álbum 3D de pasajeros (`#/revista/ustedes`) y reseñas (`#/revista/resenas`). Todo lo que muestran es ejemplo y está marcado así hasta tener material real.

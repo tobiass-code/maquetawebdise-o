@@ -44,10 +44,6 @@
   .buscador .boton { grid-column: auto; min-height: 58px; padding: 0 12px; }
   .buscador select { text-overflow: ellipsis; }
   .vitrina { padding: 36px 0 28px; }
-  .pp-trio, .pp-mas { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; align-items: stretch; }
-  .pp-trio > *, .pp-mas > * { flex: 0 0 min(80%, 330px); scroll-snap-align: start; min-width: 0; }
-  .pp-trio .tapa h3 { font-size: 30px; }
-  .pp-trio .pp-im, .pp-trio .tapa .pp-im, .pp-trio .color .pp-im, .pp-trio .noche .pp-im { flex: none; min-height: 0; aspect-ratio: 4/5; }
   .gc-casa .envase { padding-block: 36px; gap: 20px; }
   .gc-pila { height: 230px; }
 
@@ -160,7 +156,6 @@
   /* ---------- 8 · El Paper, Ustedes y Reseñas ---------- */
   .pp-cabeza .pp-logo { min-height: 44px; }
   .pp-nav a { padding: 10px 4px; min-height: 44px; }
-  .pp-indice { gap: 26px; }
   .pd-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; }
   .pd-fotos figure { flex: 0 0 82%; scroll-snap-align: start; }
   .al { --w: 88vw; }
@@ -212,9 +207,6 @@
   .form, .tarjetas-3, .vuelos, .dos-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .form .todo { grid-column: 1 / -1; }
   .re-muro { columns: 2; }
-  .pp-indice { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pp-indice > a { grid-column: auto !important; }
-  .pp-indice > a:first-child { grid-column: 1 / -1 !important; }
   .gc-tapa .envase { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gc-tapa .gc { max-width: none; }
 }

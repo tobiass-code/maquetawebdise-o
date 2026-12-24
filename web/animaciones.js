@@ -17,7 +17,7 @@ const seguro = f => (...a) => { try { return f(...a); } catch (e) { console.warn
 const aLaVista = (el, minimo = .25) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * minimo && r.left < innerWidth && r.right > 0; };
 
 /* ---------- entradas al bajar ---------- */
-const QUE_ENTRA = '.cab-seccion, .carrusel, .beneficio, .boletin, .resultados > *, .bloque:not(.ok), .dia, .nota-card, .sec-t, .sec-ds a, .sec-puertas a, .gl-txt > *, .gc-casa .envase > *, .gc-pasos li, .gc-arma section, .re-muro > *, .us-intro, .ge-piso .envase > div, .pp-indice > a';
+const QUE_ENTRA = '.cab-seccion, .carrusel, .beneficio, .boletin, .resultados > *, .bloque:not(.ok), .dia, .nota-card, .sec-t, .sec-ds a, .sec-puertas a, .gl-txt > *, .gc-casa .envase > *, .gc-pasos li, .gc-arma section, .re-muro > *, .us-intro, .ge-piso .envase > div';
 const QUIETO = '#info, #pagos, .b-dias, .compra *, .vitrina .cab-seccion';
 function entrar(el, i = 0) {
   if (el.matches('.carrusel')) return tarjetas(el, i);
@@ -168,10 +168,11 @@ function tilde(ok, fiesta) {
 }
 
 /* ---------- paso entre pantallas ---------- */
-const idDe = h => (h.match(/^#\/paquete\/(\d+)/) || [])[1];
+const idDe = h => (h.match(/^#\/paquete\/(\d+)/) || h.match(/^#\/revista\/([a-z]+-?[a-z]*)$/) || [])[1];
 /* la foto de un paquete que está a la vista: la grande de su ficha o la de su tarjeta, fila o renglón del carrito */
 function fotoDe(id, hash) {
   if (!id) return null;
+  if (!/^\d/.test(id)) return [idDe(hash) === id ? $app.querySelector('article[class^="pp-"] .pp-im') : $app.querySelector(`.pp-n[href="#/revista/${id}"] .pp-im`)].find(f => aLaVista(f, .1)) || null; // la foto de la nota crece desde su tarjeta
   if (idDe(hash) === id) return [$app.querySelector('.galeria .foto')].find(f => aLaVista(f)) || null;
   const es = new RegExp(`^#/paquete/${id}(\\?|$)`); const de = tocada; tocada = null;
   if (de && aLaVista(de) && es.test(de._href)) return de;

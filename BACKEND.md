@@ -119,3 +119,11 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 ## Localidades («¿De dónde sos?»)
 - `ciudades.js` tiene las localidades del país con su provincia (Georef, datos.gob.ar, y GeoNames; las dos piden que se las nombre: CC BY 4.0). Se rearma con `scripts/ciudades.py` y se baja recién cuando alguien llega al mapa.
 - La recomendación usa la ciudad con salidas publicadas más cercana en línea recta, no por ruta.
+
+## Newsletter de la semana
+Hoy se carga a mano en `web/newsletter.js`. En la web real tiene que entrar solo:
+- Cuando se aprueba el envío, el Hub avisa a la web (`POST /newsletters`, con clave de servidor a servidor) con `fecha`, `asunto`, los viajes (`id`, título, destacado, cuotas) y el HTML del mail.
+- `GET /newsletters/ultimo` alimenta la tira de Detupaper; `GET /newsletters/{fecha}` guarda cada envío en su propia dirección. Uno nuevo no pisa al anterior.
+- Los viajes se muestran con el diseño de la web, a partir de los datos. El HTML del mail está hecho para casillas de correo: sirve como «Ver el mail original», dentro de un `iframe` con `sandbox` y sin scripts, y sin los enlaces de seguimiento ni de baja de quien lo recibió.
+- Las cuotas son las del día del envío. Si el viaje cambió de precio o salió de la web, manda la ficha: se avisa o se saca el renglón.
+- Falta definir de qué base sale la cuota del mail (doble, familiar…): la planilla no lo dice y no coincide con la que muestra la ficha.

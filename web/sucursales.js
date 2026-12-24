@@ -1,17 +1,17 @@
 /* Sucursales: la Argentina en vista isométrica y una estampilla por local, atada con un hilo a su lugar.
    El mapa sale de argentina.js (límites oficiales del IGN) y se dibuja acá; las estampillas también son dibujo propio. */
 window.SUCURSALES = h => {
-const { esc, ic, WA } = h;
+const { esc, ic } = h;
 /* cid = la ficha del local en Google Maps, la misma que enlaza la web actual. c = [longitud, latitud], aproximada a escala de país.
    hora: Paraná la publica la web actual. Las otras cinco las confirmó el equipo (24/12/2026). */
 const HABIL = 'Lunes a viernes de 9 a 20 y sábados de 9 a 18';
 const LISTA = [
-  { n: 'CABA', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', hora: HABIL, cid: '11693321038017998434', c: [-58.39, -34.6], k: '#E9A92B' },
-  { n: 'Pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', hora: HABIL, cid: '11701964326516081757', c: [-58.86, -34.45], k: '#4E9A63' },
-  { n: 'La Plata', prov: 'Buenos Aires', dir: 'Diagonal 74 n.º 1648, entre 49 y 50', hora: HABIL, cid: '14222061728126026551', c: [-57.96, -34.92], k: '#7DB6DC' },
-  { n: 'Córdoba', prov: 'Córdoba', dir: 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', hora: HABIL, cid: '5394341628917467609', c: [-64.19, -31.43], k: '#E2703A' },
-  { n: 'Paraná', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86', hora: 'Todos los días de 10 a 21', cid: '6830832401590842856', c: [-60.49, -31.75], k: '#F0C9A0' },
-  { n: 'Mendoza', prov: 'Mendoza', dir: 'General Espejo 143, Ciudad de Mendoza', hora: HABIL, cid: '9807771641755614807', c: [-68.85, -32.89], k: '#B9D3E8' },
+  { n: 'CABA', foto: 'caba', prov: 'CABA', dir: 'Av. Córdoba 1801/07, esquina Callao', hora: HABIL, cid: '11693321038017998434', c: [-58.39, -34.6], k: '#E9A92B' },
+  { n: 'Pilar', foto: 'pilar', prov: 'Buenos Aires', dir: 'Las Camelias 3324, Office Park Norte, of. 91. Colectora Panamericana km 42,5', hora: HABIL, cid: '11701964326516081757', c: [-58.86, -34.45], k: '#4E9A63' },
+  { n: 'La Plata', foto: 'la-plata', prov: 'Buenos Aires', dir: 'Diagonal 74 n.º 1648, entre 49 y 50', hora: HABIL, cid: '14222061728126026551', c: [-57.96, -34.92], k: '#7DB6DC' },
+  { n: 'Córdoba', foto: 'cordoba', prov: 'Córdoba', dir: 'Av. Hipólito Yrigoyen 404, Nueva Córdoba', hora: HABIL, cid: '5394341628917467609', c: [-64.19, -31.43], k: '#E2703A' },
+  { n: 'Paraná', foto: 'parana', prov: 'Entre Ríos', dir: 'Shopping Paso del Paraná, local 86', hora: 'Todos los días de 10 a 21', cid: '6830832401590842856', c: [-60.49, -31.75], k: '#F0C9A0' },
+  { n: 'Mendoza', foto: 'mendoza', prov: 'Mendoza', dir: 'General Espejo 143, Ciudad de Mendoza', hora: HABIL, cid: '9807771641755614807', c: [-68.85, -32.89], k: '#B9D3E8' },
 ];
 /* ---------- dibujos, en 100 × 92 ---------- */
 const arbol = (x, y, s = 1, a = '#1F5A3A', b = '#2F7A4C') => `<path d="M${x} ${y}v${-9 * s}" stroke="#4A2E1C" stroke-width="${1.6 * s}"/><path fill="${b}" d="M${x} ${y - 26 * s}c${7 * s} ${5 * s} ${8 * s} ${20 * s} 0 ${20 * s}s${-7 * s} ${-15 * s} 0 ${-20 * s}"/><path fill="${a}" d="M${x} ${y - 26 * s}c${7 * s} ${5 * s} ${8 * s} ${20 * s} 0 ${20 * s}"/>`;
@@ -57,7 +57,7 @@ function mapa(cual) {
 }
 const lugarDe = s => encodeURIComponent(`${s.dir.replace(/\. Todos los días.*/, '')}, ${s.n}, Argentina`); const enMapa = s => `https://www.google.com/maps?cid=${s.cid}`, ruta = s => `https://www.google.com/maps/dir/?api=1&destination=${lugarDe(s)}`;
 const HORARIO = 'de lunes a viernes de 9 a 20 y los sábados de 9 a 18';
-const acciones = s => `${s.dir ? `<a class="boton borde chico" target="_blank" rel="noopener" href="${ruta(s)}">${ic('pin', 'ch')} Cómo llegar</a>` : ''}<a class="boton borde chico" href="#/contacto?sucursal=${encodeURIComponent(s.n)}">${ic('mail', 'ch')} Escribir</a><a class="boton wa chico" target="_blank" rel="noopener" href="${WA('Hola, quiero ir a la sucursal ' + s.n)}">${ic('whatsapp', 'ch')} WhatsApp</a>`;
+const acciones = s => `${s.dir ? `<a class="boton borde chico" target="_blank" rel="noopener" href="${ruta(s)}">${ic('pin', 'ch')} Cómo llegar</a>` : ''}`;
 const donde = s => esc(s.dir || 'Escribinos y te pasamos la dirección.');
 let carga; const traer = () => window.ARGENTINA ? Promise.resolve() : carga ||= new Promise((si, no) => { const x = document.createElement('script'); x.src = 'argentina.js'; x.onload = si; x.onerror = () => { carga = null; x.remove(); no(); }; document.head.append(x); });
 function pagina(app) {
@@ -71,7 +71,7 @@ function pagina(app) {
     const fx = x => Math.max(z.left + 8, Math.min(x, z.right - 8 - w)), fy = y => Math.max(84, Math.min(y, innerHeight - a - 12)); const L = [r.right + 14, r.left - 14 - w].filter(x => x === fx(x)), V = [r.top - 14 - a, r.bottom + 14].filter(y => y === fy(y));
     const op = [...L.flatMap(x => [cy - a / 2, r.top, r.bottom - a].map(y => [x, fy(y)])), ...V.flatMap(y => [cx - w / 2, r.left, r.right - w].map(x => [fx(x), y]))]; const [x, y] = op.map(o => [...o, tapa(...o)]).sort((p, q) => p[2] - q[2])[0] || [fx(r.right + 14), fy(cy)]; // donde tape menos a las demás estampillas
     pop.style.left = x - z.left + 'px'; pop.style.top = y - z.top + 'px'; pop.style.transformOrigin = `${Math.max(0, Math.min(w, cx - x))}px ${Math.max(0, Math.min(a, cy - y))}px`; };
-  const elegir = n => { clearTimeout(reloj); if (elegida === n) return; elegida = n; const s = LISTA.find(x => x.n === n); pop.innerHTML = `<h2>${esc(s.n)}</h2><p>${ic('pin', 'ch')}<span>${donde(s)}</span></p><p>${ic('reloj', 'ch')}<span>${s.hora ? esc(s.hora) : 'Consultá el horario del local al <a class="enlace" href="tel:08102202222">0810 220 2222</a>'}</span></p><div class="su-acc">${acciones(s)}</div>`; ubicar([...lugar.querySelectorAll('.se')].find(b => b.dataset.suc === n)); pop.classList.remove('si'); void pop.offsetWidth; pop.classList.add('si'); pintar(); };
+  const elegir = n => { clearTimeout(reloj); if (elegida === n) return; elegida = n; const s = LISTA.find(x => x.n === n); pop.innerHTML = `<img class="su-foto" src="img/sucursales/${s.foto}.webp" width="732" height="360" alt="Local de DeTurista en ${esc(s.n)}"><h2>${esc(s.n)}</h2><p>${ic('pin', 'ch')}<span>${donde(s)}</span></p><p>${ic('reloj', 'ch')}<span>${s.hora ? esc(s.hora) : 'Consultá el horario del local al <a class="enlace" href="tel:08102202222">0810 220 2222</a>'}</span></p><div class="su-acc">${acciones(s)}</div>`; ubicar([...lugar.querySelectorAll('.se')].find(b => b.dataset.suc === n)); pop.classList.remove('si'); void pop.offsetWidth; pop.classList.add('si'); pintar(); };
   const cerrar = () => { clearTimeout(reloj); if (!elegida) return; elegida = null; pop.classList.remove('si'); pintar(); }; const irse = () => { clearTimeout(reloj); reloj = setTimeout(cerrar, 220); };
   lugar.addEventListener('pointerover', e => { const b = e.pointerType === 'mouse' && e.target.closest('[data-suc]'); if (b) elegir(b.dataset.suc); });
   lugar.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('[data-suc]')) irse(); });
@@ -82,6 +82,7 @@ function pagina(app) {
   zona.addEventListener('pointerdown', e => { dedo = e.pointerType !== 'mouse'; if (dedo && !e.target.closest('[data-suc], .su-pop')) cerrar(); });
   const armar = () => { if (!app.contains(lugar)) return; cerrar(); lugar.innerHTML = mapa(mq.matches ? 'alta' : 'ancha'); pintar(); requestAnimationFrame(() => requestAnimationFrame(() => lugar.firstElementChild?.classList.add('ya'))); };
   lugar.onclick = e => { const b = e.target.closest('[data-suc]'); if (!b) return; if (dedo && elegida !== b.dataset.suc) e.preventDefault(); elegir(b.dataset.suc); if (b.tagName === 'BUTTON' && !dedo && !e.detail) pop.querySelector('a')?.focus(); };
+  LISTA.forEach(s => { new Image().src = `img/sucursales/${s.foto}.webp`; }); // livianas: así el banner ya está cuando se abre el cartel
   traer().then(armar, () => lugar.remove());
   const cambio = () => { if (!app.contains(lugar)) return mq.removeEventListener('change', cambio); if (window.ARGENTINA) armar(); }; mq.addEventListener('change', cambio);
 }

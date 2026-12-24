@@ -179,7 +179,6 @@ function pintarEncabezado() {
       <a href="#/" class="logo" aria-label="DeTurista, inicio"><span class="sr">DeTurista</span></a>
       <div class="enc-acc">
         ${EXTRAS.map(([t, u, i]) => `<a href="${u}" class="solo-esc">${ic(i)} ${t}</a>`).join('')}
-        <a href="#/sucursales" class="solo-esc">${ic('sucursal')} Sucursales</a>
         <a href="#/contacto" class="solo-esc">${ic('tel')} Contacto</a>
         <a href="${WA('Hola, quiero consultar por un viaje')}" target="_blank" rel="noopener" class="wa-top solo-esc">${ic('whatsapp')} WhatsApp</a>
         <a href="#/carrito" class="carrito-boton" aria-label="Tu viaje, ${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'vacío'}">${ic('carrito')}<span class="solo-esc">Tu viaje</span>${n ? `<span class="burbuja">${n}</span>` : ''}</a>
@@ -764,22 +763,22 @@ function ayuda(k) {
 function contacto(q) {
   const p = porId[q.paquete];
   $app.innerHTML = `<div class="con-foto-lado"><div class="cl-foto">${imagen(p ? fotoDe(p) : (FOTOS['El Calafate'] || [])[1], '(max-width:900px) 100vw, 45vw', true)}</div></div><div class="envase pagina p-contacto"><div class="compra">
-    <div class="bloque"><p class="volanta">Pedí tu cotización</p><h1 class="titulo-k" style="font-size:48px;margin-bottom:8px">Hablemos de tu viaje</h1><p class="suave">Te responde un asesor de DeTurista por mail o WhatsApp.</p>
+    <div class="bloque"><p class="volanta">Pedí tu cotización</p><h1 class="titulo-k" style="font-size:48px;margin-bottom:8px">Hablemos de tu viaje</h1>
+    <section class="co-ahora" aria-labelledby="co-t"><h2 id="co-t">Si preferís hablar ahora</h2>
+      <div class="co-botones"><a class="boton wa" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} WhatsApp</a><a class="boton borde" href="#/sucursales">${ic('sucursal')} Ir a una sucursal</a></div>
+      <p class="mini suave"><a class="enlace" href="tel:08102202222">0810 220 2222</a>, de lunes a viernes de 9 a 20 y los sábados de 9 a 18. También en <a class="enlace" href="mailto:info@deturista.com">info@deturista.com</a>.</p></section>
+    <div class="co-form"><h2>O dejanos tu consulta</h2><p class="suave">Te responde un asesor de DeTurista por mail o WhatsApp.</p>
     <form class="form" id="f-cont" novalidate style="margin-top:16px">
       <div class="cp"><label for="cn">Nombre y apellido</label><input id="cn" required autocomplete="name"></div>
       <div class="cp"><label for="ct">Celular</label><input id="ct" type="tel" required autocomplete="tel"></div>
       <div class="cp todo"><label for="cm">Mail</label><input id="cm" type="email" required autocomplete="email"></div>
       <div class="cp"><label for="cf">¿Cuándo querés viajar?</label><input id="cf" placeholder="Ej.: enero, o una fecha"></div>
       <div class="cp"><label for="cv">¿Cuántos viajan?</label><input id="cv" type="number" min="1" max="20" inputmode="numeric"></div>
-      <div class="cp todo"><label for="cx">¿Qué viaje te interesa?</label><textarea id="cx" rows="4">${!p && q.sucursal ? esc(`Quiero que me contacte la sucursal ${q.sucursal}.`) : ''}${p ? esc(`Quiero cotizar ${p.titulo} (ID ${p.id})${q.salida ? ', salida ' + fechaLarga((p.salidas.find(s => s.id === +q.salida) || {}).fecha) : ''}.`) : ''}</textarea></div>
+      <div class="cp todo"><label for="cx">¿Qué viaje te interesa?</label><textarea id="cx" rows="4">${p ? esc(`Quiero cotizar ${p.titulo} (ID ${p.id})${q.salida ? ', salida ' + fechaLarga((p.salidas.find(s => s.id === +q.salida) || {}).fecha) : ''}.`) : ''}</textarea></div>
       <div class="todo"><button class="boton primario">Enviar consulta</button></div>
-    </form></div>
-    <aside class="resumen"><div class="caja" style="position:static"><h3>Si preferís hablar ahora</h3>
-      <a class="boton wa ancho" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} WhatsApp</a>
-      <a class="boton borde ancho" href="#/sucursales">${ic('sucursal')} Ir a una sucursal</a>
-      <p class="mini suave" style="margin:0"><a class="enlace" href="tel:08102202222">0810 220 2222</a>, de lunes a viernes de 9 a 20 y los sábados de 9 a 18. También en <a class="enlace" href="mailto:info@deturista.com">info@deturista.com</a>.</p></div></aside>
+    </form></div></div>
   </div></div>`;
-  document.getElementById('f-cont').addEventListener('submit', e => { e.preventDefault(); if (!validar(e.target)) return; $app.querySelector('.bloque').innerHTML = `<div class="ok" role="status"><div class="circ">${ic('check')}</div><h2 tabindex="-1" class="titulo-k" style="font-size:40px">¡Gracias! Ya recibimos tu consulta</h2><p class="suave">Un asesor te escribe por mail o WhatsApp. Si es urgente, llamá al <a class="enlace" href="tel:08102202222">0810 220 2222</a>. (En la maqueta no se manda nada.)</p><a class="boton borde" href="#/">Volver al inicio</a></div>`; $app.querySelector('.ok h2').focus(); MOV.tilde?.($app.querySelector('.ok')); });
+  document.getElementById('f-cont').addEventListener('submit', e => { e.preventDefault(); if (!validar(e.target)) return; $app.querySelector('.co-form').innerHTML = `<div class="ok" role="status"><div class="circ">${ic('check')}</div><h2 tabindex="-1" class="titulo-k" style="font-size:40px">¡Gracias! Ya recibimos tu consulta</h2><p class="suave">Un asesor te escribe por mail o WhatsApp. Si es urgente, llamá al <a class="enlace" href="tel:08102202222">0810 220 2222</a>. (En la maqueta no se manda nada.)</p><a class="boton borde" href="#/">Volver al inicio</a></div>`; $app.querySelector('.ok h2').focus(); MOV.tilde?.($app.querySelector('.ok')); });
 }
 function noEncontrada(viaje) {
   const [t, x, b] = viaje ? ['Este viaje ya no está publicado', 'Mirá otros paquetes o preguntale a un asesor si vuelve a salir.', `<a class="boton primario" href="#/buscar">Ver paquetes</a><a class="boton wa" target="_blank" rel="noopener" href="${WA('Hola, busco un viaje que ya no veo publicado en la web')}">${ic('whatsapp')} Preguntar por WhatsApp</a>`]
@@ -806,7 +805,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-accion]'); if (!b) return;
-  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${GRUPOS.map(([g, ls]) => `<h3>${g}</h3>${ls.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}`).join('')}<h3>Más</h3>${EXTRAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/sucursales">${ic('sucursal')}Sucursales</a><a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Tu viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
+  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${GRUPOS.map(([g, ls]) => `<h3>${g}</h3>${ls.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}`).join('')}<h3>Más</h3>${EXTRAS.map(([t, u, i]) => `<a href="${u}">${ic(i)}${t}</a>`).join('')}<a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Tu viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
   if (b.dataset.accion === 'filtros') {
     abrirHoja(`<div class="cab"><h2 class="titulo-k" style="font-size:32px">Filtrar</h2><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><div class="filtros" style="display:block;position:static;box-shadow:none;padding:0;max-height:none">${window._filtrosHTML}</div><button class="boton primario ancho" data-cerrar style="margin-top:12px;position:sticky;bottom:0">Ver ${plural(window._nRes || 0, 'paquete', 'paquetes')}</button>`);
     const h = document.getElementById('hoja'); h.querySelector('.panel').setAttribute('aria-label', 'Filtros');
@@ -848,7 +847,7 @@ function router() {
   const partes = camino.split('/').filter(Boolean); if (partes[1] in {}) partes[1] = '-'; // «constructor» o «toString» existen en cualquier objeto
   const vuelve = alturas.get(history.state?.dt); entrada = history.state?.dt || Date.now() + '-' + Math.random(); if (!history.state?.dt) history.replaceState({ dt: entrada }, '');
   verHasta = vuelve?.n || 12; window._cerrarCaja = null;
-  document.body.classList.remove('con-barra'); document.body.classList.toggle('en-compra', /^(compra|carrito)/.test(camino.replace(/^\//, ''))); cerrarHoja();
+  document.body.classList.remove('con-barra'); document.body.classList.toggle('leyendo', partes[0] === 'revista' && !!RV.porNota[partes[1]]); document.body.classList.toggle('en-compra', /^(compra|carrito)/.test(camino.replace(/^\//, ''))); cerrarHoja();
   pintarEncabezado(); paisajePie(partes, q);
   if (!partes.length) home();
   else if (partes[0] === 'buscar') listado(q);
@@ -864,6 +863,7 @@ function router() {
   else if (partes[0] === 'quienes-somos' || (partes[0] === 'ayuda' && partes[1] === 'quienes-somos')) EQ.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
+  else if (partes[0] === 'revista' && partes[1] === 'newsletter') $app.innerHTML = RV.newsletter();
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
   const t = { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
@@ -880,5 +880,11 @@ addEventListener('scroll', () => { verWa(); anotarAltura(); }, { passive: true }
 /* el carrito cambió en otra pestaña */
 addEventListener('storage', e => { if (e.key !== 'dt_carrito') return; carrito = leerCarrito(); pintarEncabezado(); if (/^#\/(carrito|compra)/.test(location.hash)) router(); });
 addEventListener('hashchange', () => MOV.pasar(router));
+/* la nota a pantalla completa: Cerrar o Escape vuelven a donde estabas; la línea rosa marca cuánto falta */
+let previo = ''; addEventListener('hashchange', e => { previo = new URL(e.oldURL).hash || '#/'; }, true);
+const cerrarNota = () => { if (previo && !/^#\/revista\/(?!ustedes|resenas|newsletter)/.test(previo)) history.back(); else location.hash = '#/revista'; };
+document.addEventListener('click', e => { if (e.target.closest?.('.pp-cerrar') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); cerrarNota(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('leyendo') && !document.querySelector('dialog[open], .hoja:not([hidden])')) cerrarNota(); });
+addEventListener('scroll', () => { const b = document.querySelector('.pp-barra i'), n = b && document.querySelector('article[class^="pp-"]'); if (n) b.style.transform = `scaleX(${Math.max(0, Math.min(1, scrollY / (n.offsetTop + n.offsetHeight - innerHeight)))})`; }, { passive: true });
 MOV.pasar(router); POP.arrancar();
 })();
