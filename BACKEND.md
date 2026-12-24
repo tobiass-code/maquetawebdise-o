@@ -56,7 +56,7 @@ Una reserva puede combinar habitaciones: `total` es la suma de `ars × personas`
 | `POST /pagos/aviso` | aviso de Mercado Pago (firmado) | 200 |
 | `POST /giftcards` | monto en USD, diseño, para quién, comprador (con CUIL), cuotas | dirección de pago; el código sale por mail al acreditarse |
 | `POST /consultas` | nombre, celular, mail, fecha, personas, mensaje, paquete, salida, sucursal | ok |
-| `POST /boletin` | mail, de dónde vino (pie del inicio, pop-up de salida) | ok (con confirmación por mail y baja) |
+| `POST /boletin` | mail, de dónde vino (pie de cualquier página, pop-up de salida) | ok (con confirmación por mail y baja) |
 | `GET` y `POST /resenas` | reseña con número de reserva | solo las aprobadas; las nuevas quedan en revisión |
 
 El listado liviano es lo que más mejora la carga: hoy se bajan 3,5 MB sin comprimir (unos 363 KB con brotli) para ver cualquier pantalla. Además, comprimir y versionar los archivos.

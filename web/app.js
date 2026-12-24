@@ -193,19 +193,20 @@ document.querySelector('[data-saltar]')?.addEventListener('click', e => { e.prev
   const enc = document.getElementById('encabezado'); new ResizeObserver(() => enc.offsetHeight && document.documentElement.style.setProperty('--enc', enc.offsetHeight + 'px')).observe(enc);
 }
 function pintarPie() {
-  const reg = REGIONES.map(r => `<li><a href="#/buscar?region=${encodeURIComponent(r)}">${NOMBRE_REGION[r] || r}</a></li>`).join('');
-  const top = ['Punta Cana', 'Río de Janeiro', 'Bariloche', 'Cancún', 'París', 'Estambul'].filter(d => filtrar({ q: d }).length).map(d => `<li><a href="#/buscar?q=${encodeURIComponent(d)}">${esc(d)}</a></li>`).join('');
+  const li = (h, t, x = '') => `<li><a href="${h}"${x}>${t}</a></li>`, fuera = ' target="_blank" rel="noopener"';
+  const red = (h, n, d) => `<a href="${h}"${fuera} aria-label="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></a>`;
   document.getElementById('pie').innerHTML = `
-  <div class="pie-borde" id="pie-borde"></div><div class="envase">
-    <div class="cols">
-      <div><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p style="max-width:280px">Paquetes y salidas grupales desde Argentina.<br><a href="tel:08102202222">0810 220 2222</a><br><a href="mailto:info@deturista.com">info@deturista.com</a><br>Lunes a viernes de 9 a 20, sábados de 9 a 18.</p></div>
-      <div><h4>Regiones</h4><ul>${reg}</ul></div>
-      <div><h4>Destinos</h4><ul>${top}</ul></div>
-      <div><h4>DeTurista</h4><ul><li><a href="#/sucursales">Sucursales</a></li><li><a href="#/contacto">Contacto</a></li><li><a href="#/mundo">Mapa de destinos</a></li><li><a href="#/revista">Detupaper, la revista</a></li><li><a href="#/quienes-somos">Quiénes somos</a></li><li><a href="#/giftcards">Giftcards</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="#/ayuda/preguntas-frecuentes">Preguntas frecuentes</a></li><li><a href="#/ayuda/arrepentimiento">Botón de arrepentimiento</a></li><li><a href="#/ayuda/terminos">Términos y condiciones</a></li><li><a href="#/ayuda/defensa-del-consumidor">Defensa del consumidor</a></li></ul></div>
-    </div>
-    <div class="legal"><span>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026</span><span>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</span></div>
-  </div>`;
+  <div class="pie-borde" id="pie-borde"></div>
+  <div class="envase pie-tres">
+    <nav class="pie-izq" aria-label="Pie de página"><ul>${li('#/quienes-somos', 'Quiénes somos')}${li('#/revista', 'Detupaper, la revista')}${li('#/giftcards', 'Giftcards')}${li('#/mundo', 'Mapa de destinos')}${li('#/ayuda/preguntas-frecuentes', 'Preguntas frecuentes')}${li('#/contacto', 'Contacto')}</ul>
+      <div class="pie-redes">${red('https://www.instagram.com/deturista.argentina', 'Instagram', '<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><path d="M16.600 7.400h.01"/>')}${red('https://www.facebook.com/deturista.com.ar', 'Facebook', '<path d="M14 21v-7.500h2.700l.5-3.300H14V8.300c0-1.100.5-1.800 1.900-1.800h1.500V3.600C17 3.500 16.200 3.400 15.300 3.400c-2.600 0-4.300 1.500-4.300 4.300v2.500H8.300v3.300H11V21"/>')}</div></nav>
+    <section class="pie-news" aria-labelledby="pie-t"><h2 class="titulo-k" id="pie-t">Enterate de las salidas nuevas</h2><p>Y también de las campañas y las notas de Detupaper.</p>
+      <form id="f-boletin"><label class="oculto-v" for="b-mail">Tu mail</label><input id="b-mail" type="email" autocomplete="email" required placeholder="Tu mail"><button class="boton primario">Suscribirme</button></form></section>
+    <div class="pie-der"><a class="pie-tel" href="tel:08102202222">0810 220 2222</a><p>Lunes a viernes de 9 a 20<br>Sábados de 9 a 18</p><a href="mailto:info@deturista.com">info@deturista.com</a>
+      <h3><a href="#/sucursales">Sucursales ${ic('flecha', 'ch')}</a></h3><ul>${SU.LISTA.map(x => li(SU.enMapa(x), esc(x.n), `${fuera} aria-label="${esc(x.n)}, ver en Google Maps"`)).join('')}</ul></div>
+  </div>
+  <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados en diciembre de 2026 y pueden cambiar.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}</ul></div></div>`;
+  document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
@@ -328,12 +329,7 @@ function home() {
 
   ${RV.inicio()}
 
-  ${GC.inicio()}
-
-  <section class="correo">${imagen(f0('Santorini', 1), '100vw')}<div class="envase">
-    <h2 class="titulo-k">Enterate de las salidas nuevas</h2><p>Salidas nuevas, campañas y las notas de Detupaper.</p>
-    <form id="f-boletin"><label class="oculto-v" for="b-mail">Tu mail</label><input id="b-mail" type="email" required placeholder="Tu mail"><button class="boton primario chico">Suscribirme</button></form>
-  </div></section>`;
+  ${GC.inicio()}`;
   $app.innerHTML = html;
   activarBuscador($app);
   V.activarPortada($app); V.activarRegiones($app); GL.activar($app); GC.activarInicio($app);
@@ -346,7 +342,6 @@ function home() {
   };
   $app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => pintarReg(b.dataset.tab)));
   pintarReg('Caribe');
-  document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 function filtrar(q) {

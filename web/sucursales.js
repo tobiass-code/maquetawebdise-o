@@ -85,5 +85,5 @@ function pagina(app) {
   traer().then(armar, () => lugar.remove());
   const cambio = () => { if (!app.contains(lugar)) return mq.removeEventListener('change', cambio); if (window.ARGENTINA) armar(); }; mq.addEventListener('change', cambio);
 }
-return { pagina, LISTA, NOMBRES: LISTA.map(s => s.n) };
+return { pagina, LISTA, enMapa, NOMBRES: LISTA.map(s => s.n) };
 };
