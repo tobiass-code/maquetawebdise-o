@@ -115,3 +115,7 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 ## Regiones y fechas de los shows
 - El catálogo solo trae Caribe, Europa, Sudamérica y Argentina. La maqueta separa Brasil, Norteamérica, Exóticos y Experiencias con listas de ID (`app.js`, arriba). La API debería mandar la región ya resuelta.
 - La fecha de cada recital o partido está escrita dentro de la descripción: `CUANDO` en `vitrina.js` la tiene a mano. Hace falta un campo `fecha_evento` (y `fecha_evento_fin`) para sacar de la web lo que ya pasó.
+
+## Localidades («¿De dónde sos?»)
+- `ciudades.js` tiene las localidades del país con su provincia (Georef, datos.gob.ar, y GeoNames; las dos piden que se las nombre: CC BY 4.0). Se rearma con `scripts/ciudades.py` y se baja recién cuando alguien llega al mapa.
+- La recomendación usa la ciudad con salidas publicadas más cercana en línea recta, no por ruta.
