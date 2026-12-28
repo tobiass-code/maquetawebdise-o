@@ -158,21 +158,20 @@ function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y t
 function pasarFondo(fondo, p) {
   const f = p.f || fotoDe(p); if (f && fondo?.closest('.continuo, #segun')) return ambiente(fondo.closest('section'), urlFoto(f, 400)); if (!fondo || !f || !fondo.offsetParent) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
 }
-/* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse sobre una card se frena y esa pasa al frente.
+/* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse encima solo se frena: nada se agranda ni se achica. Un clic en una del costado la trae al frente; en la del medio, abre el viaje.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
 const PASO = 3200; // ms por card
 function activarCinta(el, ps, fondo) {
-  if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], n = C.length, tope = Math.min(3, n / 2), H = C.map(() => 0);
+  if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], n = C.length, tope = Math.min(3, n / 2);
   let t = 0, v = 0, meta = null, mira = -1, medio = -1, seVe = false, toca = 0, antes = 0, cuadro = 0, dedo = false;
   const vuelta = x => ((x % n) + n + n / 2) % n - n / 2;
   const pintar = () => {
     const u = t - Math.floor(t), pos = Math.floor(t) + u - .7 * Math.sin(2 * Math.PI * u) / (2 * Math.PI); // nunca se detiene: solo afloja al llegar a cada card
     /* el relevo: a mitad de camino el abanico se abre, las dos cards quedan lado a lado sin tocarse, y recién ahí cambia cuál va adelante */
-    const D = C.map((c, k) => vuelta(k - pos)), S = H.map(h => h * h * (3 - 2 * h)), abre = .22 * Math.sin(Math.PI * pos) ** 2;
-    C.forEach((c, k) => { const d = D[k], a = Math.abs(d), h = S[k], ver = n < 3 ? 1 : Math.max(0, Math.min(1, (tope - a) / .5));
-      c.style.setProperty('--d', d.toFixed(4)); c.style.setProperty('--a', (Math.min(a, 3) * (1 - h)).toFixed(4)); c.style.setProperty('--s', (Math.max(-1, Math.min(1, d)) * (1 - h)).toFixed(4)); c.style.opacity = ver; c.style.zIndex = Math.round(500 - a * 100) + (h > .5 ? 500 : 0);
-      let x = .72 * d + Math.sign(d) * abre; S.forEach((o, j) => { if (j !== k && o > 0 && o < 1 && Math.abs(D[j]) > a) x -= Math.sign(D[j]) * .46 * Math.sin(Math.PI * o) ** 2; }); // con el mouse en una del costado, las de adelante le hacen lugar
-      c.style.setProperty('--x', x.toFixed(4)); c.style.pointerEvents = ver < .5 ? 'none' : ''; });
+    const abre = .22 * Math.sin(Math.PI * pos) ** 2;
+    C.forEach((c, k) => { const d = vuelta(k - pos), a = Math.abs(d), ver = n < 3 ? 1 : Math.max(0, Math.min(1, (tope - a) / .5));
+      c.style.setProperty('--d', d.toFixed(4)); c.style.setProperty('--a', Math.min(a, 3).toFixed(4)); c.style.setProperty('--s', Math.max(-1, Math.min(1, d)).toFixed(4)); c.style.opacity = ver; c.style.zIndex = Math.round(500 - a * 100);
+      c.style.setProperty('--x', (.72 * d + Math.sign(d) * abre).toFixed(4)); c.style.pointerEvents = ver < .5 ? 'none' : ''; });
     const m = ((Math.round(pos) % n) + n) % n; if (m === medio) return; medio = m;
     C.forEach((c, k) => { c.classList.toggle('activa', k === m); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = k === m ? 0 : -1; }); }); pasarFondo(fondo, ps[m]);
   };
@@ -181,7 +180,6 @@ function activarCinta(el, ps, fondo) {
     const libre = n > 2 && !quieto() && mira < 0 && !dedo && ahora > toca && !el.querySelector(':focus-visible') && document.body.style.overflow !== 'hidden';
     v += ((libre && meta == null ? 1 : 0) - v) * (1 - Math.exp(-dt / 160));
     if (meta != null) { t = quieto() ? meta : t + (meta - t) * (1 - Math.exp(-dt / 170)); if (Math.abs(meta - t) < .002) { t = meta; meta = null; } } else { t += v * dt / PASO; if (mira >= 0) t += (Math.round(t) - t) * (1 - v) * (1 - Math.exp(-dt / 170)); } // con el mouse encima termina el pase que estaba haciendo: nunca frena a la mitad
-    const otra = H.some((h, k) => h && k !== mira); H.forEach((h, k) => { const x = k === mira && !otra ? 1 : 0; /* de a una: primero vuelve la anterior */ H[k] = quieto() ? x : Math.max(0, Math.min(1, h + (x ? 1 : -1) * dt / 340)); });
     pintar(); cuadro = requestAnimationFrame(paso);
   };
   const andar = () => { if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(paso); } };
@@ -191,7 +189,7 @@ function activarCinta(el, ps, fondo) {
   C.forEach((c, k) => { c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mira = k; }); c.addEventListener('pointerleave', () => { if (mira === k) mira = -1; }); });
   let tipo = 'mouse'; el.addEventListener('pointerdown', e => { tipo = e.pointerType; if (tipo !== 'mouse') { dedo = true; descansa(); } });
   ['pointerup', 'pointercancel'].forEach(x => el.addEventListener(x, () => { if (dedo) { dedo = false; descansa(); } }));
-  el.addEventListener('click', e => { const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && tipo !== 'mouse' && k !== medio) { e.preventDefault(); e.stopPropagation(); ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) c.querySelector('h3 a').click(); });
+  el.addEventListener('click', e => { const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && k !== medio) { e.preventDefault(); e.stopPropagation(); ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) c.querySelector('h3 a').click(); });
   new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; if (seVe) andar(); else mira = -1; }, { threshold: .15 }).observe(el);
   pintar();
 }
