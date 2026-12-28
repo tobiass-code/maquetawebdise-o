@@ -115,7 +115,7 @@ const NOTAS = [
 ];
 const porNota = Object.fromEntries(NOTAS.map(n => [n.id, n]));
 const url = n => `#/revista/${n.id}`;
-const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="Detupaper">${[['notas', 'Notas', '#/revista'], ['newsletter', 'Newsletter', '#/revista/newsletter'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
+const cabezal = (en = 'notas') => `<div class="pp-cabeza"><div class="envase"><p>Paisajes, ciudades y rituales</p><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Para leer antes de viajar</p></div><nav class="envase pp-nav" aria-label="Detupaper">${[['notas', 'Notas', '#/revista'], ['videos', 'Videos', '#/revista/videos'], ['newsletter', 'Newsletter', '#/revista/newsletter'], ['ustedes', 'Ustedes', '#/revista/ustedes'], ['resenas', 'Reseñas', '#/revista/resenas']].map(([k, t, u]) => `<a href="${u}" ${k === en ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>`;
 /* tarjeta de diario digital: título, bajada y lugar arriba, la foto abajo. Al tocarla la nota se abre a pantalla completa */
 const nota = (n, cls, tam) => `<a class="nota-card pp-n ${cls}" href="${url(n)}"><div><p class="ceja">${n.seccion}</p><h3>${n.titulo}</h3><p class="pp-b">${n.bajada}</p><p class="pp-l">${esc(n.lugar)}</p></div>${im(n.tapa, tam || '(max-width:900px) 100vw, 33vw')}</a>`;
 
@@ -137,6 +137,25 @@ function activarNews() {
   m.addEventListener('load', listo);
 }
 
+/* ---------- videos: la lista está en videos.js. Del link sale el reproductor; recién se carga al darle play ---------- */
+function reproductor(v) {
+  if (v.archivo) return { propio: true, src: v.archivo };
+  const u = v.link || ''; let m;
+  if (m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/)) return { red: 'TikTok', src: `https://www.tiktok.com/player/v1/${m[1]}?autoplay=1&rel=0&description=0` };
+  if (m = u.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|p)\/([\w-]+)/)) return { red: 'Instagram', src: `https://www.instagram.com/reel/${m[1]}/embed/` };
+  if (m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/)) return { red: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1` };
+  return { red: 'la red', fuera: true }; // un link que no conocemos: se abre en otra pestaña
+}
+const VID = window.VIDEOS, PLAY = '<i class="vd-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></i>';
+const videoCard = v => { const r = reproductor(v), dentro = `<span class="vd-tapa"><img src="${v.tapa}" alt="" width="540" height="960" loading="lazy" decoding="async">${PLAY}${v.ejemplo ? '<em>Ejemplo</em>' : r.red && !r.fuera ? `<em>${r.red}</em>` : ''}</span><b>${esc(v.titulo)}</b>`; return r.fuera ? `<a class="vd-card" href="${esc(v.link)}" target="_blank" rel="noopener">${dentro}</a>` : `<button type="button" class="vd-card" data-video-pp="${VID.indexOf(v)}">${dentro}</button>`; };
+const videos = () => `${cabezal('videos')}<div class="envase vd"><h1>Videos</h1><p class="vd-sub">Consejos, destinos y dudas de siempre, contados por el equipo. Dale play y miralos acá.</p><div class="vd-grilla">${VID.map(videoCard).join('')}</div><a class="enlace" href="https://www.tiktok.com/@deturista.argentina" target="_blank" rel="noopener">Ver más en nuestro TikTok ${ic('flecha', 'ch')}</a></div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-video-pp]'); if (!b) return; const v = VID[+b.dataset.videoPp], r = reproductor(v), d = document.createElement('dialog'); d.className = 'vd-visor'; d.setAttribute('aria-label', v.titulo);
+  d.innerHTML = `<div class="vd-marco">${r.propio ? `<video src="${r.src}" poster="${v.tapa}" controls autoplay playsinline></video>` : `<iframe src="${r.src}" title="${esc(v.titulo)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div><div class="vd-pie"><b>${esc(v.titulo)}</b><p>${v.viajes ? `<a class="boton blanco chico" href="${v.viajes[1]}">${v.viajes[0]}</a>` : ''}${v.link ? `<a class="enlace" href="${esc(v.link)}" target="_blank" rel="noopener">Abrir en ${r.red}</a>` : ''}</p></div><button type="button" class="vd-cerrar" aria-label="Cerrar el video">${ic('cerrar')}</button>`;
+  const chau = () => d.close(); d.addEventListener('close', () => { removeEventListener('hashchange', chau); d.remove(); if (b.isConnected) b.focus({ preventScroll: true }); }); addEventListener('hashchange', chau);
+  d.addEventListener('click', x => { if (x.target === d || x.target.closest('.vd-cerrar')) chau(); }); document.body.append(d); d.showModal();
+});
+
 /* primero la nota de lo que la persona estuvo mirando; si no miró nada, el orden de siempre */
 const ORDEN = [2, 0, 3, 1, 4, 5].map(i => NOTAS[i]);
 const ordenadas = () => { const v = GUSTOS.vistos(), p = n => (n.region === GUSTOS.region() ? GUSTOS.puntos(n.region) : 0) + n.paquetes.filter(x => v.includes(x)).length * 3; return [...ORDEN].sort((x, y) => p(y) - p(x)); };
@@ -144,6 +163,7 @@ function indice() {
   const [c, a, d, b, e, f] = ordenadas();
   return `${cabezal()}<div class="envase pp-indice"><h1 class="solo-lector">Detupaper, la revista de DeTurista</h1>
     <div class="pp-portada">${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(a, 'lado')}${nota(d, 'lado')}</div></div>
+    <section class="vd-fila"><div class="vd-cab"><h2>Videos</h2><a class="enlace" href="#/revista/videos">Ver todos ${ic('flecha', 'ch')}</a></div><div class="vd-grilla">${VID.slice(0, 4).map(videoCard).join('')}</div></section>
     ${tiraNews}<div class="pp-mas">${nota(b, 'chica')}${nota(e, 'chica')}${nota(f, 'chica')}</div></div>`;
 }
 function pagina(id) {
@@ -154,7 +174,8 @@ function pagina(id) {
     <section class="seccion"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Viajes que pasan por ahí</h2></div></div>${ps.length > 2 ? `<div class="carrusel" data-cambia>${ps.map(V.tarjeta).join('')}</div>` : ps.map(V.fila).join('')}</div></section>
     <section class="seccion lila"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Seguí leyendo</h2></div><a class="enlace" href="#/revista">Ver todas ${ic('flecha', 'ch')}</a></div><div class="pp-mas">${otras.map(o => nota(o, 'chica')).join('')}</div></div></section>`;
 }
-const inicio = () => { const [c, a, d] = ordenadas(); return `<section class="seccion pp-inicio"><div class="envase"><div class="cab-seccion"><div><h2 class="pp-logo"><span class="sr">Detupaper</span></h2><p class="suave">Cosas para saber de los lugares, antes de elegir el viaje.</p></div><a class="enlace" href="#/revista">Ver todas las notas ${ic('flecha', 'ch')}</a></div><div class="pp-portada">${nota(c, 'tapa', '(max-width:900px) 100vw, 66vw')}<div class="pp-lado">${nota(a, 'lado')}${nota(d, 'lado')}</div></div></div></section>`; };
+/* en la portada de la web va solo la entrada: el contenido vive en su categoría */
+const inicio = () => `<section class="pp-entrada" aria-label="Detupaper"><div class="envase"><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Cosas para saber de los lugares, antes de elegir el viaje.</p><nav aria-label="Secciones de Detupaper"><a href="#/revista">Notas</a><a href="#/revista/videos">Videos</a><a href="#/revista/ustedes">Ustedes</a><a href="#/revista/newsletter">Newsletter</a></nav></div></section>`;
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
-return { cabezal, newsletter, activarNews, indice, pagina, inicio, deViaje, NOTAS, porNota };
+return { cabezal, newsletter, activarNews, indice, videos, pagina, inicio, deViaje, NOTAS, porNota };
 };

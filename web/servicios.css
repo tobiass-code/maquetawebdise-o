@@ -44,3 +44,16 @@
 .regiones button.g-ver { border: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #segun .envase, #segun .v-fondo, #segun .regiones { transition: none !important; } }
 .g-pie small { display: block; } .tar-p .tres dd { font-size: 14.5px; letter-spacing: -.01em; } .tar-p .tres div + div { padding-left: 10px; } .tar-p .tres div { flex: 0 1 auto; padding-right: 10px; } .tar-p .tres div:last-child { padding-right: 0; }
+/* arranque: el buscador arriba, sobre el video del banner */
+.arranque { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 6; --busca: 206px; } .arranque > * { grid-area: 1 / 1; } .arranque .busca-banda { align-self: start; padding: 22px 0 0; }
+.arranque .hero.rota .r-cont { padding-top: calc(var(--busca) + 34px); padding-bottom: 34px; } .arranque .r-fondo::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--busca) + 60px); background: linear-gradient(rgba(10, 10, 14, .62), rgba(10, 10, 14, .4) 55%, transparent); }
+@media (min-width: 901px) { .arranque .hero.rota { min-height: 0; } .arranque .r-texto .titulo-k { font-size: clamp(46px, 5vw, 78px); } }
+@media (min-width: 901px) and (max-height: 820px) { .arranque .hero.rota .r-cont { padding-top: calc(var(--busca) + 24px); padding-bottom: 26px; } .arranque .r-texto .titulo-k { font-size: clamp(42px, 4.4vw, 64px); } }
+@media (max-width: 900px) { .arranque { --busca: 300px; } .arranque .busca-banda { padding: 12px 0 0; } .arranque .hero.rota .r-cont { padding-top: calc(var(--busca) + 24px); padding-bottom: 22px; } }
+/* el globo: acompaña el alto de cada pantalla */
+.gl-in { min-height: 0; } .gl-lienzo { height: clamp(400px, 58vh, 540px); } .gl h1, .gl h2 { font-size: clamp(44px, 4.6vw, 68px); } .gl-txt { padding-block: 32px; }
+@media (max-width: 900px) { .gl-in { padding-block: 28px 24px; } .gl-lienzo { height: min(84vw, 440px); } .gl-txt { padding-block: 0; } }
+/* el menú con Detupaper: entra entero desde 901 px */
+@media (min-width: 901px) { .pestanas { gap: 4px; } .pe-grupo { gap: 0; } .pe-grupo + .pe-grupo { padding-left: 6px; } .pestanas a { font-size: clamp(11.5px, 1.02vw + 1px, 14px); padding-inline: clamp(2px, .5vw, 6px); letter-spacing: -.01em; } }
+@media (min-width: 901px) and (max-width: 1010px) { .pestanas { gap: 0; } .pe-grupo + .pe-grupo { padding-left: 2px; } .pestanas a { font-size: 11px; padding-inline: 2px; letter-spacing: -.035em; } }
+@media (max-width: 380px) { .nl-cab h1 { font-size: 11vw; } .pl-tapa h1 { font-size: 20vw; } .pp-puertas header h1 { font-size: 24vw; } #app .vacio h1.titulo-k { font-size: 10.5vw; } }

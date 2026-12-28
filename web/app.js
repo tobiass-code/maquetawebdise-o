@@ -168,8 +168,8 @@ const PESTANAS = [
   ['Todos los paquetes', '#/buscar', 'todos'], ['Salidas grupales', '#/buscar?cat=Salidas%20Grupales', 'grupo'], ['Travel Sale', '#/buscar?cat=Travel%20Sale', 'oferta'],
   ...[['Europa', 'europa'], ['Argentina', 'argentina'], ['Sudamérica', 'sudamerica'], ['Brasil', 'brasil'], ['Caribe', 'caribe'], ['Norteamérica', 'norteamerica'], ['Exóticos', 'exoticos'], ['Experiencias', 'experiencias']].map(([r, i]) => [r, '#/buscar?region=' + encodeURIComponent(r), i]),
 ];
-const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['Detupaper', '#/revista', 'diario'], ['Mapa de destinos', '#/mundo', 'mundo']];
-const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)]]; // cómo viajar / a dónde
+const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['Mapa de destinos', '#/mundo', 'mundo']];
+const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)], ['Revista', [['Detupaper', '#/revista', 'diario']]]]; // cómo viajar / a dónde
 function pintarEncabezado() {
   const h = (location.hash || '#/').replace(/\+/g, '%20');
   const n = carrito.length;
@@ -187,7 +187,7 @@ function pintarEncabezado() {
       </div>
     </div>
     <nav class="pestanas" aria-label="Tipos de viaje">
-      ${GRUPOS.map(([g, ls]) => `<div class="pe-grupo" role="group" aria-label="${g}"><span aria-hidden="true">${g}</span>${ls.map(([t, u, i]) => { const act = h === u || (u.includes('?') && h.startsWith(u + '&')); return `<a href="${u}" ${act ? 'class="activa" aria-current="page"' : ''}>${icp(i)}${t}</a>`; }).join('')}</div>`).join('')}
+      ${GRUPOS.map(([g, ls]) => `<div class="pe-grupo" role="group" aria-label="${g}"><span aria-hidden="true">${g}</span>${ls.map(([t, u, i]) => { const act = h === u || (u.includes('?') ? h.startsWith(u + '&') : u === '#/revista' && h.startsWith(u + '/')); return `<a href="${u}" ${act ? 'class="activa" aria-current="page"' : ''}>${icp(i)}${t}</a>`; }).join('')}</div>`).join('')}
     </nav>
   </div>`;
   const a = document.querySelector('.pestanas .activa'); if (a) { const nav = a.closest('.pestanas'); nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16; }
@@ -305,8 +305,7 @@ function home(q = {}) {
   ];
   /* según lo que miró en este navegador: qué va primero, con qué región abre y qué viajes se le sugieren */
   const primeroGru = GUSTOS.grupales() && grupales.length, vistos = GUSTOS.vistos().map(i => porId[i]).filter(Boolean), sugeridos = parecidos(vistos);
-  const banda = '<div data-banda></div>'; // acá va el buscador: es siempre el mismo, no se redibuja al cambiar de pestaña
-  const secGrupales = grupales.length ? `<section class="vitrina" id="grupales"><div class="v-fondo"></div>${primeroGru ? banda : ''}<div class="envase">
+  const secGrupales = grupales.length ? `<section class="vitrina" id="grupales"><div class="v-fondo"></div><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">Con fecha de salida</p><h2 class="titulo-k">Salidas grupales</h2></div><a class="enlace" href="#/buscar?cat=Salidas%20Grupales">Ver las ${enCat('Salidas Grupales')} ${ic('flecha', 'ch')}</a></div>
     ${V.flujo('fl-grupales', grupales, 'foto')}
   </div></section>` : '';
@@ -316,7 +315,7 @@ function home(q = {}) {
   </div></section>` : '';
   const paquetes = () => `${primeroGru ? secGrupales + secParecidos : ''}
 
-  <section class="vitrina" id="precios"><div class="v-fondo"></div>${primeroGru ? '' : banda}<div class="envase">
+  <section class="vitrina" id="precios"><div class="v-fondo"></div><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">De menor a mayor precio</p><h2 class="titulo-k">Paquetes por destino</h2></div>
       <div class="chips desliza" role="group" aria-label="Región">${pestH.map((r, i) => `<button class="chip ${i ? '' : 'activo'}" aria-pressed="${!i}" data-tab="${r}">${NOMBRE_REGION[r] || r}</button>`).join('')}</div></div>
     <div id="car-reg"></div>
@@ -337,7 +336,7 @@ function home(q = {}) {
   ${primeroGru ? '' : secGrupales}`;
   /* lo mismo para vuelos, hoteles o traslados */
   const productos = t => { const T = PR.TXT[t], rs = PR.regiones(t), par = PR.parecidos(t, vistos), hay = par.length > 2, lista = hay ? par : PR.elegidos(t), a = PR.deRegion(t, 'Argentina').slice(0, 8);
-    return `<section class="vitrina" id="precios"><div class="v-fondo"></div>${banda}<div class="envase">
+    return `<section class="vitrina" id="precios"><div class="v-fondo"></div><div class="envase">
     <div class="cab-seccion"><div><p class="volanta">${T.volanta}</p><h2 class="titulo-k">${T.donde}</h2></div>
       <div class="chips desliza" role="group" aria-label="Región">${rs.map(r => `<button class="chip" aria-pressed="false" data-tab="${r}">${NOMBRE_REGION[r] || r}</button>`).join('')}</div></div>
     <div id="car-reg"></div>
@@ -353,7 +352,7 @@ function home(q = {}) {
     ${V.riel(a, PR.tarjeta)}
   </div></section>`; };
   const html = `
-  ${V.portada(slides)}
+  <div class="arranque">${V.portada(slides)}</div>
   <div id="segun"></div>
 
   ${GL.inicio()}
@@ -368,8 +367,10 @@ function home(q = {}) {
 
   ${GC.inicio()}`;
   $app.innerHTML = html;
-  const segun = document.getElementById('segun'), caja = document.createElement('div'); caja.className = 'busca-banda';
-  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`;
+  /* el buscador va arriba de todo, sobre el video: se ve apenas se abre, en cualquier pantalla. El texto del banner arranca donde termina */
+  const segun = document.getElementById('segun'), arranque = $app.querySelector('.arranque'), caja = document.createElement('div'); caja.className = 'busca-banda';
+  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`; arranque.prepend(caja);
+  new ResizeObserver(() => arranque.style.setProperty('--busca', caja.offsetHeight + 'px')).observe(caja);
   const pintarReg = r => {
     const prod = que !== 'paquetes', ps = prod ? PR.deRegion(que, r).slice(0, 9) : P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
     c.innerHTML = ps.length ? V.flujo('fl-precios', ps, 'blanca', prod ? PR.cinta : null) : ''; V.activarFlujo(c.firstElementChild, ps, segun.querySelector('#precios .v-fondo'));
@@ -377,7 +378,7 @@ function home(q = {}) {
     segun.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('activo', b.dataset.tab === r); b.setAttribute('aria-pressed', b.dataset.tab === r); });
   };
   const pintar = () => {
-    const foco = caja.contains(document.activeElement) ? document.activeElement : null; segun.innerHTML = que === 'paquetes' ? paquetes() : productos(que); segun.querySelector('[data-banda]').replaceWith(caja); foco?.focus({ preventScroll: true });
+    segun.innerHTML = que === 'paquetes' ? paquetes() : productos(que);
     V.activarRegiones(segun); segun.querySelectorAll('.riel').forEach(V.activarRiel);
     if (que === 'paquetes') { V.activarFlujo(document.getElementById('fl-grupales'), grupales, segun.querySelector('#grupales .v-fondo')); V.activarExperiencias(segun); }
     const rs = que === 'paquetes' ? pestH : PR.regiones(que); pintarReg(rs.includes(GUSTOS.region()) ? GUSTOS.region() : rs[0]);
@@ -924,6 +925,7 @@ function router() {
   else if (partes[0] === 'quienes-somos' || (partes[0] === 'ayuda' && partes[1] === 'quienes-somos')) EQ.pagina($app);
   else if (partes[0] === 'ayuda' && AYUDA[partes[1]]) ayuda(partes[1]);
   else if (partes[0] === 'revista' && US[partes[1]]) US[partes[1]]($app);
+  else if (partes[0] === 'revista' && partes[1] === 'videos') $app.innerHTML = RV.videos();
   else if (partes[0] === 'revista' && partes[1] === 'newsletter') { $app.innerHTML = RV.newsletter(); RV.activarNews(); }
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();

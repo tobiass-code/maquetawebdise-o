@@ -120,6 +120,10 @@ Al publicar, subir solo lo que usa la página: hoy también se publican `web/scr
 - `ciudades.js` tiene las localidades del país con su provincia (Georef, datos.gob.ar, y GeoNames; las dos piden que se las nombre: CC BY 4.0). Se rearma con `scripts/ciudades.py` y se baja recién cuando alguien llega al mapa.
 - La recomendación usa la ciudad con salidas publicadas más cercana en línea recta, no por ruta.
 
+## Videos de Detupaper
+
+La lista de `web/videos.js` pasa a cargarse desde el panel. Dos formas: pegar el link completo (TikTok, reel de Instagram o YouTube) o subir un MP4 (H.264, vertical, con su tapa). Por video: título, tapa 9:16, link opcional a los viajes y orden. Al pegar un link de TikTok, `https://www.tiktok.com/oembed?url=…` devuelve título y tapa; la dirección de la tapa vence, así que hay que guardar una copia propia. Los links cortos (`vm.tiktok.com`) se resuelven en el servidor antes de guardar.
+
 ## Newsletter de la semana
 Hoy se guarda a mano el HTML del envío en `web/newsletter/` y se cambia la fecha en `web/newsletter.js`. En la web real tiene que entrar solo:
 - Cuando se aprueba el envío, el Hub avisa a la web (`POST /newsletters`, con clave de servidor a servidor) con `fecha`, `asunto`, los viajes (`id`, título, destacado, cuotas) y el HTML del mail.
