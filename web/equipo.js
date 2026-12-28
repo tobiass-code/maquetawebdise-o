@@ -23,7 +23,7 @@ function pagina(app) {
   const el = app.querySelector('.eq'), $ = s => el.querySelector(s), cols = $('.eq-cols'), pausa = $('.eq-pausa'); let L = [], suc = '', area = '', turno = 0, enCols = 0;
   const filtrar = (s, a) => L.filter(x => (!s || x.suc === s) && (!a || x.area === a));
   /* si entran todos, quedan quietos y centrados; si no, las columnas se mueven y cada una va dos veces para que no haya corte */
-  const muro = () => { const n = enCols = innerWidth <= 600 ? 2 : 3, g = suc || area ? filtrar(suc, area) : muestra(L); if (!g.length) return;
+  const muro = () => { const n = enCols = innerWidth <= 600 || (innerWidth > 900 && innerWidth <= 1200) ? 2 : 3, g = suc || area ? filtrar(suc, area) : muestra(L); if (!g.length) return;
     const alto = cols.clientHeight, paso = (cols.clientWidth - 16 * (n - 1)) / n * 1.25 + 16, fijo = Math.ceil(g.length / n) * paso - 16 <= alto * .96;
     cols.classList.toggle('fija', fijo); pausa.hidden = fijo || quieto();
     if (fijo) { cols.innerHTML = g.map(retrato).join(''); return; }
@@ -33,7 +33,7 @@ function pagina(app) {
   const cambiar = () => { marcar(); const t = ++turno; el.classList.add('cambia'); setTimeout(() => { if (t !== turno || !el.isConnected) return; muro(); void cols.offsetHeight; el.classList.remove('cambia'); }, quieto() ? 0 : 380); };
   el.addEventListener('click', e => { const b = e.target.closest('[data-suc], [data-area]'); if (!b || !L.length) return; const s = b.dataset.suc ?? suc; let a = b.dataset.area ?? area; if (!filtrar(s, a).length) a = ''; if (s === suc && a === area) return; suc = s; area = a; cambiar(); });
   pausa.onclick = () => { const q = cols.classList.toggle('quieta'); pausa.innerHTML = q ? SIGUE : PAUSA; pausa.setAttribute('aria-label', q ? 'Seguir el movimiento' : 'Pausar el movimiento'); };
-  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (L.length && (innerWidth <= 600 ? 2 : 3) !== enCols) muro(); }); ro.observe(cols);
+  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (L.length && (innerWidth <= 600 || (innerWidth > 900 && innerWidth <= 1200) ? 2 : 3) !== enCols) muro(); }); ro.observe(cols);
   traerDatos().then(x => { if (!el.isConnected) return; L = x; marcar(); muro(); }).catch(() => { $('.eq-pista').textContent = 'No se pudo cargar el equipo. Probá de nuevo en un rato.'; });
 }
 return { pagina, limpiar: () => {} };

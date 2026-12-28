@@ -47,6 +47,7 @@ const DOCE = 'Argentina en 12 cuotas sin interés'; const cuotasDe = p => p.cate
 const unaVez = f => { const m = new Map(); return p => { if (!m.has(p)) m.set(p, f(p)); return m.get(p); }; };
 const salidasVigentes = unaVez(p => p.salidas.filter(s => (s.fecha || s.evento || '9') > hoy));
 const cuandoSale = s => s?.fecha ? fechaLarga(s.fecha) : s?.cuando || 'Fecha a confirmar'; // los eventos tienen la fecha del show, no la del viaje
+const esCabina = s => /cabina/i.test(s?.opciones[0]?.hoteles[0]?.nombre);
 const conVuelta = s => s.vuelta && s.fecha ? `${fechaLarga(s.fecha)} → ${fechaCorta(s.vuelta)}` : cuandoSale(s);
 const esEntrada = o => /^GP |sector|tribuna|campo|categor[ií]a \d|platea|\bpass\b|entrada|lollapalooza/i.test(o?.hoteles?.[0]?.nombre || ''); // en los eventos, las opciones son entradas
 function precioSalida(s, hab = 'DOUBLE') {
@@ -122,7 +123,8 @@ function verFotos(p, i, boton) {
   d.addEventListener('click', e => { const b = e.target.closest('[data-paso]'); if (b) ir(i + +b.dataset.paso); else if (e.target.closest('.vi-cerrar') || e.target.matches('.visor, .vi-fotos')) chau(); });
   d.addEventListener('keydown', e => { if (e.key === 'ArrowRight') ir(i + 1); if (e.key === 'ArrowLeft') ir(i - 1); });
   d.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); d.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - x0; if (Math.abs(x) > 45) ir(i + (x < 0 ? 1 : -1)); });
-  d.addEventListener('close', () => { removeEventListener('hashchange', chau); d.remove(); document.body.style.overflow = ''; boton.focus({ preventScroll: true }); }); addEventListener('hashchange', chau);
+  history.pushState({ ...history.state, visor: 1 }, ''); // «atrás» cierra las fotos, no la ficha
+  d.addEventListener('close', () => { ['hashchange', 'popstate'].forEach(x => removeEventListener(x, chau)); d.remove(); document.body.style.overflow = ''; boton.focus({ preventScroll: true }); if (history.state?.visor) history.back(); }); ['hashchange', 'popstate'].forEach(x => addEventListener(x, chau));
   document.body.append(d); document.body.style.overflow = 'hidden'; ir(i); d.showModal(); d.querySelector('.vi-cerrar').focus();
 }
 function galeria(p) {
@@ -465,8 +467,8 @@ function listado(q) {
     ${(h => h ? `<div class="filtro"><h4>Tipo de viaje</h4>${h}</div>` : '')(['Paquete', 'Salida grupal', 'Argentina', 'Crucero', 'Evento', 'Solo vuelo'].map(t => { const n = cuenta('tipo', p => tipoDe(p) === t); const act = (q.tipo || '').split(',').includes(t); if ((!n || n === r.length) && !act) return ''; const nuevo = act ? (q.tipo || '').split(',').filter(x => x !== t).join(',') : [q.tipo, t].filter(Boolean).join(','); return `<label class="op"><input type="checkbox" ${act ? 'checked' : ''} data-ir="${link({ tipo: nuevo })}"> ${t}<span class="n">${n}</span></label>`; }).join(''))}
     <div class="filtro"><h4>Precio por persona hasta</h4><input class="rango" type="range" min="${pmin}" max="${pmax}" step="50000" value="${esc(q.max || pmax)}" data-rango aria-label="Precio máximo por persona" aria-valuetext="${ars(+(q.max || pmax))}"><div class="mini suave" style="display:flex;justify-content:space-between"><span>${ars(pmin)}</span><b data-valor>${ars(q.max || pmax)}</b></div></div>
     <div class="filtro"><h4>Duración</h4><label class="op"><input type="radio" name="noc" ${q.noches ? '' : 'checked'} data-ir="${link({ noches: '' })}"> Cualquiera</label>${[['1-5', 'Hasta 5 noches'], ['6-9', '6 a 9 noches'], ['10-14', '10 a 14 noches'], ['15-40', '15 noches o más']].map(([v, t]) => { const [a, b] = v.split('-').map(Number); const n = cuenta('noches', p => { const [x, y] = nRango(p); return x && x <= b && y >= a; }); return n || q.noches === v ? `<label class="op"><input type="radio" name="noc" ${q.noches === v ? 'checked' : ''} data-ir="${link({ noches: q.noches === v ? '' : v })}"> ${t}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
-    <div class="filtro"><h4>Saliendo desde</h4><label class="op"><input type="radio" name="des" ${q.desde ? '' : 'checked'} data-ir="${link({ desde: '' })}"> Cualquier ciudad</label>${CIUDADES_SALIDA.map(c => { const n = cuenta('desde', p => salidasDesde(p, c).length); return n || q.desde === c ? `<label class="op"><input type="radio" name="des" ${q.desde === c ? 'checked' : ''} data-ir="${link({ desde: q.desde === c ? '' : c })}"> ${c}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
-    <div class="filtro"><h4>Cómo se reserva</h4><label class="op"><input type="checkbox" ${q.online ? 'checked' : ''} data-ir="${link({ online: q.online ? '' : '1' })}"> Se puede reservar online<span class="n">${cuenta('online', p => p.se_compra)}</span></label></div>
+    <div class="filtro"><h4>Saliendo desde</h4><label class="op"><input type="radio" name="des" ${q.desde ? '' : 'checked'} data-ir="${link({ desde: '' })}"> Cualquier ciudad</label>${CIUDADES_SALIDA.map(c => { const n = cuenta('desde', p => salidasDesde(p, c).length); return (n && n < r.length) || q.desde === c ? `<label class="op"><input type="radio" name="des" ${q.desde === c ? 'checked' : ''} data-ir="${link({ desde: q.desde === c ? '' : c })}"> ${c}<span class="n">${n}</span></label>` : ''; }).join('')}</div>
+    ${(n => (n && n < r.length) || q.online ? `<div class="filtro"><h4>Cómo se reserva</h4><label class="op"><input type="checkbox" ${q.online ? 'checked' : ''} data-ir="${link({ online: q.online ? '' : '1' })}"> Se puede reservar online<span class="n">${n}</span></label></div>` : '')(cuenta('online', p => p.se_compra))}
     ${q.region ? '' : `<div class="filtro"><h4>Región</h4>${REGIONES.map(rg => { const n = cuenta('region', p => enRegion(p, rg)); return n ? `<label class="op"><input type="radio" name="reg" data-ir="${link({ region: rg })}"> ${NOMBRE_REGION[rg] || rg}<span class="n">${n}</span></label>` : ''; }).join('')}</div>`}`;
   const aplicados = [['mes', q.mes && nombreMes(q.mes)], ['desde', q.desde && `Desde ${q.desde}`], ['tipo', q.tipo && q.tipo.split(',').join(' o ')], ['noches', q.noches && (q.noches === '15-40' ? '15 noches o más' : `${q.noches.replace('-', ' a ')} noches`)], ['max', q.max && `Hasta ${ars(+q.max)}`], ['online', q.online && 'Reserva online']].filter(x => x[1]);
   const otras = P.filter(p => !r.includes(p)).sort((a, b) => salidasVigentes(b).length - salidasVigentes(a).length).slice(0, 4);
@@ -477,7 +479,7 @@ function listado(q) {
   ${seccion}
   <div class="envase">
     <nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> › <a href="#/buscar">Paquetes</a>${q.region || q.cat || q.q ? ` › <span>${esc(titulo)}</span>` : ''}</nav>
-    <div class="cab-listado">
+    <div class="cab-listado" ${r.length || aplicados.length ? '' : 'hidden'}>
       <div>${seccion ? '' : `<h1 class="titulo-k" style="font-size:clamp(34px,4vw,48px)">${esc(titulo)}</h1>`}<p class="suave" style="margin:6px 0 0">${plural(r.length, 'paquete', 'paquetes')}${q.mes ? ` con salida en ${nombreMes(q.mes)}` : ''}</p></div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="boton borde chico solo-cel" data-accion="filtros">${ic('filtro')} Filtrar${aplicados.length ? ` (${aplicados.length})` : ''}</button>
@@ -541,7 +543,7 @@ function ficha(id, q) {
   const sActual = () => sal.find(s => s.id === estado.salida);
   if (sActual()) estado.mes = mesDe(sActual().fecha); else estado.mes = meses[0];
   const minGlobal = Math.min(...sal.map(s => (precioSalida(s) || {}).ars || Infinity));
-  const servicios = [['vuelo', 'Vuelos', p.vuelo], ['hotel', 'Alojamiento', p.incluye_hotel], ['traslado', 'Traslados', p.incluye_traslado], ['excursion', 'Excursiones', p.incluye_excursiones], ['asistencia', 'Asistencia al viajero', p.incluye_asistencia]];
+  const servicios = [['vuelo', 'Vuelos', p.vuelo], ['hotel', p.tipo === 'Crucero' ? 'Alojamiento a bordo' : 'Alojamiento', p.incluye_hotel], ['traslado', 'Traslados', p.incluye_traslado], ['excursion', 'Excursiones', p.incluye_excursiones], ['asistencia', 'Asistencia al viajero', p.incluye_asistencia]];
   const intro = introDe(p); const otros = P.filter(x => x.id !== p.id && x.region === p.region && proxima(x)).slice(0, 8);
   const conLinks = t => esc(t).replace(/(https?:\/\/|www\.)[^\s<]*[^\s<.,;:)]/g, u => `<a class="enlace" target="_blank" rel="noopener" href="${u.startsWith('http') ? u : 'https://' + u}">${u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`);
   const lista = (arr, icono, cls) => `<ul class="lista-ic ${cls}">${arr.map(x => /:\s*$/.test(x) ? `<li class="subt">${esc(x.replace(/^[^\wÁÉÍÓÚ¿¡(]+/, ''))}</li>` : `<li>${(cls === 'si' && icServicio(x)) || ic(icono)}<span>${conLinks(x.replace(/^[💰📌💳🧳💵👉]+\s*/u, ''))}</span></li>`).join('')}</ul>`;
@@ -558,7 +560,7 @@ function ficha(id, q) {
       <div class="fi-acc">${CU.corazon(p)}<button class="cu-fav b-pdf" data-pdf="paquete">${ic('bajar')}<span>Descargar PDF</span></button></div>
     </div>
   </div>
-  <div class="anclas"><div class="envase"><nav aria-label="Secciones del paquete">${[['resumen', 'Resumen'], ['salidas', 'Fechas y precios'], ['incluye', 'Qué incluye'], d.pagos ? ['pagos', 'Cómo se paga'] : null, VJ.conMapa(p) ? ['recorrido', 'Mapa'] : null, d.itinerario ? ['itinerario', 'Itinerario'] : null, p.incluye_hotel || sal.some(s => s.opciones.some(o => o.hoteles.length)) ? ['hoteles', sal.some(s => s.opciones.some(esEntrada)) ? 'Entradas' : 'Hoteles'] : null, ['vuelos', 'Vuelos'], ['info', 'Info importante']].filter(Boolean).map(([a, t]) => `<a href="#/paquete/${p.id}" data-ancla="${a}">${t}</a>`).join('')}</nav></div></div>
+  <div class="anclas"><div class="envase"><nav aria-label="Secciones del paquete">${[['resumen', 'Resumen'], ['salidas', 'Fechas y precios'], ['incluye', 'Qué incluye'], d.pagos ? ['pagos', 'Cómo se paga'] : null, VJ.conMapa(p) ? ['recorrido', 'Mapa'] : null, d.itinerario ? ['itinerario', 'Itinerario'] : null, sal.length && (p.incluye_hotel || sal.some(s => s.opciones.some(o => o.hoteles.length))) ? ['hoteles', sal.some(s => s.opciones.some(esEntrada)) ? 'Entradas' : 'Hoteles'] : null, sal.length ? ['vuelos', 'Vuelos'] : null, ['info', 'Info importante']].filter(Boolean).map(([a, t]) => `<a href="#/paquete/${p.id}" data-ancla="${a}">${t}</a>`).join('')}</nav></div></div>
   <div class="envase ficha">
     <div>
       <section class="bloque" id="resumen"><h2>Resumen</h2>
@@ -575,8 +577,8 @@ function ficha(id, q) {
       ${VJ.mapaHTML(p)}
       ${VJ.diasHTML(p)}
       ${RV.deViaje(p)}
-      <section class="bloque" id="hoteles" ${p.incluye_hotel || sal.some(s => s.opciones.some(o => o.hoteles.length)) ? '' : 'hidden'}><h2>Dónde dormís</h2><div id="hot"></div></section>
-      <section class="bloque" id="vuelos"><h2>Vuelos</h2><div id="vue"></div></section>
+      <section class="bloque" id="hoteles" ${sal.length && (p.incluye_hotel || sal.some(s => s.opciones.some(o => o.hoteles.length))) ? '' : 'hidden'}><h2>Dónde dormís</h2><div id="hot"></div></section>
+      <section class="bloque" id="vuelos" ${sal.length ? '' : 'hidden'}><h2>Vuelos</h2><div id="vue"></div></section>
       ${d.itinerario && d.opcionales ? `<section class="bloque"><h2>Opcionales y gastos en destino</h2>${lista(d.opcionales, 'info', 'info')}</section>` : ''}
       <details class="bloque plega" id="info" ${innerWidth > 900 ? 'open' : ''}><summary><h2>Información importante</h2></summary>
         ${lista(d.importante || ['Tarifas sujetas a disponibilidad al momento de reservar.'], 'info', 'info')}
@@ -633,7 +635,7 @@ function ficha(id, q) {
     caja.innerHTML = `
       <div><div class="et">${varias ? 'Por persona, según la habitación, desde' : enBase(p, hab)}</div><div class="monto">${ars(m.ars)}</div>${m.usd ? `<div class="usd">o ${usd(m.usd)} en efectivo</div>` : ''}${cuotas > 1 ? `<div class="cuotas">Hasta ${cuotas} cuotas</div>` : ''}</div>
       <div class="selector"><label for="c-sal">Fecha de salida</label><select id="c-sal">${sal.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(conVuelta(x))}${sal.filter(y => y.fecha === x.fecha && y.vuelta === x.vuelta).length > 1 ? ' · ' + ars((precioSalida(x) || {}).ars || 0) : ''}</option>`).join('')}</select></div>
-      ${s.opciones.length > 1 ? `<div class="selector"><label for="c-op">${s.opciones.some(esEntrada) ? 'Entrada' : 'Hotel'}</label><select id="c-op">${s.opciones.map((x, i) => `<option value="${i}" ${i === estado.opcion ? 'selected' : ''}>${esc((x.hoteles[0] || {}).nombre || 'Opción ' + (i + 1))}${x.hoteles.length > 1 ? ` +${x.hoteles.length - 1}` : ''}</option>`).join('')}</select></div>` : ''}
+      ${s.opciones.length > 1 ? `<div class="selector"><label for="c-op">${s.opciones.some(esEntrada) ? 'Entrada' : esCabina(s) ? 'Cabina' : 'Hotel'}</label><select id="c-op">${s.opciones.map((x, i) => `<option value="${i}" ${i === estado.opcion ? 'selected' : ''}>${esc((x.hoteles[0] || {}).nombre || 'Opción ' + (i + 1))}${x.hoteles.length > 1 ? ` +${x.hoteles.length - 1}` : ''}</option>`).join('')}</select></div>` : ''}
       <div class="selector cuartos" role="group" aria-label="Habitaciones"><span class="cu-l">${soloVuelo ? 'Pasajeros' : cu.length > 1 ? 'Habitaciones' : 'Habitación'}</span>${cu.map((c, i) => `<div class="cuarto"><select id="c-hab${i}" data-cu="${i}" aria-label="Habitación ${i + 1}">${habs.map(h => `<option value="${h}" ${h === c ? 'selected' : ''} ${h !== c && !entran(o, cu.map((x, k) => k === i ? h : x)) ? 'disabled' : ''}>${soloVuelo ? `Pasajero ${i + 1}` : HAB[h][0]} · ${ars(o.montos[h].ars)}${HAB[h][1] > 1 ? ' c/u' : ''}</option>`).join('')}</select>${cu.length > 1 ? `<button data-sacar="${i}" aria-label="Sacar la habitación ${i + 1}, ${HAB[c][0].toLowerCase()}">${ic('cerrar', 'ch')}</button>` : ''}</div>`).join('')}
         ${cu.length < MAX_CUARTOS && otra ? `<button class="cu-mas" id="c-mas">${ic('mas', 'ch')} ${soloVuelo ? 'Sumar un pasajero' : 'Sumar otra habitación'}</button>` : ''}</div>
       ${buscadas && !estado.tocada && (buscadas !== pers || cu.length > 1) ? `<p class="mini aviso-pax">${buscadas === pers ? `Para ${plural(buscadas, 'persona', 'personas')} armamos ${textoCuartos(cu)}. Podés cambiarlo.` : `Buscaste para ${plural(buscadas, 'persona', 'personas')} y esto es para ${pers}. Con las habitaciones de esta salida no podemos armar la cantidad justa: consultanos.`}</p>` : ''}
@@ -666,7 +668,7 @@ function ficha(id, q) {
   document.getElementById('caja').closest('aside').addEventListener('click', e => { if (e.target.tagName === 'ASIDE') abrirCaja(false); });
   $app.querySelectorAll('[data-foto]').forEach(b => b.onclick = () => verFotos(p, +b.dataset.foto, b));
   $app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => b.dataset.pdf === 'salida' ? PDF.deSalida(b, p, sActual()) : PDF.dePaquete(b, p));
-  const todo = () => { if (sActual()) document.getElementById('pdf-que').innerHTML = sActual().fecha ? `<b>Salida del ${fechaLarga(sActual().fecha)}</b> con sus vuelos, hoteles y precios.` : `<b>${esc(cuandoSale(sActual()))}</b>, con sus opciones y precios.`; pintarCal(); pintarHot(); pintarVue(); pintarCaja(); };
+  const todo = () => { if (sActual()) document.getElementById('pdf-que').innerHTML = sActual().fecha ? `<b>Salida del ${fechaLarga(sActual().fecha)}</b> con sus ${[p.vuelo && 'vuelos', p.tipo !== 'Solo vuelo' && p.incluye_hotel && (esCabina(sActual()) ? 'cabinas' : 'hoteles')].filter(Boolean).join(', ') || 'opciones'} y precios.` : `<b>${esc(cuandoSale(sActual()))}</b>, con sus opciones y precios.`; pintarCal(); pintarHot(); pintarVue(); pintarCaja(); };
   todo(); $app.querySelectorAll('.riel').forEach(V.activarRiel); VJ.activarMapa($app, p); VJ.activarDias($app);
   $app.querySelectorAll('[data-ancla]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const sec = document.getElementById(a.dataset.ancla); if (sec.matches('details')) sec.open = true; sec.scrollIntoView({ behavior: MOV.quieto?.() ? 'auto' : 'smooth' }); sec.tabIndex = -1; sec.focus({ preventScroll: true }); }));
   const secs = [...$app.querySelectorAll('.bloque[id]')];
@@ -861,7 +863,7 @@ function contacto(q) {
       <div class="cp todo"><label for="cm">Mail</label><input id="cm" type="email" required autocomplete="email"></div>
       <div class="cp"><label for="cf">¿Cuándo querés viajar?</label><input id="cf" placeholder="Ej.: enero, o una fecha"></div>
       <div class="cp"><label for="cv">¿Cuántos viajan?</label><input id="cv" type="number" min="1" max="20" inputmode="numeric"></div>
-      <div class="cp todo"><label for="cx">¿Qué viaje te interesa?</label><textarea id="cx" rows="4">${p ? esc(`Quiero cotizar ${p.titulo} (ID ${p.id})${q.salida ? ', salida ' + fechaLarga((p.salidas.find(s => s.id === +q.salida) || {}).fecha) : ''}.`) : ''}</textarea></div>
+      <div class="cp todo"><label for="cx">¿Qué viaje te interesa?</label><textarea id="cx" rows="4">${p ? esc(`Quiero cotizar ${p.titulo} (ID ${p.id})${q.salida ? (s => s?.fecha ? ', salida ' + fechaLarga(s.fecha) : s?.cuando ? ', ' + s.cuando : '')(p.salidas.find(s => s.id === +q.salida)) : ''}.`) : ''}</textarea></div>
       <div class="todo"><button class="boton primario">Enviar consulta</button></div>
     </form></div></div>
   </div></div>`;
@@ -970,7 +972,7 @@ function router() {
   else if (partes[0] === 'revista' && partes[1] === 'newsletter') { $app.innerHTML = RV.newsletter(); RV.activarNews(); }
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = /^(vuelos|hoteles|traslados)$/.test(partes[0]) ? SV.titulo(partes[0], q) : partes[0] === 'cuenta' ? CU.titulo(partes[1]) : partes[0] === 'ingresar' ? 'Iniciar sesión' : partes[0] === 'mobile' ? 'Versión app' : partes[0] === 'revista' && partes[1] === 'videos' ? 'Videos de Detupaper' : { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
+  const t = /^(vuelos|hoteles|traslados)$/.test(partes[0]) ? SV.titulo(partes[0], q) : partes[0] === 'cuenta' ? CU.titulo(partes[1]) : partes[0] === 'ingresar' ? 'Iniciar sesión' : partes[0] === 'mobile' ? 'Versión app' : partes[0] === 'revista' && partes[1] === 'videos' ? 'Videos de Detupaper' : { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Pilar, La Plata, Córdoba, Paraná y Mendoza', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1] || 'preguntas-frecuentes'] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista.com';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
@@ -995,3 +997,12 @@ addEventListener('scroll', () => { const b = document.querySelector('.pp-barra i
 CU.alRepintar(() => { const y = scrollY; router(); scrollTo({ top: y, behavior: 'instant' }); }); const MUESTRA = window.MUESTRA_APP(UTIL);
 MOV.pasar(router); POP.arrancar();
 })();
+
+/* la reserva que empieza en la app sigue acá con cabecera de app; lo que la app ya tiene se abre allá */
+if (new URLSearchParams(location.search).has('app')) {
+  document.body.classList.add('en-app');
+  document.body.insertAdjacentHTML('afterbegin', `<header class="ea-cab"><button type="button" class="redondo" aria-label="Volver">${ic('atras')}</button><b>Tu reserva</b></header>`);
+  document.querySelector('.ea-cab button').onclick = () => history.back();
+  const seguir = () => { if (!/^#\/(carrito|compra|listo|ayuda|contacto)/.test(location.hash)) location.replace('app.html' + (location.hash || '#/')); };
+  addEventListener('hashchange', seguir); seguir();
+}

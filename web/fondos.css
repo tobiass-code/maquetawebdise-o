@@ -16,7 +16,7 @@ body.con-barra .pie::before { z-index: 0; }
 @media (max-width: 900px) { body:not(.ap-cuerpo) > .toast { left: 16px; right: 16px; margin-inline: auto; width: fit-content; max-width: calc(100vw - 32px); translate: none; bottom: 92px; animation: aviso-cel .3s ease-out; transform: none; } @keyframes aviso-cel { from { opacity: 0; transform: translateY(12px); } } }
 
 /* WhatsApp flotante: no aparece donde ya hay un botón igual a la vista */
-body:has(#caja, .mu, .s-video, .p-contacto) .wa-flot { display: none; }
+body:has(#caja, .mu, .s-video, .p-contacto, .ay-cab, .cu-cab) .wa-flot { display: none; } @media (min-width: 901px) and (max-width: 1200px) { .wa-flot { width: 48px; height: 48px; right: 10px; bottom: 12px; } }
 
 /* --- ficha --- */
 .gal-marco { position: relative; } .galeria > button.foto { border: 0; font: inherit; color: #fff; cursor: zoom-in; text-align: left; } .galeria > button.foto:focus-visible { outline: 3px solid #fff; outline-offset: -6px; } .galeria > button .im { transition: transform .6s cubic-bezier(.2,.7,.2,1); } .galeria > button:hover .im { transform: scale(1.03); }
@@ -29,6 +29,7 @@ body:has(#caja, .mu, .s-video, .p-contacto) .wa-flot { display: none; }
 .servicios { display: flex; flex-wrap: wrap; gap: 10px; } .servicios .servicio { font-size: 13.5px; padding: 12px 14px; min-width: 0; }
 /* bandas a todo el ancho por detrás de la columna; la caja de reserva pasa por encima */
 #app { overflow-x: clip; }
+body:has(.ficha > aside.abierta) .ficha { position: relative; z-index: 90; } .gal-marco { isolation: isolate; }
 .ficha { isolation: isolate; padding-bottom: 0; } .ficha > div > .bloque { position: relative; margin: 0; padding-block: 44px; border: 0; background: none; box-shadow: none; }
 .ficha > div > .bloque::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: -1px; left: calc((100vw - 100%) / -2 - 60vw); width: 240vw; background: var(--banda, #fff); }
 .ficha > div > :is(#salidas, #hoteles) { --banda: var(--beige); } .ficha > div > #recorrido { --banda: var(--morado); color: #fff; }
@@ -54,8 +55,8 @@ body:has(#caja, .mu, .s-video, .p-contacto) .wa-flot { display: none; }
 .pp-entrada .pe-nota .envase { display: block; width: 100%; padding-block: 56px 44px; } .pe-nota h2 { font: 400 clamp(56px, 9vw, 140px)/.86 Knockout, Impact, sans-serif; text-transform: uppercase; margin: 10px 0 18px; max-width: 12ch; text-wrap: balance; } .pp-entrada .pe-nota p { color: #fff; font-weight: 600; } .pe-nota span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-bottom: 2px solid #fff; padding-bottom: 4px; }
 
 /* --- vuelos, hoteles y traslados: antes de buscar, el video a sangre --- */
-.s-video { position: relative; isolation: isolate; overflow: hidden; padding: clamp(56px, 11vh, 120px) 0 clamp(56px, 11vh, 120px); background: #1B1622; } .s-fondo { position: absolute; inset: 0; z-index: -1; } .s-fondo :is(.im, .vid) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--y); } .s-fondo::after { content: ''; position: absolute; inset: 0; background: rgba(18, 12, 26, .5); }
-.s-video h1 { color: #fff; font-size: clamp(76px, 12vw, 184px); line-height: .82; margin: 0; } .s-video h1 + p { color: #fff; font-size: 19px; margin: 14px 0 30px; max-width: 48ch; } .s-video .vid-pausa { position: absolute; z-index: 3; right: 20px; bottom: 20px; }
+.s-video { position: relative; isolation: isolate; overflow: hidden; padding: clamp(56px, 11vh, 120px) 0 clamp(56px, 11vh, 120px); background: #1B1622; } .s-fondo { position: absolute; inset: 0; z-index: -1; } .s-fondo :is(.im, .vid) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--y); } .s-fondo::after { content: ''; position: absolute; inset: 0; background: rgba(18, 12, 26, .6); }
+.s-video h1 { color: #fff; font-size: clamp(76px, 12vw, 184px); line-height: .82; margin: 0; } .s-video h1 + p { color: #fff; font-size: 19px; font-weight: 500; margin: 14px 0 30px; max-width: 48ch; } .s-video .vid-pausa { position: absolute; z-index: 3; right: 20px; bottom: 20px; }
 .s-video + .seccion { padding-block: 56px 0; } .s-video + .seccion .p-nota { margin-top: -14px; } #app:has(.s-video) { background: var(--beige); } .s-video ~ .s-cuerpo { padding-block: 40px 24px; } .s-video ~ .s-cuerpo .ayuda-fila { background: #fff; }
 
 /* --- contacto: foto a sangre, el texto a la izquierda y el formulario a la derecha --- */
@@ -72,7 +73,7 @@ body:has(#caja, .mu, .s-video, .p-contacto) .wa-flot { display: none; }
 .re-form { max-width: none; margin: 0; background: var(--beige); padding: 60px 0 56px; } .re-form > .envase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; } .re-form h2 { font-size: clamp(48px, 6vw, 88px); line-height: .88; color: var(--morado); } .re-form :is(input:not([type=radio]), textarea) { background: #fff; }
 .mu h1 { color: #fff; } .mu p { color: #fff; } .mu nav a { border-color: #fff; } .mu nav [aria-current] { background: var(--rosa); border-color: var(--rosa); } .mu .boton.borde { background: none; border-color: #fff; color: #fff; }
 
-.eq-r figcaption { grid-template-columns: minmax(0, 1fr); } .eq-r span { white-space: normal; } .eq-r em { justify-self: start; } .eq-pausa { right: 16px; bottom: auto; top: 16px; }
+.eq-r figcaption { grid-template-columns: minmax(0, 1fr); } .eq-r span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .eq-r em { justify-self: start; } .eq-pausa { right: 16px; bottom: auto; top: 16px; }
 .festejo { top: 14px; } .pagina .ok { padding-top: 84px; }
 
 /* compra */
@@ -94,3 +95,14 @@ body:has(#caja, .mu, .s-video, .p-contacto) .wa-flot { display: none; }
 /* el mail del newsletter: en el celular entra entero y se puede agrandar; ahí se desliza de costado */
 .nl-grande { display: none; } @media (max-width: 700px) { .nl-grande { display: inline-flex; margin-top: 18px; min-height: 44px; } .nl-caja { overflow-x: auto; margin-inline: -16px; } .nl-caja .nl-mail { margin-top: 18px; } .nl-caja.grande .nl-mail { width: 640px; max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .visor[open], .vi-fotos .im, .pe-nota img { animation: none; transition: none; } }
+
+/* segunda ronda */
+main:focus-visible { border-radius: 0; }
+#app:has(> .p-vacia)::before { -webkit-mask: radial-gradient(closest-side, transparent 45%, #000), linear-gradient(#000 55%, transparent); mask: radial-gradient(closest-side, transparent 45%, #000), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+#grupales { background: #fff; } #grupales .redondo:not(.negro) { background: #fff; border-color: var(--tinta); color: var(--tinta); opacity: 1; }
+.re-postales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding-block: 48px 56px; } .re-postal { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 6px; color: #fff; display: flex; align-items: flex-end; background: #3A3940; } .re-postal .pp-im { position: absolute; inset: 0; } .re-postal > div { position: absolute; inset: 0; z-index: 2; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; background: linear-gradient(rgba(12, 12, 16, 0) 25%, rgba(12, 12, 16, .72) 62%, rgba(12, 12, 16, .88)); } .re-postal p { font-size: clamp(30px, 2.9vw, 44px); line-height: .95; margin: 12px 0 16px; } .re-postal footer { font-size: 14px; font-weight: 600; } .re-postal footer span { display: block; font-weight: 400; } .re-postal em { font: 600 12px/1 Poppins, sans-serif; background: #fff; color: var(--tinta); border-radius: 5px; padding: 6px 8px; display: inline-block; }
+.en-app > :is(.aviso-maqueta, .encabezado, .pie, .wa-flot, #pie-borde) { display: none !important; } .ea-cab { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--borde); } .ea-cab .redondo { width: 44px; height: 44px; } .ea-cab b { font: 400 26px/1 Knockout, Impact, sans-serif; text-transform: uppercase; }
+@media (max-width: 900px) { .sec-reg:not(.mar) .sec-foto::after { background: rgba(12, 10, 18, .62); } .re-postales { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; } .re-postales { padding-top: 32px; } .re-postal { flex: 0 0 80%; scroll-snap-align: center; } .re-postal p { font-size: 34px; } }
+@media (max-width: 359px) { .buscador :is(select, .valor, input) { font-size: 14px; } .aviso-maqueta { font-size: 11px; } .no-320 { display: none; } }
+@media (min-width: 901px) and (max-width: 1200px) { .eq-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .eq-cols.fija .eq-r { width: calc((100% - 16px) / 2); } }
+.cab-listado[hidden] { display: none; }

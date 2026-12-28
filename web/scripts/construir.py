@@ -37,7 +37,7 @@ def items(bloque):
     for l in bloque.split('\n'):
         l = l.strip()
         l = re.sub(r'^[-*•]\s*', '', l).strip('_ ').strip()
-        if not l or re.match(r'^[✅❌⚠️📋💰📌💵]*\s*(SERVICIOS )?(NO )?(INCLUYE|INCLUIDOS|INFORMACI[ÓO]N IMPORTANTE|ITINERARIO)', l, re.I):
+        if not l or re.match(r'^[✅❌⚠️📋💰📌💵]*\s*(SERVICIOS )?(NO )?(INCLUYE|INCLUIDOS|INFORMACI[ÓO]N IMPORTANTE|ITINERARIO)[\s:.*_]*$', l, re.I):
             continue
         out.append(l)
     return out
@@ -46,7 +46,7 @@ def items(bloque):
 CABECERAS = [
     ('no_incluye', r'(SERVICIOS )?NO INCLU(YE|IDOS)$'), ('incluye', r'((EL PROGRAMA|EL PAQUETE) )?INCLUYE$|SERVICIOS INCLUIDOS$'), ('itinerario', r'ITINERARIO$'),
     ('hoteles', r'HOTELES PREVISTOS'), ('pagos', r'(CONDICIONES DE )?FINANCIACI|PROMOCIONES Y FINANCIACI|MODALIDAD DE PAGO|ESQUEMA DE PAGO'),
-    ('importante', r'(INFORMACI[ÓO]N |NOTA )?IMPORTANTE$|REQUISITOS A TENER EN CUENTA|INFORMACI[ÓO]N SOBRE EQUIPAJE'), ('opcionales', r'EXCURSIONES OPCIONALES CON COSTO'),
+    ('importante', r'(INFORMACI[ÓO]N |NOTA )?IMPORTANTE$|REQUISITOS (A TENER EN CUENTA|PARA VIAJAR)|INFORMACI[ÓO]N ADICIONAL$|INFORMACI[ÓO]N SOBRE EQUIPAJE'), ('opcionales', r'EXCURSIONES OPCIONALES CON COSTO'),
 ]
 def cabecera(linea, actual=''):
     t = re.sub(r'[^A-ZÁÉÍÓÚÑ ]', '', limpiar(linea).upper()).strip()
@@ -73,6 +73,7 @@ def secciones(desc):
     for k, lineas in buf.items():
         texto = '\n'.join(lineas)
         if k == 'itinerario':
+            texto = re.sub(r'(?<=\. )(?=D[IÍ]A \d+ [–-] \d+ DE [A-Z]+)', '\n', texto)  # un día pegado al final del anterior
             dias = re.split(r'\n[\s*#_\-]*(?=D[ÍIíi][Aa]\s*\d+)', '\n' + texto)
             it = []
             for d in dias:
