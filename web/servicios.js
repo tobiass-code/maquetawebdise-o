@@ -1,13 +1,13 @@
 /* Vuelos, hoteles y traslados por separado: las pestañas del buscador, un formulario por producto y la pantalla de resultados.
    Los resultados son un EJEMPLO DE DISEÑO, sin horarios, nombres ni precios: los trae el motor de reservas cuando se conecte. Los paquetes de abajo sí son reales. */
 window.SERVICIOS = (h, PR) => {
-const { P, esc, ic, plural, WA, filtrar, aviso, fechaCorta } = h;
+const { P, esc, ic, plural, WA, filtrar, aviso, fechaCorta, CIUDADES_SALIDA } = h;
 const TIPOS = { paquetes: ['equipaje', 'Paquetes'], vuelos: ['vuelo', 'Vuelos'], hoteles: ['hotel', 'Hoteles'], traslados: ['traslado', 'Traslados'] };
 const plano = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const iso = (mas = 0, de) => { const d = de ? new Date(de + 'T12:00') : new Date(); d.setDate(d.getDate() + mas); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const fecha = f => /^\d{4}-\d\d-\d\d$/.test(f || '') ? fechaCorta(f) : '';
 const DESTINOS = [...new Set(P.flatMap(p => p.destinos))].filter(d => !/^(eventos|experiencias|cruceros)/i.test(d)).sort((a, b) => a.localeCompare(b, 'es'));
-const SALIDAS = ['Buenos Aires', 'Córdoba', 'Mendoza', 'Rosario', 'Salta'];
+const SALIDAS = CIUDADES_SALIDA;
 
 const pestanas = (activo, enlaces) => `<div class="pest" ${enlaces ? '' : 'role="group" '}aria-label="Qué querés buscar">${Object.entries(TIPOS).map(([k, [i, t]]) => enlaces
   ? `<a href="#/${k === 'paquetes' ? 'buscar' : k}" ${k === activo ? 'aria-current="page"' : ''}><i>${icp(i)}</i>${t}</a>`

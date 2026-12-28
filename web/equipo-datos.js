@@ -79,7 +79,7 @@ window.EQUIPO_DATOS = [
   ["Paraná", "", "Nadia Oyernitzky", "Ventas"],
   ["Mendoza", "", "Sofia Colina", "Supervisora de Ventas Mendoza"],
   ["Mendoza", "", "Anahi Geroli", "Ventas"],
-  ["Mendoza", "", "Angeles Godoy", "Vendedor"],
+  ["Mendoza", "", "Angeles Godoy", "Ventas"],
   ["Mendoza", "", "Florencia Olivera", "Administración"],
   ["Mendoza", "", "Sofia M Cangelosi", "Ventas"],
   ["Mendoza", "", "Valentina Fugazzotto", "Ventas"],

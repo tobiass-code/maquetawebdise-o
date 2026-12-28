@@ -1,7 +1,7 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
 window.VITRINA = h => {
-const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar } = h;
+const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar, saleTexto, cuandoSale } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dos = n => String(n).padStart(2, '0');
@@ -32,7 +32,7 @@ function fila(p) {
       <p class="sub">${esc(p.subtitulo)}</p>
       ${tres(p)}
       ${trae(p, 5)}
-      <p class="mini suave sale-de">${ic('avion', 'ch')} Sale desde ${esc(p.ciudades_salida.join(', '))}</p></div>
+      <p class="mini suave sale-de">${ic('avion', 'ch')} ${esc(saleTexto(p))}</p></div>
     <div class="lado">${precio(p)}${cuotasDe(p) ? `<span class="cuo">${cuotasDe(p)}</span>` : ''}${masInfo(p, n ? `Ver ${plural(n, 'salida', 'salidas')}` : undefined)}</div></article>`;
 }
 
@@ -46,7 +46,7 @@ function panelSalidas(p) {
     <div class="cambio-cuerpo">
       <header><div><p class="volanta">${sal.length ? 'Elegí cuándo salís' : 'Sin fechas publicadas'}</p><h4 class="titulo-k">${sal.length ? plural(sal.length, 'salida', 'salidas') : 'Consultá fechas'}</h4></div><button class="redondo" data-volver aria-label="Volver a las cards">${ic('cerrar')}</button></header>
       ${sal.length > 4 ? `<div class="c-atajos">${isFinite(min) ? `<button class="chip c-min" data-a-min>Menor precio: ${ars(min)}</button>` : ''}${meses.length > 1 ? meses.map(m => `<button class="chip" data-a-mes="${m}">${m ? nombreMes(m).replace(/ 20(..)$/, " ’$1") : 'A confirmar'}</button>`).join('') : ''}</div>` : ''}
-      <div class="cambio-lista" tabindex="0" role="group" aria-label="Fechas de salida">${meses.map(m => `<div class="c-mes" data-mes="${m}"><h5>${m ? nombreMes(m) : 'Fecha a confirmar'}</h5><div class="c-fechas">${sal.filter(s => mesDe(s.fecha) === m).map(s => { const pr = precioSalida(s); return `<a href="${pase(s)}" class="c-fecha ${pr && pr.ars === min && sal.length > 1 ? 'mejor' : ''}"><span class="c-dia"><b>${fechaLarga(s.fecha)}</b><small>${s.vuelta ? `vuelve ${fechaCorta(s.vuelta)}` : ''}</small></span><span class="c-pr">${pr ? ars(pr.ars) : 'Consultar'}${soloSingle(p, pr) ? '<small>en single</small>' : ''}${pr && pr.ars === min && sal.length > 1 ? '<small>Menor precio</small>' : ''}</span></a>`; }).join('')}</div></div>`).join('') || `<p class="suave">Ahora no hay salidas publicadas para este viaje. Un asesor te cuenta si hay fechas nuevas.</p>`}</div>
+      <div class="cambio-lista" tabindex="0" role="group" aria-label="Fechas de salida">${meses.map(m => `<div class="c-mes" data-mes="${m}"><h5>${m ? nombreMes(m) : 'Fecha a confirmar'}</h5><div class="c-fechas">${sal.filter(s => mesDe(s.fecha) === m).map(s => { const pr = precioSalida(s); return `<a href="${pase(s)}" class="c-fecha ${pr && pr.ars === min && sal.length > 1 ? 'mejor' : ''}"><span class="c-dia"><b>${esc(cuandoSale(s))}</b><small>${s.vuelta ? `vuelve ${fechaCorta(s.vuelta)}` : ''}</small></span><span class="c-pr">${pr ? ars(pr.ars) : 'Consultar'}${soloSingle(p, pr) ? '<small>en single</small>' : ''}${pr && pr.ars === min && sal.length > 1 ? '<small>Menor precio</small>' : ''}</span></a>`; }).join('')}</div></div>`).join('') || `<p class="suave">Ahora no hay salidas publicadas para este viaje. Un asesor te cuenta si hay fechas nuevas.</p>`}</div>
       <footer><p class="mini suave">${sal.length ? notaBase(p) : ''}</p><a class="boton primario chico" href="${urlP(p)}">Ver el viaje completo ${ic('flecha', 'ch')}</a></footer>
     </div></section>`;
 }

@@ -38,7 +38,7 @@ function combo(inp, opciones, alElegir, nada) {
   inp.addEventListener('blur', () => { const t = sin(inp.value); if (!t) return elegir(''); const o = opciones().find(x => x.v !== '' && (sin(x.t) === t || x.k === t || x.otros?.includes(t))); if (o) elegir(o.v); else { inp.value = nombreDe(valor); cerrar(); } });
   return { poner: v => { valor = v; inp.value = nombreDe(v); } };
 }
-const marco = (tit) => `<section class="gl"><div class="envase gl-in"><div class="gl-txt"><${tit} class="titulo-k">Buscá en <br>el mapa</${tit}><p class="gl-baj">Girá el globo y tocá un punto para ver los viajes que pasan por ahí. Hay ${plural(TOTAL, 'paquete', 'paquetes')} con salidas.</p>
+const marco = (tit) => `<section class="gl"><div class="envase gl-in"><div class="gl-txt"><${tit} class="titulo-k">Buscá en <br>el mapa</${tit}><p class="gl-baj">Girá el globo y tocá un punto para ver los viajes que pasan por ahí. En el mapa hay ${plural(TOTAL, 'paquete', 'paquetes')}.</p>
     <div class="gl-sels">${campo('de', '¿De dónde sos?', 'Escribí tu ciudad')}${campo('a', '¿A dónde vas?', 'Escribí un destino')}</div>
     <div class="gl-panel" aria-live="polite"><div class="gl-atajos">${conMonu.map(x => `<button class="chip" data-lugar="${LUGARES.indexOf(x)}">${esc(x.n)}</button>`).join('')}</div></div></div>
     <div class="gl-lienzo"><p class="gl-carga">Cargando el mapa…</p><div class="gl-rotulos" aria-hidden="true"></div></div></div></section>`;

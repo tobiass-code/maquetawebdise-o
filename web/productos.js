@@ -67,7 +67,7 @@ function ficha(x) {
   const [ap, c] = mayor(x.aer)[0].split('|'); return { t: `Traslado a ${x.ciudad}`, pin: ['traslado', `Aeropuerto de ${c}`], d: [['Aeropuerto', ap], ['Lo incluyen', plural(x.paq.size, 'paquete', 'paquetes')]], trae: 'Del aeropuerto al hotel', cta: 'Ver traslado' };
 }
 const tres = d => `<dl class="tres">${d.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const precio = x => x.solo ? `<div class="pre"><small>Por persona, desde</small><b>${ars(desde(x.solo).ars)}</b></div>` : `<div class="pre pre-f"><b>Elegí las fechas</b><small>y te mostramos el precio</small></div>`;
+const precio = x => x.solo ? `<div class="pre"><small>Por persona, desde</small><b>${ars(desde(x.solo).ars)}</b></div>` : `<div class="pre pre-f"><b>Precio a consultar</b><small>Según las fechas que elijas</small></div>`;
 const enlace = x => x.solo ? `#/paquete/${x.solo.id}` : url(x);
 const fotoP = (x, tam) => `<div class="foto con-foto reg-${x.reg}">${imagen(x.f, tam)}${x.tipo === 'hoteles' ? `<div class="marcas"><span class="sello">${esc(x.ciudad)}</span></div>` : x.tipo === 'vuelos' && !x.esc ? '<div class="marcas"><span class="sello">Directo</span></div>' : ''}</div>`;
 function tarjeta(x) {

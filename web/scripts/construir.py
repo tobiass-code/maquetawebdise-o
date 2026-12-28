@@ -42,16 +42,20 @@ def items(bloque):
         out.append(l)
     return out
 
+# un título de sección empieza el renglón y no lleva viñeta: «-Bebidas no incluidas» o «-Traslados según itinerario» son contenido
 CABECERAS = [
-    ('no_incluye', r'NO INCLU'), ('incluye', r'INCLUYE|INCLUIDOS'), ('itinerario', r'ITINERARIO'),
-    ('hoteles', r'HOTELES PREVISTOS'), ('pagos', r'FINANCIACI|PROMOCIONES|MODALIDAD DE PAGO|ESQUEMA DE PAGO'),
-    ('importante', r'IMPORTANTE|A TENER EN CUENTA|EQUIPAJE'), ('opcionales', r'EXCURSIONES OPCIONALES'),
+    ('no_incluye', r'(SERVICIOS )?NO INCLU(YE|IDOS)$'), ('incluye', r'((EL PROGRAMA|EL PAQUETE) )?INCLUYE$|SERVICIOS INCLUIDOS$'), ('itinerario', r'ITINERARIO$'),
+    ('hoteles', r'HOTELES PREVISTOS'), ('pagos', r'(CONDICIONES DE )?FINANCIACI|PROMOCIONES Y FINANCIACI|MODALIDAD DE PAGO|ESQUEMA DE PAGO'),
+    ('importante', r'(INFORMACI[ÓO]N |NOTA )?IMPORTANTE$|REQUISITOS A TENER EN CUENTA|INFORMACI[ÓO]N SOBRE EQUIPAJE'), ('opcionales', r'EXCURSIONES OPCIONALES CON COSTO'),
 ]
-def cabecera(linea):
+def cabecera(linea, actual=''):
     t = re.sub(r'[^A-ZÁÉÍÓÚÑ ]', '', limpiar(linea).upper()).strip()
     if not t or len(t) > 45: return None
+    vineta = re.match(r'[\s*_]*[-•]|\s*\*\s', linea)
     for k, rx in CABECERAS:
-        if re.search(rx, t): return k
+        if re.match(rx, t) and (k == 'pagos' or not vineta):
+            if actual == 'itinerario' and k == 'incluye' and '✅' not in linea: return None  # «INCLUYE:» de un día
+            return k
     return None
 
 def secciones(desc):
@@ -62,17 +66,17 @@ def secciones(desc):
     for linea in desc.replace('\r', '').split('\n'):
         if re.match(r'\s*\* \* \*\s*$', linea):
             continue
-        k = cabecera(linea)
+        k = cabecera(linea, actual)
         if k:
             actual = k; continue
         buf.setdefault(actual, []).append(linea)
     for k, lineas in buf.items():
         texto = '\n'.join(lineas)
         if k == 'itinerario':
-            dias = re.split(r'\n\s*\**\s*(?=D[ÍIíi][Aa]\s*\d+)', '\n' + texto)
+            dias = re.split(r'\n[\s*#_\-]*(?=D[ÍIíi][Aa]\s*\d+)', '\n' + texto)
             it = []
             for d in dias:
-                m = re.match(r'D[ÍIíi][Aa]\s*(\d+)\s*[:.\-–]?\s*(.*)', limpiar(d), re.S)
+                m = re.match(r'D[ÍIíi][Aa]\s*(\d+)(?:, \w+ \d+, \w+)?\s*[:.\-–]?\s*(.*)', re.sub(r'^([^\n|]*) \| ', r'\1\n', limpiar(d)), re.S)  # «DÍA 1, MARZO 16, MARTES: título | texto»
                 if not m: continue
                 primera, _, resto = m.group(2).partition('\n')
                 it.append({'dia': int(m.group(1)), 'titulo': titulo_dia(primera), 'texto': limpiar(resto)})
