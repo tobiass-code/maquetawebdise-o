@@ -93,5 +93,5 @@ function porCiudad(t, r) {
   return [...m].map(([d, l]) => { const x = l[0]; return { d, n: l.length, peso: l.reduce((a, y) => a + y.peso, 0), href: t === 'hoteles' ? '#/hoteles?hasta=' + encodeURIComponent(d) : enlace(x), sub: t === 'vuelos' ? `${escalas(x.esc)} · ${plural(x.fechas.size, 'fecha', 'fechas')}` : t === 'hoteles' ? plural(l.length, 'hotel', 'hoteles') : `Desde ${mayor(x.aer)[0].split('|')[0]}` }; }).sort((a, b) => b.peso - a.peso).slice(0, 5);
 }
 const buscar = (t, ciudad) => datos()[t].filter(x => x.ciudad.toLowerCase() === String(ciudad || '').toLowerCase().trim());
-return { TODO, TXT, datos, deRegion, regiones, parecidos, elegidos, tarjeta, cinta, porCiudad, buscar, escalas, lineas: x => mayor(x.lineas), regimen: x => REGIMEN[mayor(x.regimen)[0]] || 'Régimen a elegir', cuantos: (t, r) => datos()[t].filter(x => x.reg === r).length };
+return { enlace, ficha, TODO, TXT, datos, deRegion, regiones, parecidos, elegidos, tarjeta, cinta, porCiudad, buscar, escalas, lineas: x => mayor(x.lineas), regimen: x => REGIMEN[mayor(x.regimen)[0]] || 'Régimen a elegir', cuantos: (t, r) => datos()[t].filter(x => x.reg === r).length };
 };

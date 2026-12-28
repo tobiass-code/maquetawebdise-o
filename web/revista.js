@@ -177,5 +177,5 @@ function pagina(id) {
 /* en la portada de la web va solo la entrada: el contenido vive en su categoría */
 const inicio = () => `<section class="pp-entrada" aria-label="Detupaper"><div class="envase"><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Cosas para saber de los lugares, antes de elegir el viaje.</p><nav aria-label="Secciones de Detupaper"><a href="#/revista">Notas</a><a href="#/revista/videos">Videos</a><a href="#/revista/ustedes">Ustedes</a><a href="#/revista/newsletter">Newsletter</a></nav></div></section>`;
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
-return { cabezal, newsletter, activarNews, indice, videos, pagina, inicio, deViaje, NOTAS, porNota };
+return { cabezal, newsletter, activarNews, indice, videos, videoCards: n => VID.slice(0, n).map(videoCard).join(''), pagina, inicio, deViaje, NOTAS, porNota };
 };

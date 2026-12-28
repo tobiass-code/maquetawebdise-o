@@ -132,6 +132,16 @@ Hoy se guarda a mano el HTML del envío en `web/newsletter/` y se cambia la fech
 - Las cuotas son las del día del envío. Si el viaje cambió de precio o salió de la web, manda la ficha: se avisa o se saca el renglón.
 - Falta definir de qué base sale la cuota del mail (doble, familiar…): la planilla no lo dice y no coincide con la que muestra la ficha.
 
+## Cuenta
+
+`web/cuenta.js` es una muestra: no hay servidor y todo entra a la misma cuenta de ejemplo. Para que ande de verdad:
+
+- Ingreso con mail y código (o Google), con la sesión en una cookie `HttpOnly`. Las rutas de `POST /cuentas` están en «Lo que mira cada persona».
+- `GET` y `PATCH /cuentas/mia` | datos, viajeros, avisos. Nacimiento y vencimiento de pasaporte son datos personales: cifrados, con consentimiento, y con opción de borrar la cuenta (Ley 25.326).
+- `GET /cuentas/mia/viajes` | reservas del sistema con vuelos y vouchers (links firmados y con vencimiento, nunca públicos).
+- `GET`, `PUT` y `DELETE /cuentas/mia/favoritos/{paquete}`; un proceso diario compara precios y avisa.
+- Detupoints: 1 punto = USD 1, como las Detugift de hoy. El saldo se calcula en el servidor a partir de los movimientos. **Falta definir**: cuánto suma cada viaje, vencimiento y los beneficios.
+
 ## Lo que mira cada persona
 
 **Hoy, en la maqueta** (`web/gustos.js`): sin cuenta y sin servidor. El navegador recuerda qué regiones, salidas grupales, viajes y notas abrió. Con eso el inicio sube «Salidas grupales» debajo de la portada si es lo que más mira, «Paquetes por destino» abre en su región, aparece «Viajes parecidos» y Detupaper pone primero la nota de esa región. «Olvidar lo que miré» lo borra. En otro navegador o dispositivo empieza de cero.

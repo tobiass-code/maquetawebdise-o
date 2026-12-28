@@ -183,6 +183,7 @@ function pintarEncabezado() {
         <a href="tel:08102202222" class="solo-esc enc-tel" aria-label="Llamar al 0810 220 2222">${icp('tel')} 0810 220 2222</a>
         <a href="tel:08102202222" class="solo-cel" aria-label="Llamar al 0810 220 2222">${icp('tel')}</a>
         <a href="#/carrito" class="carrito-boton" aria-label="Tu viaje, ${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'vacío'}">${icp('valija')}<span class="solo-esc">Tu viaje</span>${n ? `<span class="burbuja">${n}</span>` : ''}</a>
+        <a href="${CU.E.sesion ? '#/cuenta' : '#/ingresar'}" class="enc-cuenta" aria-label="${CU.E.sesion ? `Mi cuenta, ${esc(CU.E.nombre)}` : 'Iniciar sesión'}">${CU.E.sesion ? `<span class="cu-ini" aria-hidden="true">${CU.inicial()}</span><span class="solo-esc enc-nom">${esc(CU.E.nombre)}</span>` : `${ic('usuario')}<span class="solo-esc">Iniciar sesión</span>`}</a>
         <button class="solo-cel" data-accion="menu" aria-label="Abrir menú">${ic('menu')}</button>
       </div>
     </div>
@@ -215,7 +216,7 @@ function pintarPie() {
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR), CU = window.CUENTA({ ...UTIL, icp: window.icp, hora, hoy, baseDe }, { V, GC }); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -285,6 +286,9 @@ function activarBuscador(raiz) {
 
 let paxBuscado = 0;
 const urlP = p => `#/paquete/${p.id}${paxBuscado && paxBuscado !== 2 ? '?pax=' + paxBuscado : ''}`;
+
+/* la versión app (app.html) usa estos mismos datos y piezas, con sus propias pantallas */
+if (window.APP_MOVIL) return window.APP_MOVIL(UTIL, { V, VJ, RV, GC, PR, CU, quitarTildes, MESES_CON_SALIDA, nombreMes, icLugar });
 
 /* ---------- pantallas ---------- */
 function home(q = {}) {
@@ -528,7 +532,7 @@ function ficha(id, q) {
       <div class="chips">${avisos(p).map(([t, c]) => `<span class="sello ${c}">${t}</span>`).join('')}${p.tipo !== 'Paquete' && p.tipo !== 'Salida grupal' ? `<span class="sello morado">${esc(p.tipo)}</span>` : ''}</div>
       <h1 class="${p.titulo.length > 45 ? 'largo' : ''}">${esc(p.titulo)}</h1>
       <p class="sub">${esc(p.subtitulo)}</p>
-      <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${icp('hotel')}${textoNoches(p)}</span>` : ''}<span>${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</span><span>${icp('vuelo')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div>
+      <div class="datos-mini" style="margin-top:12px;font-size:14.5px">${p.noches ? `<span>${icp('hotel')}${textoNoches(p)}</span>` : ''}<span>${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</span><span>${icp('vuelo')}Sale desde ${esc(p.ciudades_salida.join(', '))}</span></div><div style="margin-top:14px">${CU.corazon(p)}</div>
       <button class="boton borde chico b-pdf" data-pdf="paquete">${ic('bajar', 'ch')}<span>Descargar PDF</span></button>
     </div>
   </div>
@@ -862,7 +866,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-accion]'); if (!b) return;
-  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel">${GRUPOS.map(([g, ls]) => `<h3>${g}</h3>${ls.map(([t, u, i]) => `<a href="${u}">${icp(i)}${t}</a>`).join('')}`).join('')}<h3>Más</h3>${EXTRAS.map(([t, u, i]) => `<a href="${u}">${icp(i)}${t}</a>`).join('')}<a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Tu viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
+  if (b.dataset.accion === 'menu') abrirHoja(`<div class="cab"><span class="logo"><span class="sr">DeTurista</span></span><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><nav class="menu-cel"><a href="${CU.E.sesion ? '#/cuenta' : '#/ingresar'}">${ic('usuario')}${CU.E.sesion ? `Mi cuenta (${esc(CU.E.nombre)})` : 'Iniciar sesión'}</a>${GRUPOS.map(([g, ls]) => `<h3>${g}</h3>${ls.map(([t, u, i]) => `<a href="${u}">${icp(i)}${t}</a>`).join('')}`).join('')}<h3>Más</h3>${EXTRAS.map(([t, u, i]) => `<a href="${u}">${icp(i)}${t}</a>`).join('')}<a href="#/contacto">${ic('tel')}Contacto</a><a href="#/carrito">${ic('carrito')}Tu viaje</a></nav><a class="boton wa ancho" style="margin-top:16px" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}">${ic('whatsapp')} Escribinos por WhatsApp</a>`);
   if (b.dataset.accion === 'filtros') {
     abrirHoja(`<div class="cab"><h2 class="titulo-k" style="font-size:32px">Filtrar</h2><button data-cerrar aria-label="Cerrar">${ic('cerrar')}</button></div><div class="filtros" style="display:block;position:static;box-shadow:none;padding:0;max-height:none">${window._filtrosHTML}</div><button class="boton primario ancho" data-cerrar style="margin-top:12px;position:sticky;bottom:0">Ver ${plural(window._nRes || 0, 'paquete', 'paquetes')}</button>`);
     const h = document.getElementById('hoja'); h.querySelector('.panel').setAttribute('aria-label', 'Filtros');
@@ -919,6 +923,9 @@ function router() {
   else if (partes[0] === 'listo') listo();
   else if (partes[0] === 'sucursales') SU.pagina($app);
   else if (partes[0] === 'contacto') contacto(q);
+  else if (partes[0] === 'cuenta') { if (CU.E.sesion) $app.innerHTML = CU.pagina(partes[1]); else location.replace('#/ingresar'); }
+  else if (partes[0] === 'ingresar') $app.innerHTML = CU.ingreso();
+  else if (partes[0] === 'mobile') MUESTRA.pagina($app);
   else if (partes[0] === 'mundo') GL.pagina($app);
   else if (partes[0] === 'equipo') PDF.pagina($app);
   else if (partes[0] === 'giftcards' || (partes[0] === 'ayuda' && partes[1] === 'giftcards')) GC.pagina($app);
@@ -929,7 +936,7 @@ function router() {
   else if (partes[0] === 'revista' && partes[1] === 'newsletter') { $app.innerHTML = RV.newsletter(); RV.activarNews(); }
   else if (partes[0] === 'revista' && (!partes[1] || RV.porNota[partes[1]])) $app.innerHTML = partes[1] ? RV.pagina(partes[1]) : RV.indice();
   else noEncontrada();
-  const t = /^(vuelos|hoteles|traslados)$/.test(partes[0]) ? SV.titulo(partes[0], q) : { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
+  const t = /^(vuelos|hoteles|traslados)$/.test(partes[0]) ? SV.titulo(partes[0], q) : partes[0] === 'cuenta' ? CU.titulo(partes[1]) : partes[0] === 'ingresar' ? 'Iniciar sesión' : partes[0] === 'mobile' ? 'Versión app' : partes[0] === 'revista' && partes[1] === 'videos' ? 'Videos de Detupaper' : { buscar: q.region ? { Caribe: 'Paquetes al Caribe', Europa: 'Viajes a Europa', 'Exóticos': 'Viajes a destinos exóticos', Brasil: 'Paquetes a Brasil', 'Sudamérica': 'Paquetes a Sudamérica', Argentina: 'Paquetes por Argentina', 'Norteamérica': 'Viajes a Norteamérica', Experiencias: 'Viajes a recitales, festivales y deporte' }[q.region] : q.q ? `Viajes a ${q.q}` : q.cat || 'Paquetes', paquete: (porId[+partes[1]] || {}).titulo, carrito: 'Tu viaje', compra: 'Reserva', listo: 'Tu reserva', sucursales: 'Sucursales en CABA, Buenos Aires y el interior', contacto: 'Contacto', mundo: 'Mapa de destinos', giftcards: 'Giftcards para regalar un viaje', equipo: 'Armador de PDF', ayuda: (AYUDA[partes[1]] || [])[0], revista: { ustedes: 'Ustedes', resenas: 'Reseñas' }[partes[1]] || (RV.porNota[partes[1]] || {}).titulo || 'Detupaper, revista de viajes' }[partes[0]];
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista.com';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
@@ -946,9 +953,10 @@ addEventListener('storage', e => { if (e.key !== 'dt_carrito') return; carrito =
 addEventListener('hashchange', () => MOV.pasar(router));
 /* la nota a pantalla completa: Cerrar o Escape vuelven a donde estabas; la línea rosa marca cuánto falta */
 let previo = ''; addEventListener('hashchange', e => { previo = new URL(e.oldURL).hash || '#/'; }, true);
-const cerrarNota = () => { if (previo && !/^#\/revista\/(?!ustedes|resenas|newsletter)/.test(previo)) history.back(); else location.hash = '#/revista'; };
+const cerrarNota = () => { if (previo && !/^#\/revista\/(?!ustedes|resenas|newsletter|videos)/.test(previo)) history.back(); else location.hash = '#/revista'; };
 document.addEventListener('click', e => { if (e.target.closest?.('.pp-cerrar') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); cerrarNota(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('leyendo') && !document.querySelector('dialog[open], .hoja:not([hidden])')) cerrarNota(); });
 addEventListener('scroll', () => { const b = document.querySelector('.pp-barra i'), n = b && document.querySelector('article[class^="pp-"]'); if (n) b.style.transform = `scaleX(${Math.max(0, Math.min(1, scrollY / (n.offsetTop + n.offsetHeight - innerHeight)))})`; }, { passive: true });
+CU.alRepintar(() => { const y = scrollY; router(); scrollTo({ top: y, behavior: 'instant' }); }); const MUESTRA = window.MUESTRA_APP(UTIL);
 MOV.pasar(router); POP.arrancar();
 })();
