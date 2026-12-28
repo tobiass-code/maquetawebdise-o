@@ -106,3 +106,4 @@ main:focus-visible { border-radius: 0; }
 @media (max-width: 359px) { .buscador :is(select, .valor, input) { font-size: 14px; } .aviso-maqueta { font-size: 11px; } .no-320 { display: none; } }
 @media (min-width: 901px) and (max-width: 1200px) { .eq-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .eq-cols.fija .eq-r { width: calc((100% - 16px) / 2); } }
 .cab-listado[hidden] { display: none; }
+.enc-cuenta { white-space: nowrap; } @media (min-width: 901px) { .enc-cuenta > span:last-child { max-width: 170px; } } @media (min-width: 901px) and (max-width: 1100px) { .encabezado .enc-cuenta { font-size: 13px; gap: 6px; } }
