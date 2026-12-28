@@ -140,7 +140,7 @@ Hoy se guarda a mano el HTML del envío en `web/newsletter/` y se cambia la fech
 - `GET` y `PATCH /cuentas/mia` | datos, viajeros, avisos. Nacimiento y vencimiento de pasaporte son datos personales: cifrados, con consentimiento, y con opción de borrar la cuenta (Ley 25.326).
 - `GET /cuentas/mia/viajes` | reservas del sistema con vuelos y vouchers (links firmados y con vencimiento, nunca públicos).
 - `GET`, `PUT` y `DELETE /cuentas/mia/favoritos/{paquete}`; un proceso diario compara precios y avisa.
-- Detupoints: como las millas, se acumulan viajando y se canjean. **No son plata** y van separados de las Detugift, que tienen su propio saldo en dólares y su vencimiento. El saldo se calcula en el servidor a partir de los movimientos (suma al volver del viaje, resta al canjear, se anula si el viaje se cancela). **Falta definir**: cuánto suma cada viaje, qué se canjea y por cuánto, vencimiento y los beneficios.
+- Beneficios: **falta definir** cuáles se ofrecen y quién los recibe. No hay programa de puntos: los únicos puntos son el saldo de las Detugift (1 punto = USD 1), con su vencimiento, calculado en el servidor a partir de los movimientos.
 
 ## Lo que mira cada persona
 

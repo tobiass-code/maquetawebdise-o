@@ -57,3 +57,4 @@
 @media (min-width: 901px) { .pestanas { gap: 4px; } .pe-grupo { gap: 0; } .pe-grupo + .pe-grupo { padding-left: 6px; } .pestanas a { font-size: clamp(11.5px, 1.02vw + 1px, 14px); padding-inline: clamp(2px, .5vw, 6px); letter-spacing: -.01em; } }
 @media (min-width: 901px) and (max-width: 1010px) { .pestanas { gap: 0; } .pe-grupo + .pe-grupo { padding-left: 2px; } .pestanas a { font-size: 11px; padding-inline: 2px; letter-spacing: -.035em; } }
 @media (max-width: 380px) { .nl-cab h1 { font-size: 11vw; } .pl-tapa h1 { font-size: 20vw; } .pp-puertas header h1 { font-size: 24vw; } #app .vacio h1.titulo-k { font-size: 10.5vw; } }
+@media (max-width: 350px) { .enc-acc > a[href^="tel:"] { display: none !important; } } /* en los más angostos el teléfono queda en el menú: si no, corta el logo */

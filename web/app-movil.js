@@ -54,11 +54,11 @@ function paquete(p) {
 
 function cuenta(sec) {
   if (!CU.E.sesion) return location.replace('#/ingresar');
-  if (CU.SECCIONES[sec]) { $.innerHTML = `${cab(CU.SECCIONES[sec][1], !/^(viajes|puntos)$/.test(sec))}<div class="cu ap-pad">${CU.cuerpo(sec)}${sec === 'puntos' ? `<a class="boton borde ancho" href="#/cuenta/beneficios">Ver beneficios</a>` : ''}</div>`; return; }
+  if (CU.SECCIONES[sec]) { $.innerHTML = `${cab(CU.SECCIONES[sec][1], !/^(viajes|beneficios)$/.test(sec))}<div class="cu ap-pad">${CU.cuerpo(sec)}</div>`; return; }
   $.innerHTML = `<div class="cu"><header class="ap-perfil"><span class="cu-ini grande" aria-hidden="true">${CU.inicial()}</span><h1>${esc(CU.E.nombre)}</h1><p>${esc(CU.E.mail)}</p></header><div class="ap-pad">${CU.menu()}<p class="cu-nota">Cuenta de ejemplo: los datos no son de nadie y se borran al cerrar la pestaña.</p></div></div>`;
 }
 
-const TABS = [['Inicio', '#/', 'todos', h => h === '#/'], ['Explorar', '#/buscar', 'mundo', h => /^#\/(buscar|paquete)/.test(h)], ['Viajes', '#/cuenta/viajes', 'valija', h => h === '#/cuenta/viajes'], ['Detupoints', '#/cuenta/puntos', 'globo', h => /^#\/cuenta\/(puntos|beneficios)/.test(h)], ['Perfil', '#/cuenta', 'gente', h => /^#\/(ingresar|cuenta($|\/(?!viajes|puntos|beneficios)))/.test(h)]];
+const TABS = [['Inicio', '#/', 'todos', h => h === '#/'], ['Explorar', '#/buscar', 'mundo', h => /^#\/(buscar|paquete)/.test(h)], ['Viajes', '#/cuenta/viajes', 'valija', h => h === '#/cuenta/viajes'], ['Beneficios', '#/cuenta/beneficios', 'oferta', h => h === '#/cuenta/beneficios'], ['Perfil', '#/cuenta', 'gente', h => /^#\/(ingresar|cuenta($|\/(?!viajes|beneficios)))/.test(h)]];
 const alturas = new Map(); let antes = '', pasos = 0;
 function pantalla(quieta) {
   const h = location.hash || '#/', [camino, qs = ''] = h.slice(1).split('?'), q = Object.fromEntries(new URLSearchParams(qs)), pt = camino.split('/').filter(Boolean);
