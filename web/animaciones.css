@@ -24,8 +24,8 @@
 .festejo .avion-linea { fill: var(--morado); stroke: none; }
 
 /* Mi viaje: halo de la burbuja al sumar */
-.carrito-boton .burbuja { isolation: isolate; }
-.carrito-boton .burbuja::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--rosa); opacity: 0; z-index: -1; pointer-events: none; }
+.enc-cuenta .burbuja { isolation: isolate; }
+.enc-cuenta .burbuja::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--rosa); opacity: 0; z-index: -1; pointer-events: none; }
 
 /* Total que cambió: el número nuevo aparece entero y quieto, con una pasada de color atrás */
 .con-pasada { position: relative; isolation: isolate; }

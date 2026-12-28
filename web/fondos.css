@@ -130,10 +130,8 @@ main:focus-visible { border-radius: 0; }
 .fl-card { filter: none !important; will-change: transform; transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .5s; } .fl-card::after { content: ''; position: absolute; inset: 0; border-radius: 22px; background: #0c0a10; opacity: calc(var(--a) * .24); pointer-events: none; transition: opacity .5s; } .flujo.foto .fl-card::after { border-radius: 18px; } .flujo.blanca .fl-card, .flujo.blanca .fl-card::after { transition: none; }
 .mundo .pest > * { color: var(--tinta); } .mundo .pest i { background: #fff; } .mundo .pest .icp { color: var(--morado); } .mundo .pest > *:hover i { background: #E9E3F0; } .mundo .pest [aria-pressed=true] i { background: var(--morado); } .mundo .pest [aria-pressed=true] .icp { color: #fff; } .mundo .pest [aria-pressed=true] { box-shadow: 0 8px 0 -5px var(--morado); }
 
-/* «Salidas grupales»: cards derechas, una al lado de la otra (sin perspectiva: no se pisan al pasar) y el nombre en el medio de la foto */
-.flujo.foto .fl-escena { perspective: none; }
-.flujo.foto .fl-card { transform: translateX(calc(var(--d) * (100% + 18px))) scale(calc(1 - min(var(--a), 1) * .06)); }
-.flujo.foto .fl-card::after { opacity: calc(min(var(--a), 1) * .3); }
+/* «Salidas grupales»: en 3D como «Paquetes por destino», con el nombre en el medio de la foto */
+.flujo.foto .fl-card { box-shadow: 0 24px 60px rgba(0, 0, 0, .35); border-radius: 18px; }
 .flujo.foto .fl-card .foto::after { inset: 0; background: rgba(10, 10, 14, .34); }
 .flujo.foto .fl-gigante { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; margin: 0; padding: 0 18px; text-align: center; white-space: normal; text-wrap: balance; line-height: .9; color: #fff; text-shadow: 0 2px 22px rgba(0, 0, 0, .45); font-size: min(92px, calc((var(--w) - 36px) / (var(--n, 8) * .5))) !important; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .flujo.foto:not(.espera) .fl-card.activa .fl-gigante { opacity: 1; }

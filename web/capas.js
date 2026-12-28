@@ -43,15 +43,17 @@ let y0 = scrollY; addEventListener('scroll', () => { const d = scrollY - y0; if 
 const logo = new Image(); ficha.addEventListener('pointerenter', () => { logo.src = 'img/logo-detupaper.png'; }, { once: true });
 async function abrir() {
   if (abriendo) return; abriendo = true; const raiz = document.documentElement;
-  document.body.insertAdjacentHTML('beforeend', '<div class="fc-abre" aria-hidden="true"><div class="fc-cuerpo"><div class="fc-papel"><i class="fc-logo"></i><hr><div class="fc-cols"><span></span><span></span><span></span></div></div><div class="fc-tapa"><b></b><i class="fc-logo"></i></div></div></div>');
-  const o = document.querySelector('.fc-abre'), cuerpo = o.querySelector('.fc-cuerpo'), tapa = o.querySelector('.fc-tapa'), papel = o.querySelector('.fc-papel'); ficha.style.visibility = 'hidden';
+  document.body.insertAdjacentHTML('beforeend', '<div class="fc-abre" aria-hidden="true"><div class="fc-cuerpo"><div class="fc-tapa"><b></b><i class="fc-logo"></i></div></div></div>');
+  const o = document.querySelector('.fc-abre'), cuerpo = o.querySelector('.fc-cuerpo'), tapa = o.querySelector('.fc-tapa'); ficha.style.visibility = 'hidden';
   try {
     await cuerpo.animate({ transform: ['translateX(100%)', 'none'] }, { duration: 560, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'both' }).finished;
     raiz.classList.add('fichero-abre'); const llego = new Promise(r => addEventListener('hashchange', () => setTimeout(r, 60), { once: true })); location.hash = '#/revista'; await Promise.race([llego, new Promise(r => setTimeout(r, 900))]);
-    papel.animate({ transform: ['translateY(26px) scale(.985)', 'none'] }, { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+    /* la tapa queda cerrada hasta que el diario esté armado atrás, con sus fotos a la vista: al abrirse ya aparece completo */
+    const enVista = [...document.querySelectorAll('#app img')].filter(m => { const r = m.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
+    await Promise.all([new Promise(r => setTimeout(r, 420)), Promise.race([Promise.all(enVista.map(m => { m.loading = 'eager'; return m.decode().catch(() => {}); })), new Promise(r => setTimeout(r, 2500))])]);
     o.querySelector('b').animate({ opacity: [1, 0] }, { duration: 180, fill: 'both' });
-    const a = tapa.animate({ transform: ['rotateY(0deg)', 'rotateY(-104deg)'] }, { duration: 880, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
-    await papel.animate({ opacity: [1, 0], filter: ['blur(0px)', 'blur(14px)'] }, { duration: 460, delay: 620, easing: 'ease-in', fill: 'both' }).finished; await a.finished;
+    const a = tapa.animate({ transform: ['rotateY(0deg)', 'rotateY(-104deg)'] }, { duration: 1000, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
+    await a.finished;
   } finally { o.remove(); raiz.classList.remove('fichero-abre'); ficha.style.visibility = ''; abriendo = false; }
 }
 ficha.addEventListener('click', e => { if (quieto() || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); abrir(); });

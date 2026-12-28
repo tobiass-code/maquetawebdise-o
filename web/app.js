@@ -217,8 +217,7 @@ function pintarEncabezado() {
       <div class="enc-acc">
         <a href="tel:08102202222" class="solo-esc enc-tel" aria-label="Llamar al 0810 220 2222">${icp('tel')} 0810 220 2222</a>
         <a href="tel:08102202222" class="solo-cel" aria-label="Llamar al 0810 220 2222">${icp('tel')}</a>
-        <a href="#/carrito" class="carrito-boton" aria-label="Tu viaje, ${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'vacío'}">${icp('valija')}<span class="solo-esc">Tu viaje</span>${n ? `<span class="burbuja">${n}</span>` : ''}</a>
-        <a href="${CU.E.sesion ? '#/cuenta' : '#/ingresar'}" class="enc-cuenta" aria-label="${CU.E.sesion ? `Mi cuenta, ${esc(CU.E.nombre)}` : 'Iniciar sesión'}">${CU.E.sesion ? `<span class="cu-ini" aria-hidden="true">${CU.inicial()}</span><span class="solo-esc enc-nom">${esc(CU.E.nombre)}</span>` : `${ic('usuario')}<span class="solo-esc">Iniciar sesión</span>`}</a>
+        <button type="button" class="enc-cuenta" data-cuenta aria-expanded="false" aria-controls="enc-menu" aria-label="${CU.E.sesion ? `Tu cuenta, ${esc(CU.E.nombre)}` : 'Tu cuenta: iniciar sesión'}${n ? `. ${plural(n, 'viaje elegido', 'viajes elegidos')}` : ''}">${CU.E.sesion ? `<span class="cu-ini" aria-hidden="true">${CU.inicial()}</span><span class="solo-esc enc-nom">${esc(CU.E.nombre)}</span>` : `${ic('usuario')}<span class="solo-esc">Iniciar sesión</span>`}${n ? `<span class="burbuja" aria-hidden="true">${n}</span>` : ''}</button>
         <button class="solo-cel" data-accion="menu" aria-label="Abrir menú">${ic('menu')}</button>
       </div>
     </div>
@@ -226,7 +225,18 @@ function pintarEncabezado() {
   <div class="enc-panel" id="enc-panel" hidden><div class="envase">
     <nav class="ep-reg" aria-label="Destinos">${PESTANAS.slice(3).map(([t, u, i]) => `<a href="${u}"${actual(u)}>${icp(i)}${t}</a>`).join('')}</nav>
     <nav class="ep-mas" aria-label="Más formas de elegir"><a href="#/buscar"${actual('#/buscar')}>${icp('todos')}Todos los paquetes</a><a href="#/mundo"${actual('#/mundo')}>${icp('mundo')}Mapa de destinos</a></nav>
-  </div></div>`;
+  </div></div>
+  <nav class="enc-menu" id="enc-menu" aria-label="Tu cuenta" hidden>
+    <a href="#/carrito" class="em-viaje">${icp('valija')}<span><b>Tu viaje</b><small>${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'Todavía no elegiste ninguno'}</small></span></a>
+    ${CU.E.sesion ? `${Object.entries(CU.SECCIONES).map(([k, [i, t]]) => `<a href="#/cuenta/${k}"${actual("#/cuenta/" + k)}>${icp(i)}${t}</a>`).join('')}<button type="button" data-cu-salir>${ic('atras')}Cerrar sesión</button>` : `<a href="#/ingresar">${ic('usuario')}Iniciar sesión</a>`}
+  </nav>`;
+}
+{ /* el usuario abre su menú: ahí vive «Tu viaje», con el número a la vista en el ícono */
+  const enc = document.getElementById('encabezado'), b = () => enc.querySelector('[data-cuenta]'), abierto = () => b()?.getAttribute('aria-expanded') === 'true';
+  const poner = si => { if (!b() || si === abierto()) return; const m = enc.querySelector('.enc-menu'); b().setAttribute('aria-expanded', si); m.hidden = !si; if (si) { const q = b().getBoundingClientRect(), z = enc.getBoundingClientRect(); m.style.right = Math.max(12, z.right - q.right) + 'px'; m.style.top = q.bottom - z.top + 8 + 'px'; } };
+  document.addEventListener('click', e => { if (e.target.closest('[data-cuenta]')) poner(!abierto()); else if (abierto() && (!e.target.closest('.enc-menu') || e.target.closest('a'))) poner(false); });
+  enc.addEventListener('pointerover', e => { if (e.target.closest('[data-destinos]')) poner(false); }); enc.addEventListener('focusout', e => { if (abierto() && e.relatedTarget && !e.relatedTarget.closest('.enc-menu, [data-cuenta]')) poner(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && abierto()) { poner(false); b().focus(); } }); addEventListener('scroll', () => { if (abierto() && innerWidth > 900) poner(false); }, { passive: true });
 }
 { /* «Destinos» abre un panel con las regiones y desenfoca lo de atrás: con un clic, el teclado o dejando el mouse */
   const enc = document.getElementById('encabezado'); enc.insertAdjacentHTML('beforebegin', '<div class="enc-velo" hidden></div>'); const velo = document.querySelector('.enc-velo'); let reloj = 0, porMouse = 0;

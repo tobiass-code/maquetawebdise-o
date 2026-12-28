@@ -158,11 +158,11 @@ function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y t
 function pasarFondo(fondo, p) {
   const f = p.f || fotoDe(p); if (f && fondo?.closest('.continuo, #segun')) return ambiente(fondo.closest('section'), urlFoto(f, 400)); if (!fondo || !f || !fondo.offsetParent) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
 }
-/* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse encima solo se frena: nada se agranda ni se achica. Un clic en una del costado la trae al frente; en la del medio, abre el viaje.
+/* «Paquetes por destino» y «Salidas grupales»: gira siempre, suave, card por card y sin botones. Con el mouse encima solo se frena: nada se agranda ni se achica. Un clic en una del costado la trae al frente; en la del medio, abre el viaje.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
 const PASO = 3200; // ms por card
-function activarCinta(el, ps, fondo) {
-  if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], n = C.length, tope = Math.min(3, n / 2);
+function activarFlujo(el, ps, fondo) {
+  if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')], G = C.map(c => c.querySelector('.fl-gigante')), foto = el.dataset.tipo === 'foto', n = C.length, tope = Math.min(3, n / 2);
   let t = 0, v = 0, meta = null, mira = -1, medio = -1, seVe = false, toca = 0, antes = 0, cuadro = 0, dedo = false;
   const vuelta = x => ((x % n) + n + n / 2) % n - n / 2;
   const pintar = () => {
@@ -173,7 +173,8 @@ function activarCinta(el, ps, fondo) {
       c.style.setProperty('--d', d.toFixed(4)); c.style.setProperty('--a', Math.min(a, 3).toFixed(4)); c.style.setProperty('--s', Math.max(-1, Math.min(1, d)).toFixed(4)); c.style.opacity = ver; c.style.zIndex = Math.round(500 - a * 100);
       c.style.setProperty('--x', (.72 * d + Math.sign(d) * abre).toFixed(4)); c.style.pointerEvents = ver < .5 ? 'none' : ''; });
     const m = ((Math.round(pos) % n) + n) % n; if (m === medio) return; medio = m;
-    C.forEach((c, k) => { c.classList.toggle('activa', k === m); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = k === m ? 0 : -1; }); }); pasarFondo(fondo, ps[m]);
+    C.forEach((c, k) => { c.classList.toggle('activa', k === m); if (foto) c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = k === m ? 0 : -1; }); }); T.forEach((x, k) => { x.classList.toggle('activa', k === m); x.inert = k !== m; }); pasarFondo(fondo, ps[m]);
+    if (foto && !quieto()) { G.forEach(x => x.getAnimations().forEach(y => y.cancel())); [G[m], T[m]].forEach(x => x?.animate([{ opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' })); } // el nombre y la ficha entran en foco
   };
   const paso = ahora => {
     cuadro = 0; if (!el.isConnected || !seVe) return; const dt = Math.min(50, ahora - antes); antes = ahora;
@@ -184,37 +185,16 @@ function activarCinta(el, ps, fondo) {
   };
   const andar = () => { if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(paso); } };
   const descansa = () => { toca = performance.now() + 5000; };
-  const ir = d => { const enfocado = el.contains(document.activeElement); meta = Math.round(meta ?? t) + d; descansa(); if (enfocado) { const c = C[((meta % n) + n) % n].querySelector('h3 a'); c.tabIndex = 0; c.focus({ preventScroll: true }); } };
+  const ir = d => { const enfocado = el.contains(document.activeElement) && !document.activeElement.matches('.fl-lado'); meta = Math.round(meta ?? t) + d; descansa(); if (enfocado) { const m = ((meta % n) + n) % n, c = (T[m] || C[m]).querySelector('h3 a'); if (T[m]) T[m].inert = false; c.tabIndex = 0; c.focus({ preventScroll: true }); } };
   manejar(el, ir);
-  C.forEach((c, k) => { c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mira = k; }); c.addEventListener('pointerleave', () => { if (mira === k) mira = -1; }); });
+  if (foto) { el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mira = 0; }); el.addEventListener('pointerleave', () => { mira = -1; }); }
+  else C.forEach((c, k) => { c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mira = k; }); c.addEventListener('pointerleave', () => { if (mira === k) mira = -1; }); });
   let tipo = 'mouse'; el.addEventListener('pointerdown', e => { tipo = e.pointerType; if (tipo !== 'mouse') { dedo = true; descansa(); } });
   ['pointerup', 'pointercancel'].forEach(x => el.addEventListener(x, () => { if (dedo) { dedo = false; descansa(); } }));
-  el.addEventListener('click', e => { const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && k !== medio) { e.preventDefault(); e.stopPropagation(); ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) c.querySelector('h3 a').click(); });
+  el.addEventListener('click', e => { const f = e.target.closest('.fl-lado'); if (f) return ir(+f.dataset.irA); const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && k !== medio) { e.preventDefault(); e.stopPropagation(); ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) foto ? (location.hash = urlP(ps[k])) : c.querySelector('h3 a').click(); });
   new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; if (seVe) andar(); else mira = -1; }, { threshold: .15 }).observe(el);
   pintar();
 }
-function activarFlujo(el, ps, fondo, inicio = 0) {
-  if (!el || !ps.length) return; if (el.dataset.tipo === 'blanca') return activarCinta(el, ps, fondo); const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
-  /* el nombre gigante entra con un fundido, de desenfocado a nítido: al llegar a la sección y en cada cambio */
-  let visto = quieto() || el.dataset.tipo !== 'foto'; const G = C.map(c => c.querySelector('.fl-gigante'));
-  const enfocar = () => { if (quieto() || !G[i]) return; G.forEach(x => x.getAnimations().forEach(a => a.cancel())); if (visto) G[i].animate([{ opacity: 0, filter: 'blur(12px)', transform: 'scale(1.04)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
-  const pintar = () => {
-    C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
-    T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; }); enfocar();
-    pasarFondo(fondo, ps[i]);
-  };
-  const mover = d => { const enfocado = el.contains(document.activeElement) && !document.activeElement.matches('.fl-lado'); i = (i + d + n) % n; pintar(); if (enfocado) T[i]?.querySelector('h3 a').focus({ preventScroll: true }); };
-  el.addEventListener('click', e => { const f = e.target.closest('.fl-lado'); if (f) { toca = Date.now() + 5000; return mover(+f.dataset.irA); } const c = e.target.closest('.fl-card'); if (c && +c.dataset.i !== i) { e.preventDefault(); e.stopPropagation(); i = +c.dataset.i; pintar(); } else if (c && el.dataset.tipo === 'foto') location.hash = urlP(ps[i]); });
-  manejar(el, mover); pintar();
-  /* pasa sola cada 2 s, sin botones. Se frena con el mouse o el foco encima, si no se ve o si hay algo abierto; después de tocarla con el dedo descansa 5 s */
-  let encima = false, seVe = false, toca = 0, falta = 2000;
-  el.addEventListener('pointerenter', e => { encima = e.pointerType === 'mouse'; }); el.addEventListener('pointerleave', () => { encima = false; });
-  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') toca = Date.now() + 5000; });
-  new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; }, { threshold: .5 }).observe(el);
-  if (!quieto()) { const reloj = setInterval(() => { if (!el.isConnected) return clearInterval(reloj); if (encima || !seVe || document.hidden || Date.now() < toca || el.querySelector(':focus-visible') || document.body.style.overflow === 'hidden') { falta = 2000; return; } if ((falta -= 250) <= 0) { falta = 2000; mover(1); } }, 250); }
-  if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-card.activa .fl-gigante')); }
-}
-
 /* fila de cards con flechas a los costados; el lado donde sigue habiendo viajes termina en un difuminado */
 const riel = (ps, card = tarjeta) => `<div class="riel"><button class="redondo ri-f" data-riel="-1" aria-label="Ver los viajes anteriores">${ic('atras')}</button><div class="carrusel crece" data-cambia>${ps.map(x => card(x)).join('')}</div><button class="redondo ri-f der" data-riel="1" aria-label="Ver más viajes">${ic('flecha')}</button></div>`;
 function activarRiel(el) {
@@ -282,6 +262,9 @@ function seccion(q, ps) {
   return '';
 }
 const REG_HOME = REGIONES.filter(r => r !== 'Experiencias'); // Experiencias tiene su propio slide
+/* fondo de cada ciudad: una foto apaisada, elegida a mano, distinta de la de la card y de la de la región. Las que no están acá usan la segunda */
+const APAISADA = { Aruba: 4, Bariloche: 3, Beijing: 3, 'Búzios': 2, 'Cayo Hueso': 3, 'Costa Mujeres': 2, Cusco: 2, 'El Cairo': 2, 'El Calafate': 3, 'Iguazú': 2, Johannesburgo: 2, Kyoto: 3, 'Las Vegas': 3, Londres: 4, 'Los Angeles': 3, 'Maceió': 4, 'Machu Picchu': 4, Maragogi: 4, Mendoza: 4, Miami: 4, Miches: 3, 'Milán': 2, 'Nueva York': 4, Orlando: 3, Osaka: 3, 'Porto de Galinhas': 3, 'Puerto Plata': 2, 'Punta Cana': 4, Recife: 3, 'Riviera Maya': 2, 'Río de Janeiro': 3, 'San Andrés': 4, 'San Francisco': 2, 'Seúl': 2, Ushuaia: 2 };
+const fondoCiudad = d => { const f = FOTOS[d] || []; return f[APAISADA[d] ?? 1] || f[0]; };
 function regiones(t, PR) { // con «t» (vuelos, hoteles o traslados) muestra las ciudades de ese producto
   const R = t ? PR.regiones(t).map(r => ({ r, n: PR.cuantos(t, r), fondo: FONDO[r].find(d => FOTOS[d]), cs: PR.porCiudad(t, r) })) : REG_HOME.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => !DE_PASO.includes(d)).sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
   return `<section class="regiones" aria-roledescription="carrusel" aria-label="${t ? PR.TXT[t].mas[0].toUpperCase() + PR.TXT[t].mas.slice(1) : 'Viajes'} por región" style="--reg:${COLOR[R[0].r]}">
@@ -289,19 +272,26 @@ function regiones(t, PR) { // con «t» (vuelos, hoteles o traslados) muestra la
     <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
         <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" data-color="${COLOR[x.r]}" class="${i ? '' : 'activa'}">${ic('flecha', 'g-flecha')}${x.r}</button>`).join('')}</div>
         ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${t ? '' : FRASE[x.r]}</p>${t ? `<button type="button" class="boton g-ver" data-ver-region="${x.r}">Ver ${plural(x.n, ...PR.TXT[t].cuenta)} ${ic('flecha', 'ch')}</button>` : `<a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a>`}</div>`).join('')}</div>
-      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.cs ? x.cs.map((c, k) => `<a class="g-card" href="${esc(c.href)}">${imagen(FOTOS[c.d][c.d === x.fondo ? 1 % FOTOS[c.d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(c.d)}</b><small>${c.sub}</small><em class="g-ir">Ver ${c.n > 1 ? PR.TXT[t].mas : t === 'vuelos' ? 'vuelos' : 'el ' + PR.TXT[t].uno} ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
+      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.cs ? x.cs.map((c, k) => `<a class="g-card" data-ciudad="${esc(c.d)}" href="${esc(c.href)}">${imagen(FOTOS[c.d][c.d === x.fondo ? 1 % FOTOS[c.d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(c.d)}</b><small>${c.sub}</small><em class="g-ir">Ver ${c.n > 1 ? PR.TXT[t].mas : t === 'vuelos' ? 'vuelos' : 'el ' + PR.TXT[t].uno} ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" data-ciudad="${esc(d)}" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
       <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;
 }
 function activarRegiones(raiz) {
-  const el = raiz.querySelector('.regiones'); if (!el) return; const g = c => [...el.querySelectorAll(c)]; const F = g('.g-fondo'), N = g('[data-reg]'), D = g('.g-dato'), K = g('.g-cards'); let i = 0;
+  const el = raiz.querySelector('.regiones'); if (!el) return; const g = c => [...el.querySelectorAll(c)]; const F = g('.g-fondo'), N = g('[data-reg]'), D = g('.g-dato'), K = g('.g-cards'); let i = 0, turno = 0;
   const ir = (n, foco) => {
     const antes = i; i = (n + F.length) % F.length; if (antes === i) return;
     F.forEach((f, k) => { f.classList.toggle('activa', k === i); f.classList.toggle('sale', k === antes); }); [D, K].forEach(L => L.forEach((x, k) => { x.classList.toggle('activa', k === i); x.inert = k !== i; }));
     N.forEach((b, k) => { b.classList.toggle('activa', k === i); b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (foco) N[i].focus();
-    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0; { const im = F[i].querySelector('.im'); if (im) ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); }
+    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0; { const im = [...F[i].querySelectorAll('.im')].pop(); turno++; if (im) ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); }
     if (quieto()) return;
     F[i].animate({ clipPath: ['circle(0% at 78% 60%)', 'circle(120% at 78% 60%)'] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' });
     [...K[i].children].forEach((c, k) => c.animate({ opacity: [0, 1], transform: [`translateX(${60 + k * 24}px)`, 'none'] }, { duration: 620, delay: 160 + k * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+  };
+  /* la card que pasa al frente trae su lugar al fondo: se abre desde la card, con la foto ya cargada para que no parpadee */
+  const pedir = d => { const f = fondoCiudad(d); if (!f) return null; const c = document.createElement('div'); c.innerHTML = imagen(f, '100vw'); const im = c.firstElementChild; im.loading = 'eager'; return im; };
+  const fondoDe = async (c, im = pedir(c.dataset.ciudad)) => {
+    if (!im) return; const n = ++turno, caja = F[i], q = c.getBoundingClientRect(), z = caja.getBoundingClientRect(); im.classList.add('g-otra'); try { await im.decode(); } catch { return; } if (n !== turno || caja !== F[i] || !el.isConnected) return;
+    const viejas = [...caja.querySelectorAll('.im')]; caja.append(im); ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); const fin = () => viejas.forEach(v => v.remove()); if (quieto()) return fin();
+    const x = Math.round(q.left - z.left + q.width / 2), y = Math.round(q.top - z.top + q.height / 2); im.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.round(Math.hypot(z.width, z.height))}px at ${x}px ${y}px)`] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' }).finished.then(fin, fin);
   };
   el.style.setProperty('--gi', 0);
   el.addEventListener('click', e => { const b = e.target.closest('[data-reg]'), f = e.target.closest('[data-ir-a]'); if (b) ir(+b.dataset.reg); else if (f) ir(i + +f.dataset.irA); });
@@ -310,7 +300,7 @@ function activarRegiones(raiz) {
   K.forEach(caja => caja.addEventListener('click', e => {
     const c = e.target.closest('.g-card'); if (!c || c === caja.firstElementChild || !e.detail || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault();
     const cs = [...caja.children], n = cs.indexOf(c); const eran = cs.map(x => x.getBoundingClientRect());
-    cs.slice(0, n).forEach(x => caja.append(x)); caja.scrollLeft = 0; const im = c.querySelector('img'); if (im) im.sizes = '300px';
+    cs.slice(0, n).forEach(x => caja.append(x)); caja.scrollLeft = 0; const im = c.querySelector('img'); if (im) im.sizes = '300px'; fondoDe(c);
     if (quieto()) return;
     cs.forEach((x, k) => { x.getAnimations().forEach(a => a.cancel()); const a = eran[k], b = x.getBoundingClientRect();
       x.animate(k < n ? [{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }] : [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 560, delay: k < n ? 160 : 0, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }); });
