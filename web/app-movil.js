@@ -58,7 +58,7 @@ function cuenta(sec) {
   $.innerHTML = `<div class="cu"><header class="ap-perfil"><span class="cu-ini grande" aria-hidden="true">${CU.inicial()}</span><h1>${esc(CU.E.nombre)}</h1><p>${esc(CU.E.mail)}</p></header><div class="ap-pad">${CU.menu()}<p class="cu-nota">Cuenta de ejemplo: los datos no son de nadie y se borran al cerrar la pestaña.</p></div></div>`;
 }
 
-const TABS = [['Inicio', '#/', 'todos', h => h === '#/'], ['Explorar', '#/buscar', 'mundo', h => /^#\/(buscar|paquete)/.test(h)], ['Viajes', '#/cuenta/viajes', 'valija', h => h === '#/cuenta/viajes'], ['Detupoints', '#/cuenta/puntos', 'pago', h => /^#\/cuenta\/(puntos|beneficios)/.test(h)], ['Perfil', '#/cuenta', 'gente', h => /^#\/(ingresar|cuenta($|\/(?!viajes|puntos|beneficios)))/.test(h)]];
+const TABS = [['Inicio', '#/', 'todos', h => h === '#/'], ['Explorar', '#/buscar', 'mundo', h => /^#\/(buscar|paquete)/.test(h)], ['Viajes', '#/cuenta/viajes', 'valija', h => h === '#/cuenta/viajes'], ['Detupoints', '#/cuenta/puntos', 'globo', h => /^#\/cuenta\/(puntos|beneficios)/.test(h)], ['Perfil', '#/cuenta', 'gente', h => /^#\/(ingresar|cuenta($|\/(?!viajes|puntos|beneficios)))/.test(h)]];
 const alturas = new Map(); let antes = '', pasos = 0;
 function pantalla(quieta) {
   const h = location.hash || '#/', [camino, qs = ''] = h.slice(1).split('?'), q = Object.fromEntries(new URLSearchParams(qs)), pt = camino.split('/').filter(Boolean);
