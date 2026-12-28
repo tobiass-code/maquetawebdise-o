@@ -66,9 +66,13 @@ function monumento(T, k) {
   return g;
 }
 
-let base; const traer = () => base ||= Promise.all([import('./lib/three-globo.min.js'), window.TIERRA ? 0 : new Promise((si, no) => { const s = document.createElement('script'); s.src = 'mapa.js'; s.onload = si; s.onerror = no; document.head.append(s); })]).then(([T]) => T).catch(e => { base = null; throw e; });
-function mundo(T) { const c = document.createElement('canvas'); c.width = innerWidth < 900 ? 2048 : 4096; c.height = c.width / 2; const x = c.getContext('2d'); x.fillStyle = '#4A1487'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#EADFF6'; x.strokeStyle = '#4A1487'; x.lineWidth = c.width / 4096 * 1.6; const k = c.width / 360;
-  for (const pais of window.TIERRA) { x.beginPath(); for (const f of pais) { let a = 0, b = 0, va = 0, giro = 0, cruza = false; const q = []; for (let i = 0; i < f.length; i += 2) { a += f[i]; b += f[i + 1]; const lo = a / 100, la = b / 100; if (i && Math.abs(lo - va) > 180 && Math.abs(la) < 84) { giro += lo > va ? -360 : 360; cruza = true; } va = lo; q.push([lo + giro, la]); } /* lo que cruza la línea de fecha se dibuja en los dos bordes */ for (const d of cruza ? [-360, 0, 360] : [0]) { q.forEach(([lo, la], i) => x[i ? 'lineTo' : 'moveTo']((lo + d + 180) * k, (90 - la) * k)); x.closePath(); } } x.fill('evenodd'); x.stroke(); }
+let base, relieve = null; const traer = () => base ||= Promise.all([import('./lib/three-globo.min.js'), window.TIERRA ? 0 : new Promise((si, no) => { const s = document.createElement('script'); s.src = 'mapa.js'; s.onload = si; s.onerror = no; document.head.append(s); }), cargarFoto(`img/relieve-${innerWidth < 900 ? 2048 : 4096}.webp`).then(f => { relieve = f; }, () => {})]).then(([T]) => T).catch(e => { base = null; throw e; });
+/* el mapa con relieve y mar (img/relieve-*.webp, lo arma scripts/relieve.py); las fronteras se dibujan encima, finitas */
+const cargarFoto = u => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = u; });
+function mundo(T) { const c = document.createElement('canvas'); c.width = innerWidth < 900 ? 2048 : 4096; c.height = c.width / 2; const x = c.getContext('2d'), k = c.width / 360; x.lineJoin = 'round';
+  if (relieve) x.drawImage(relieve, 0, 0, c.width, c.height); else { x.fillStyle = '#45A9CE'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#B5CB97'; }
+  x.strokeStyle = 'rgba(255,255,255,.62)'; x.lineWidth = c.width / 4096 * 1.5;
+  for (const pais of window.TIERRA) { x.beginPath(); for (const f of pais) { let a = 0, b = 0, va = 0, giro = 0, cruza = false; const q = []; for (let i = 0; i < f.length; i += 2) { a += f[i]; b += f[i + 1]; const lo = a / 100, la = b / 100; if (i && Math.abs(lo - va) > 180 && Math.abs(la) < 84) { giro += lo > va ? -360 : 360; cruza = true; } va = lo; q.push([lo + giro, la]); } /* lo que cruza la línea de fecha se dibuja en los dos bordes */ for (const d of cruza ? [-360, 0, 360] : [0]) { q.forEach(([lo, la], i) => x[i ? 'lineTo' : 'moveTo']((lo + d + 180) * k, (90 - la) * k)); x.closePath(); } } if (!relieve) x.fill('evenodd'); x.stroke(); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 function activar(raiz) {
@@ -113,7 +117,7 @@ function activarMitad(el, viajes) {
 let soltar = null; const limpiar = () => soltar?.();
 function escena(T, caja, rot, mostrar, media) { // «media»: solo la mitad de arriba, gigante
   const re = new T.WebGLRenderer({ antialias: true, alpha: true }); re.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 || media ? 1.5 : 2)); caja.querySelector('.gl-carga')?.remove(); rot.before(re.domElement); const cv = re.domElement; cv.setAttribute('aria-hidden', 'true');
-  const es = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 20); cam.position.z = 4.55; es.add(new T.HemisphereLight('#ffffff', '#8d6fb5', 2.2)); const sol = new T.DirectionalLight('#ffffff', 1.9); sol.position.set(-2.5, 3, 4); es.add(sol);
+  const es = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 20); cam.position.z = 4.55; es.add(new T.HemisphereLight('#ffffff', '#A9C3CE', 2.2)); const sol = new T.DirectionalLight('#ffffff', 1.9); sol.position.set(-2.5, 3, 4); es.add(sol);
   const CHICO = media ? .1 : .15, GRANDE = media ? .22 : .4, FINO = media ? .6 : 1; const G = new T.Group(); es.add(G); G.add(new T.Mesh(new T.SphereGeometry(1, media ? 128 : 72, media ? 80 : 48), new T.MeshStandardMaterial({ map: mundo(T), roughness: .9 })));
   const pos = (la, lo, r = 1) => new T.Vector3(Math.cos(la * RAD) * Math.cos(lo * RAD), Math.sin(la * RAD), -Math.cos(la * RAD) * Math.sin(lo * RAD)).multiplyScalar(r); const ARR = new T.Vector3(0, 1, 0);
   const rosa = new T.MeshBasicMaterial({ color: '#DE228F' }), esf = new T.SphereGeometry(1, 12, 8); const pts = LUGARES.map(x => { const m = new T.Mesh(esf, rosa); m.position.copy(pos(x.la, x.lo, 1.004)); const s = (.0095 + Math.min(x.ps.length, 12) * .0012) * (media ? .5 : 1); m.scale.setScalar(s); m.userData.s = s; G.add(m); return m; });

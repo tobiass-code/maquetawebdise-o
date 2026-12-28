@@ -253,7 +253,12 @@ function seccion(q, ps) {
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
   }
   if (q.cat === 'Travel Sale' && !q.region) {
-    return `<section class="sec sec-sale"><div class="sale-foto">${imagen((FOTOS.Aruba || [])[0], '(max-width:900px) 100vw, 55vw', true)}</div><div class="envase"><h1 class="titulo-k"><span>Travel</span> <span>Sale</span></h1><p><b>${plural(vivos.length, 'viaje', 'viajes')} con fecha y precio.</b> ${vivos.length ? `Desde ${ars(minimo(vivos))} por persona.` : ''}</p></div></section>`;
+    /* el costado del avión: cada ventanilla es un destino con viajes de la campaña y su precio más bajo. Uno por región y, si falta, otra vuelta */
+    const por = new Map(); vivos.forEach(p => p.destinos.forEach(d => { if (!FOTOS[d] || DE_PASO.includes(d) || p.ciudades_salida.includes(d)) return; const k = p.region; if (!por.has(k)) por.set(k, new Map()); por.get(k).set(d, (por.get(k).get(d) || 0) + 1); }));
+    const filas = [...por.values()].map(m => [...m].sort((a, b) => b[1] - a[1]).map(([d]) => d)), ds = []; for (let v = 0; v < 6 && ds.length < 6; v++) for (const f of filas) if (f[v] && ds.length < 6 && !ds.includes(f[v])) ds.push(f[v]);
+    const vent = ds.map(d => [d, minimo(filtrar({ cat: q.cat, q: d }).filter(proxima))]).filter(([, m]) => m < Infinity).sort((a, b) => a[1] - b[1]);
+    return `<section class="sec sec-sale"><div class="envase"><div class="sale-cab"><p class="sale-ej">Campaña de ejemplo</p><h1 class="titulo-k"><span>Travel</span> <span>Sale</span></h1><p class="sale-p"><b>${plural(vivos.length, 'viaje', 'viajes')} con fecha y precio.</b> ${vivos.length ? `Desde ${ars(minimo(vivos))} por persona.` : ''}</p></div>
+      <nav class="sale-vent" aria-label="Destinos de la campaña">${vent.map(([d, m], i) => `<a href="${con({ cat: q.cat, q: d })}" style="--i:${i}"><span class="sv-marco"><span class="sv-vidrio">${imagen(FOTOS[d][0], '(max-width:900px) 150px, 190px', true)}<i></i></span></span><b>${esc(d)}</b><small>desde ${ars(m)}</small></a>`).join('')}</nav></div></section>`;
   }
   if (!q.region && !q.cat) {
     const pu = [...REGIONES.filter(r => FRASE[r]).map(r => [NOMBRE_REGION[r] || r, con({ region: r }), (FOTOS[FONDO[r].find(d => FOTOS[d])] || [])[0], filtrar({ region: r }).length]), ['Salidas grupales', con({ cat: 'Salidas Grupales' }), (FOTOS.Estambul || [])[1], filtrar({ cat: 'Salidas Grupales' }).length]];
