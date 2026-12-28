@@ -95,14 +95,14 @@ function activarVideos(raiz) {
     v.addEventListener('playing', () => { v.classList.add('anda'); if (b) b.hidden = false; }); new IntersectionObserver(([e]) => { ve = e.isIntersecting; ver(); }).observe(v);
     if (b) { b.innerHTML = PAUSA; b.onclick = () => { para = !para; b.innerHTML = para ? SEGUIR : PAUSA; b.setAttribute('aria-label', para ? 'Reanudar el video' : 'Pausar el video'); ver(); }; } });
 }
-function portada(slides) {
+function portada(slides, sinH1) { // «sinH1»: el título de la página está en otro lado
   return `<section class="hero rota" aria-roledescription="carrusel" aria-label="Destacados">
     <div class="r-tiempo"><i></i></div>
     <div class="r-fondos">${slides.map((s, i) => `<div class="r-fondo ${i ? '' : 'activa'}" style="--y:${s.y}%"><picture><source media="(max-width: 759px)" srcset="video/h-${s.clip}-cel.webp"><img class="im" src="video/h-${s.clip}.webp" alt="" decoding="async" ${i ? '' : 'fetchpriority="high"'}></picture>${video('h-' + s.clip)}</div>`).join('')}</div>
     <div class="envase r-cont">
       <div class="r-textos">${slides.map((s, i) => `<div class="r-texto ${i ? '' : 'activa'}" role="group" aria-roledescription="banner" aria-label="${i + 1} de ${slides.length}" ${i ? 'inert' : ''}>
         <p class="r-pildoras">${s.pildoras.map(x => `<span>${esc(x)}</span>`).join('')}</p>
-        <${i ? 'h2' : 'h1'} class="titulo-k"><span class="r-sube">${s.titulo}</span></${i ? 'h2' : 'h1'}><p class="r-bajada">${esc(s.texto)}</p>
+        <${i || sinH1 ? 'h2' : 'h1'} class="titulo-k"><span class="r-sube">${s.titulo}</span></${i || sinH1 ? 'h2' : 'h1'}><p class="r-bajada">${esc(s.texto)}</p>
         <a class="boton blanco" href="${s.href}">${esc(s.cta)} ${ic('flecha', 'ch')}</a></div>`).join('')}</div>
       <div class="r-control"><div class="r-fila">${slides.map((s, i) => `<button class="r-card" data-slide="${i}" style="order:${i}" ${i ? '' : 'hidden'} aria-label="Ver: ${esc(s.corto)}"><img class="im" src="video/h-${s.clip}-cel.webp" alt="" decoding="async"><span><small>${esc(s.pildoras[0])}</small>${esc(s.corto)}</span></button>`).join('')}</div>
         <div class="r-linea">${flechas()}<button class="redondo" data-pausa aria-label="Pausar los banners">${PAUSA}</button><span class="r-barra"><i style="transform:scaleX(${1 / slides.length})"></i></span><span class="r-num" aria-hidden="true"><b>01</b></span></div></div>
@@ -156,7 +156,7 @@ function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y t
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
-  const f = p.f || fotoDe(p); if (!fondo || !f) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
+  const f = p.f || fotoDe(p); if (!fondo || !f || !fondo.offsetParent) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
 }
 /* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse sobre una card se frena y esa pasa al frente.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
@@ -195,7 +195,7 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
   if (!el || !ps.length) return; if (el.dataset.tipo === 'blanca') return activarCinta(el, ps, fondo); const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
   /* el nombre gigante entra con un fundido, de desenfocado a nítido: al llegar a la sección y en cada cambio */
   let visto = quieto() || el.dataset.tipo !== 'foto'; const G = T.map(t => t.querySelector('.fl-gigante'));
-  const enfocar = () => { if (quieto() || !G[i]) return; G.forEach(x => x.getAnimations().forEach(a => a.cancel())); if (visto) G[i].animate([{ opacity: 0, filter: 'blur(26px)', transform: 'scale(1.06)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
+  const enfocar = () => { if (quieto() || !G[i]) return; G.forEach(x => x.getAnimations().forEach(a => a.cancel())); if (visto) G[i].animate([{ opacity: 0, filter: 'blur(12px)', transform: 'scale(1.04)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
   const pintar = () => {
     C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
     T.forEach((t, k) => { t.classList.toggle('activa', k === i); t.inert = k !== i; }); enfocar();

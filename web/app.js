@@ -17,8 +17,18 @@ const enRegion = (p, r) => p.region === r || (r === 'Experiencias' && esExperien
 const deUnsplash = l => l.map(([u, a]) => ({ u: 'https://images.unsplash.com/photo-' + u, a, p: 'unsplash' }));
 if (window.FOTOS) { window.FOTOS['Eventos Musicales'] ||= deUnsplash([['1470229722913-7c0e2dbbafd3', 'Yvette de Wit'], ['1459749411175-04bf5292ceea', 'Nainoa Shizuru'], ['1524368535928-5b5e00ddc76b', 'Vishnu R Nair'], ['1540039155733-5bb30b53aa14', 'ActionVance'], ['1522158637959-30385a09e0da', 'Rachel Coyne'], ['1506157786151-b8491531f063', 'Hanny Naibaho'], ['1603190287605-e6ade32fa852', 'Tijs van Leur'], ['1533174072545-7a4b6ad7a6c3', 'Danny Howe'], ['1514525253161-7a46d19cd819', 'Aditya Chinchure']]);
   window.FOTOS.Vancouver ||= deUnsplash([['1660143158587-bddffa026e06', 'Anthony Maw'], ['1730661906876-18bfc6e95f2f', 'Luke Lawreszuk'], ['1553855804-5ccc88ae0a2b', 'Alejandro Luengo']]); }
+/* más fotos de esos destinos, del catálogo de fotos de marketing */
+const dePexels = l => l.map(([u, a]) => ({ u: `https://images.pexels.com/photos/${u}/pexels-photo-${u}.jpeg`, a, p: 'pexels' }));
+const DEL_CATALOGO = {
+  Arenal: deUnsplash([['1705351978871-2b3316c25e6d', 'Daniel Ingersoll'], ['1707074111761-3f1db359269e', 'Vlad D'], ['1651261932254-fd342bc4d999', 'Sergey Gavrilyuk'], ['1644334703431-f804f5d9fbde', 'Christian Holzinger']]),
+  'Arraial do Cabo': deUnsplash([['1585772888978-3abc3afb9372', 'Lucas Lima'], ['1633130172061-e539b61df05f', 'Willian Justen de Vasconcellos'], ['1706870614086-dffe36511316', 'Jean Carlos'], ['1633354080474-a5b1c433f0bd', 'Willian Justen de Vasconcellos']]),
+  'Isla Margarita': deUnsplash([['1697562601152-676344ba1c79', 'Jorge Campos'], ['1697563045669-4931de224f54', 'Jorge Campos']]),
+  'Porto Seguro': deUnsplash([['1790777121752-f511ff5a05df', 'Valdir A Krieger Jr'], ['1689369546133-c1b9086d3362', 'Tiago Celestino'], ['1734104528877-34c94b734ed8', 'Allan Rodrigues']]),
+  "Arraial d'Ajuda": dePexels([['6134356', 'Caíco Gontijo'], ['15816991', 'Fernando B M'], ['35742001', 'Jerson Martins']]),
+  'São Miguel dos Milagres': dePexels([['7037620', 'Matheus Alves'], ['7037632', 'Matheus Alves'], ['17667517', 'Giovanni lucas ft']]),
+};
 /* las que ya publica deturista.com en esos paquetes, para los destinos que todavía no están en el catálogo de fotos */
-if (window.FOTOS) Object.entries({ 'Porto Seguro': 'porto-seguro', 'Lago Nakuru': 'nakuru', Arenal: 'arenal', 'Isla Margarita': 'margarita', "Arraial d'Ajuda": 'arraial-dajuda', 'São Miguel dos Milagres': 'milagres', 'Arraial do Cabo': 'arraial-do-cabo' }).forEach(([l, n]) => { window.FOTOS[l] ||= [{ u: `img/destinos/${n}.webp`, a: 'DeTurista', p: 'propia' }]; });
+if (window.FOTOS) Object.entries({ 'Porto Seguro': 'porto-seguro', 'Lago Nakuru': 'nakuru', Arenal: 'arenal', 'Isla Margarita': 'margarita', "Arraial d'Ajuda": 'arraial-dajuda', 'São Miguel dos Milagres': 'milagres', 'Arraial do Cabo': 'arraial-do-cabo' }).forEach(([l, n]) => { window.FOTOS[l] ||= [{ u: `img/destinos/${n}.webp`, a: 'DeTurista', p: 'propia' }, ...(DEL_CATALOGO[l] || [])]; });
 const porId = Object.fromEntries(P.map(p => [p.id, p]));
 const $app = document.getElementById('app');
 const ic = window.ic;
@@ -255,6 +265,7 @@ function opcionesBusqueda() {
 }
 const OPC = opcionesBusqueda();
 const MESES_CON_SALIDA = [...new Set(P.flatMap(p => salidasVigentes(p).map(s => mesDe(s.fecha))).filter(Boolean))].sort();
+const rango = (o, t) => { const s = quitarTildes(o.t); return s === t ? 0 : s.startsWith(t) ? 1 : ` ${s}`.includes(` ${t}`) ? 2 : 3; }; // primero lo que es igual, después lo que empieza así
 function buscadorHTML(q = {}) {
   return `<form class="buscar-form" role="search" autocomplete="off">
     <div class="campo" style="position:relative">
@@ -274,10 +285,10 @@ function buscadorHTML(q = {}) {
 function activarBuscador(raiz) {
   const f = raiz.querySelector('.buscar-form'); if (!f) return;
   const inp = f.querySelector('[name=q]'); const sug = f.querySelector('.sugerencias'); let marcada = -1; let lista = [];
-  const elegir = o => { inp.value = o.t; inp.dataset.region = o.v || ''; sug.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+  const elegir = o => { inp.value = o.t; inp.dataset.region = o.v || ''; inp.dispatchEvent(new CustomEvent('destino', { bubbles: true, detail: o })); sug.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
   const pintar = () => {
     const t = quitarTildes(inp.value.trim()); inp.dataset.region = '';
-    lista = (t ? OPC.filter(o => quitarTildes(o.t).includes(t)) : OPC.filter(o => o.tipo === 'Región').concat(OPC.filter(o => o.tipo === 'Destino').sort((a, b) => b.c - a.c).slice(0, 5))).slice(0, 8);
+    lista = (t ? OPC.filter(o => quitarTildes(o.t).includes(t)).sort((a, b) => rango(a, t) - rango(b, t)) : OPC.filter(o => o.tipo === 'Región').concat(OPC.filter(o => o.tipo === 'Destino').sort((a, b) => b.c - a.c).slice(0, 5))).slice(0, 8);
     sug.innerHTML = lista.length ? lista.map((o, i) => `<button type="button" role="option" tabindex="-1" id="${sug.id}-${i}" aria-selected="${i === marcada}" data-i="${i}" class="${i === marcada ? 'marcada' : ''}">${icLugar(o.v || o.t, o.reg)}<span><b>${esc(o.t)}</b><br><span class="mini suave">${o.tipo}</span></span><span class="cant">${plural(o.c, 'paquete', 'paquetes')}</span></button>`).join('')
       : `<div class="chico suave" style="padding:12px">No tenemos paquetes para «${esc(inp.value)}». Probá con otro destino o <a class="enlace" href="${WA('Hola, busco un viaje a ' + inp.value)}" target="_blank" rel="noopener">preguntale a un asesor por WhatsApp</a>.</div>`;
     sug.hidden = false; inp.setAttribute('aria-expanded', 'true');
@@ -381,10 +392,9 @@ function home(q = {}) {
     ${V.riel(a, PR.tarjeta)}
   </div></section>`; };
   const html = `
-  <div class="arranque">${V.portada(slides)}</div>
+  <section class="mundo" aria-label="Buscá tu viaje">${GL.mitad()}</section>
+  <div class="arranque">${V.portada(slides, true)}</div>
   <div id="segun"></div>
-
-  ${GL.inicio()}
 
   <section class="trio"><h2 class="sr">Cómo te acompañamos</h2><div class="envase">${[
     ['charla', 'Te ayudamos a elegir', 'Por WhatsApp, por teléfono o en la sucursal. Y seguimos tu reserva hasta que viajás.', 'Conocé al equipo', '#/quienes-somos'],
@@ -396,10 +406,10 @@ function home(q = {}) {
 
   ${GC.inicio()}`;
   $app.innerHTML = html;
-  /* el buscador va arriba de todo, sobre el video: se ve apenas se abre, en cualquier pantalla. El texto del banner arranca donde termina */
-  const segun = document.getElementById('segun'), arranque = $app.querySelector('.arranque'), caja = document.createElement('div'); caja.className = 'busca-banda';
-  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`; arranque.prepend(caja);
-  new ResizeObserver(() => arranque.style.setProperty('--busca', caja.offsetHeight + 'px')).observe(caja);
+  /* el buscador va arriba de todo, con el mundo asomando debajo; los videos siguen después */
+  const segun = document.getElementById('segun'), arranque = $app.querySelector('.arranque'), mundo = $app.querySelector('.mundo'), caja = document.createElement('div'); caja.className = 'busca-banda';
+  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`; mundo.prepend(caja);
+  new ResizeObserver(() => mundo.style.setProperty('--busca', caja.offsetHeight + 'px')).observe(caja);
   const pintarReg = r => {
     const prod = que !== 'paquetes', ps = prod ? PR.deRegion(que, r).slice(0, 9) : P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
     c.innerHTML = ps.length ? V.flujo('fl-precios', ps, 'blanca', prod ? PR.cinta : null) : ''; V.activarFlujo(c.firstElementChild, ps, segun.querySelector('#precios .v-fondo'));
@@ -415,10 +425,10 @@ function home(q = {}) {
   pintar(); if (que === 'paquetes') activarBuscador(caja);
   /* cambio de pestaña: lo de abajo se desenfoca, se va y vuelve con lo elegido. La dirección guarda la pestaña, para volver con «atrás» o compartirla */
   let turno = 0; const unico = t => SV.PORTADA[t] && [SV.PORTADA[t]];
-  const pintarPortada = t => { arranque.querySelector('.hero').outerHTML = V.portada(unico(t) || slides); arranque.querySelector('.hero').classList.toggle('sola', !!unico(t)); V.activarPortada($app); V.activarVideos(arranque); };
-  if (que !== 'paquetes') { arranque.querySelector('.hero').outerHTML = V.portada(unico(que)); arranque.querySelector('.hero').classList.add('sola'); }
+  const pintarPortada = t => { arranque.querySelector('.hero').outerHTML = V.portada(unico(t) || slides, true); arranque.querySelector('.hero').classList.toggle('sola', !!unico(t)); V.activarPortada($app); V.activarVideos(arranque); };
+  if (que !== 'paquetes') { arranque.querySelector('.hero').outerHTML = V.portada(unico(que), true); arranque.querySelector('.hero').classList.add('sola'); }
   SV.activarPortada(caja, buscadorHTML, activarBuscador, t => {
-    que = t; pintarPortada(t); const n = ++turno; history.replaceState(history.state, '', t === 'paquetes' ? '#/' : '#/?que=' + t); segun.classList.add('cambia');
+    que = t; gira.limpio(); pintarPortada(t); const n = ++turno; history.replaceState(history.state, '', t === 'paquetes' ? '#/' : '#/?que=' + t); segun.classList.add('cambia');
     setTimeout(() => { if (n !== turno || !segun.isConnected) return; pintar(); void segun.offsetHeight; segun.classList.remove('cambia'); contar(t); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320);
   });
   const contar = t => { decir.textContent = t === 'paquetes' ? 'Mostrando paquetes' : 'Mostrando ' + PR.TXT[t].mas; }; const decir = document.createElement('p'); decir.className = 'solo-lector'; decir.setAttribute('role', 'status'); segun.after(decir);
@@ -428,7 +438,7 @@ function home(q = {}) {
     else if (v) { pintarReg(v.dataset.verRegion); const s = segun.querySelector('#precios .cab-seccion'); s.querySelector(`[data-tab="${v.dataset.verRegion}"]`).focus({ preventScroll: true }); scrollTo({ top: s.getBoundingClientRect().top + scrollY - document.getElementById('encabezado').offsetHeight - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     else if (e.target.closest('[data-olvidar]')) { GUSTOS.olvidar(); router(); aviso('Listo, la web vuelve a verse como para todos.'); }
   });
-  V.activarPortada($app); GL.activar($app); GC.activarInicio($app);
+  V.activarPortada($app); const gira = GL.activarMitad(mundo, filtrar); GC.activarInicio($app);
 }
 
 /* viajes parecidos a los que miró: suman el destino en común, la región, el tipo de viaje y un precio cercano. No repite los que ya vio */
