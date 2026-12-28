@@ -5,13 +5,13 @@ const { esc, ic, ars } = h; const S = window.SILUETAS;
 const DOLAR = 1698; // $ por punto, el de ese día
 const CUOTAS = [[1, 1], [3, 588074 * 3 / 1698000], [6, 309885 * 6 / 1698000], [9, 216778 * 9 / 1698000], [12, 168244 * 12 / 1698000], [18, 122539 * 18 / 1698000], [24, 104356 * 24 / 1698000]];
 const MONTOS = [50, 100, 500, 1000, 2500, 5000];
-/* La tarjeta parte de la Detugift actual (cinta, moño, nombre, puntos y frase) y cambia sola según el monto:
+/* La tarjeta parte de la Detugift actual (cinta, moño, nombre, monto y frase) y cambia sola según el monto:
    desde cuánto · paisaje · color de fondo · color de la cinta. Un monto libre usa el del escalón que alcanza. */
 const DISENOS = [[50, 'costa', '#DE228F', '#400E73'], [100, 'sierras', '#400E73', '#DE228F'], [500, 'patagonia', '#1F5E99', '#FFFFFF'], [1000, 'rio', '#0B7F86', '#F2B63C'], [2500, 'europa', '#B93B1C', '#FFE3C2'], [5000, 'japon', '#1B0B2E', '#E3A72F']];
 const diseno = m => DISENOS.filter(d => m >= d[0]).pop() || DISENOS[0];
 const MONIO = `<svg class="gc-mo" viewBox="0 0 200 170" aria-hidden="true"><path class="o" d="M92 66 62 160l22-13 16 20 14-92zM108 66l30 94-20-13-16 20-6-92z"/><path d="M100 60C74 14 28 0 12 16-4 34 6 82 26 92c22 8 54-10 74-32zM100 60c26-46 72-60 88-44 16 18 6 66-14 76-22 8-54-10-74-32z"/><path class="o" d="M96 58C76 38 44 28 30 36c-10 8-6 30 4 38 14 8 42-2 62-16zM104 58c20-20 52-30 66-22 10 8 6 30-4 38-14 8-42-2-62-16z"/><rect x="84" y="42" width="32" height="36" rx="9"/></svg>`;
 const miles = n => n.toLocaleString('es-AR'); const cuota = (m, i) => Math.round(m * DOLAR * CUOTAS[i][1] / CUOTAS[i][0]);
-const tarjeta = (m, para = '') => { const [, k, c, z] = diseno(m); return `<div class="gc" style="--c:${c};--z:${z}" role="img" aria-label="Detugift de USD ${miles(m)}${para ? `, para ${esc(para)}` : ''}">${S.svg(k)}<i class="gc-ci"></i>${MONIO}<span class="logo"></span><p class="gc-no">Detugift</p><b>${miles(m)}<small>puntos</small></b><p class="gc-pa">${para ? `Para ${esc(para)}` : 'Regalá experiencias que duren para siempre'}</p></div>`; };
+const tarjeta = (m, para = '') => { const [, k, c, z] = diseno(m); return `<div class="gc" style="--c:${c};--z:${z}" role="img" aria-label="Detugift de USD ${miles(m)}${para ? `, para ${esc(para)}` : ''}">${S.svg(k)}<i class="gc-ci"></i>${MONIO}<span class="logo"></span><p class="gc-no">Detugift</p><b><small>USD</small>${miles(m)}</b><p class="gc-pa">${para ? `Para ${esc(para)}` : 'Regalá experiencias que duren para siempre'}</p></div>`; };
 const inicio = () => `<section class="gc-casa"><div class="envase"><div><h2 class="titulo-k">Regalá <br>un viaje</h2><p>Elegís el monto y te llega un código por mail para regalar. Quien lo recibe elige el viaje.</p><a class="boton blanco" href="#/giftcards">Armar una giftcard ${ic('flecha', 'ch')}</a></div><div class="gc-pila"><div class="gc-tres" aria-hidden="true">${tarjeta(50)}${tarjeta(2500)}${tarjeta(100)}</div>
   <div class="gc-que" id="gc-que"><h3>Qué es la Detugift</h3><p>Una tarjeta con saldo para viajar. No tiene fecha ni destino: eso lo elige quien la recibe.</p><ul><li><b>Desde USD 50</b>, y el monto lo ponés vos.</li><li>Sirve para <b>paquetes, vuelos y excursiones</b>.</li><li>Dura <b>12 meses</b> desde que se paga.</li><li>Se paga en <b>una o más cuotas</b>.</li></ul></div>
   <button class="gc-toca" aria-label="Qué es la Detugift" aria-expanded="false" aria-controls="gc-que"></button></div></div></section>`;
@@ -37,7 +37,7 @@ function pagina(app) {
       <div><dt>Se puede regalar</dt><dd>La usa quien vos quieras, con las mismas condiciones.</dd></div>
       <div><dt>No congela precios ni reserva lugar</dt><dd>El viaje se cotiza al momento de canjearla, según disponibilidad.</dd></div>
       <div><dt>No se cambia por efectivo</dt><dd>Si se cancela un servicio pagado con giftcard y corresponde un reintegro, vuelve como saldo.</dd></div></dl>
-      <p class="mini suave" style="margin-top:20px">El saldo se carga en puntos: 1 punto equivale a USD 1. Se cobra en pesos a la cotización del momento; los valores en pesos y en cuotas son estimados, tomados de deturista.com el 23 de diciembre de 2026.</p></div>`;
+      <p class="mini suave" style="margin-top:20px">El saldo queda en dólares. Se cobra en pesos a la cotización del momento; los valores en pesos y en cuotas son estimados, tomados de deturista.com el 23 de diciembre de 2026.</p></div>`;
   const q = s => app.querySelector(s);
   const pintar = () => {
     app.querySelectorAll('[data-gc]').forEach(x => { x.innerHTML = tarjeta(e.m, e.para); });
