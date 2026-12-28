@@ -1,9 +1,9 @@
-/* Giftcards. Montos, cuotas, vigencia y condiciones: los publicados en deturista.com/giftcards el 23/12/2026.
+/* Giftcards. Montos, cuotas, vigencia y condiciones: los publicados en deturista.com/giftcards el 28/12/2026.
    Son nuevos (a definir con el equipo): el diseño de cada tarjeta y el «Para». No cobra nada. */
 window.GIFTCARDS = h => {
 const { esc, ic, ars } = h; const S = window.SILUETAS;
-const DOLAR = 1698; // $ por punto, el de ese día
-const CUOTAS = [[1, 1], [3, 588074 * 3 / 1698000], [6, 309885 * 6 / 1698000], [9, 216778 * 9 / 1698000], [12, 168244 * 12 / 1698000], [18, 122539 * 18 / 1698000], [24, 104356 * 24 / 1698000]];
+const DOLAR = 1714; // $ por punto, el de ese día
+const CUOTAS = [[1, 1], [3, 593615 * 3 / 1714000], [6, 312805 * 6 / 1714000], [9, 218821 * 9 / 1714000], [12, 169829 * 12 / 1714000], [18, 123694 * 18 / 1714000], [24, 105340 * 24 / 1714000]];
 const MONTOS = [50, 100, 500, 1000, 2500, 5000];
 /* La tarjeta parte de la Detugift actual (cinta, moño, nombre, monto y frase) y cambia sola según el monto:
    desde cuánto · paisaje · color de fondo · color de la cinta. Un monto libre usa el del escalón que alcanza. */

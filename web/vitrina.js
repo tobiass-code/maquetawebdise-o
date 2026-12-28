@@ -1,7 +1,7 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
 window.VITRINA = h => {
-const { P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar, saleTexto, cuandoSale } = h;
+const { HAY_SHOWS, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar, saleTexto, cuandoSale } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dos = n => String(n).padStart(2, '0');
@@ -247,8 +247,8 @@ function activarExperiencias(raiz) {
 
 /* ---------- 3 · regiones ---------- */
 const COLOR = { Caribe: '#0E8C97', Europa: '#B4552D', Brasil: '#23794A', 'Sudamérica': '#8F5A12', 'Exóticos': '#5A4AA6', Argentina: '#2A6FAE', 'Norteamérica': '#A8323E', Experiencias: '#A3195B' };
-const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Machu Picchu, Galápagos y viajes que salen de lo común.', Brasil: 'Río, Búzios y las playas del nordeste.', 'Exóticos': 'Asia, África, Turquía y Oceanía, con todo coordinado.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.', 'Norteamérica': 'Estados Unidos y Canadá: parques, ciudades enormes y auroras.', Experiencias: 'Recitales, festivales y deporte, con el viaje armado.' };
-const FONDO = { Caribe: ['Aruba', 'Punta Cana'], Europa: ['Santorini', 'Paris'], 'Sudamérica': ['Machu Picchu', 'Cusco'], Brasil: ['Río de Janeiro', 'Búzios'], 'Exóticos': ['Bangkok', 'Tokio'], Argentina: ['El Calafate', 'Bariloche'], 'Norteamérica': ['Nueva York', 'Miami'], Experiencias: ['Eventos Musicales', 'Buenos Aires'] };
+const FRASE = { Caribe: 'Playa, all inclusive y agua tibia todo el año.', Europa: 'Muchas ciudades en un solo viaje, con todo coordinado.', 'Sudamérica': 'Machu Picchu, Galápagos y viajes que salen de lo común.', Brasil: 'Río, Búzios y las playas del nordeste.', 'Exóticos': 'Asia, África, Turquía y Oceanía, con todo coordinado.', Argentina: 'Del glaciar a la Quebrada, en pesos y en cuotas.', 'Norteamérica': 'Estados Unidos y Canadá: parques, ciudades enormes y auroras.', Experiencias: HAY_SHOWS ? 'Recitales, festivales y deporte, con el viaje armado.' : 'Montaña, cabalgatas, bodegas y yoga, con el viaje armado.' };
+const FONDO = { Caribe: ['Aruba', 'Punta Cana'], Europa: ['Santorini', 'Paris'], 'Sudamérica': ['Machu Picchu', 'Cusco'], Brasil: ['Río de Janeiro', 'Búzios'], 'Exóticos': ['Bangkok', 'Tokio'], Argentina: ['El Calafate', 'Bariloche'], 'Norteamérica': ['Nueva York', 'Miami'], Experiencias: HAY_SHOWS ? ['Eventos Musicales', 'Buenos Aires'] : ['Kathmandú', 'Mendoza'] };
 /* en Experiencias la gente elige el show, no la ciudad */
 const corto = p => p.titulo.replace(/^paquete\s+/i, '').split(/\s+[-–]\s+|:\s/)[0];
 /* la API no trae la fecha del show: está escrita en la descripción de cada paquete. Los que ya pasaron o no tienen fecha no van al slide */

@@ -7,15 +7,18 @@ const LINDO = { Paris: 'París', Amsterdam: 'Ámsterdam', Berlin: 'Berlín', Mil
 P.forEach(p => { p.destinos = [...new Set(p.destinos.map(d => LINDO[d] || d))]; p.ciudades_salida = p.ciudades_salida.map(d => LINDO[d] || d); });
 Object.entries(LINDO).forEach(([a, b]) => { if (window.FOTOS?.[a] && !window.FOTOS[b]) window.FOTOS[b] = window.FOTOS[a]; });
 /* el catálogo todavía carga estos viajes en Sudamérica o Europa: acá se les da su región (en la API sería un campo del paquete) */
-const EEUU = [2011, 2160, 2247, 2260, 2271, 2291, 2331, 2345], CON_DESTINO = [2261, 2277, 2287],
+const EEUU = [2011, 2160, 2247, 2260, 2271, 2291, 2331, 2345], AVENTURA = [2333, 2381, 2387, 2388, 2407], CON_DESTINO = [2261, 2277, 2287, ...AVENTURA],
   BRASIL = [146, 770, 1506, 1514, 1585, 1631, 1662, 1962, 2196, 2210, 2231, 2253, 2277, 2278, 2290, 2296], EXOTICOS = [1959, 2072, 2122, 2127, 2170, 2200, 2224, 2234, 2237, 2256, 2258, 2259, 2261, 2274, 2287, 2321]; // CON_DESTINO: recitales y deporte afuera, que siguen también en su región
-const esExperiencia = p => p.id === 2172 || p.categorias.some(c => c === 'Eventos musicales' || c === 'Experiencias deportivas');
+const esExperiencia = p => p.id === 2172 || AVENTURA.includes(p.id) || p.categorias.some(c => c === 'Eventos musicales' || c === 'Experiencias deportivas');
 P.forEach(p => { if (EEUU.includes(p.id)) p.region = 'Norteamérica'; else if (BRASIL.includes(p.id)) p.region = 'Brasil'; else if (EXOTICOS.includes(p.id)) p.region = 'Exóticos'; else if (esExperiencia(p) && !CON_DESTINO.includes(p.id)) p.region = 'Experiencias'; });
+const HAY_SHOWS = P.some(p => p.categorias.includes('Eventos musicales')); // sin recitales publicados, Experiencias habla de lo que sí hay
 const enRegion = (p, r) => p.region === r || (r === 'Experiencias' && esExperiencia(p));
 /* fotos de Unsplash para lo que el Catálogo Meta todavía no tiene */
 const deUnsplash = l => l.map(([u, a]) => ({ u: 'https://images.unsplash.com/photo-' + u, a, p: 'unsplash' }));
 if (window.FOTOS) { window.FOTOS['Eventos Musicales'] ||= deUnsplash([['1470229722913-7c0e2dbbafd3', 'Yvette de Wit'], ['1459749411175-04bf5292ceea', 'Nainoa Shizuru'], ['1524368535928-5b5e00ddc76b', 'Vishnu R Nair'], ['1540039155733-5bb30b53aa14', 'ActionVance'], ['1522158637959-30385a09e0da', 'Rachel Coyne'], ['1506157786151-b8491531f063', 'Hanny Naibaho'], ['1603190287605-e6ade32fa852', 'Tijs van Leur'], ['1533174072545-7a4b6ad7a6c3', 'Danny Howe'], ['1514525253161-7a46d19cd819', 'Aditya Chinchure']]);
   window.FOTOS.Vancouver ||= deUnsplash([['1660143158587-bddffa026e06', 'Anthony Maw'], ['1730661906876-18bfc6e95f2f', 'Luke Lawreszuk'], ['1553855804-5ccc88ae0a2b', 'Alejandro Luengo']]); }
+/* las que ya publica deturista.com en esos paquetes, para los destinos que todavía no están en el catálogo de fotos */
+if (window.FOTOS) Object.entries({ 'Porto Seguro': 'porto-seguro', 'Lago Nakuru': 'nakuru', Arenal: 'arenal', 'Isla Margarita': 'margarita', "Arraial d'Ajuda": 'arraial-dajuda', 'São Miguel dos Milagres': 'milagres', 'Arraial do Cabo': 'arraial-do-cabo' }).forEach(([l, n]) => { window.FOTOS[l] ||= [{ u: `img/destinos/${n}.webp`, a: 'DeTurista', p: 'propia' }]; });
 const porId = Object.fromEntries(P.map(p => [p.id, p]));
 const $app = document.getElementById('app');
 const ic = window.ic;
@@ -41,7 +44,7 @@ const WA = texto => 'https://wa.me/?text=' + encodeURIComponent(texto); // núme
 const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }); // las salidas que ya pasaron no se ofrecen
 const esGrupal = p => p.categorias.includes('Salidas Grupales'); // el tipo «Salida grupal» de la API también viene en paquetes que no lo son
 const tipoDe = p => esGrupal(p) ? 'Salida grupal' : p.tipo === 'Salida grupal' ? 'Paquete' : p.tipo;
-const DOCE = 'Argentina en 12 cuotas sin interés'; const cuotasDe = p => p.categorias.includes(DOCE) ? 'Hasta 12 cuotas sin interés' : desde(p).cuotas > 1 ? `Hasta ${desde(p).cuotas} cuotas` : '';
+const DOCE = 'Argentina en 12 cuotas sin interés'; const cuotasDe = p => p.categorias.includes(DOCE) ? 'Hasta 12 cuotas sin interés' : desde(p).cuotas > 1 ? `Hasta ${desde(p).cuotas} cuotas en dólares` : '';
 
 /* los datos no cambian mientras la página está abierta: cada cuenta por paquete se hace una sola vez */
 const unaVez = f => { const m = new Map(); return p => { if (!m.has(p)) m.set(p, f(p)); return m.get(p); }; };
@@ -232,12 +235,12 @@ function pintarPie() {
     <div class="pie-der"><a class="pie-tel" href="tel:08102202222">0810 220 2222</a><p>Lunes a viernes de 9 a 20<br>Sábados de 9 a 18</p><a href="mailto:info@deturista.com">info@deturista.com</a>
       <h3><a href="#/sucursales">Sucursales ${ic('flecha', 'ch')}</a></h3><ul>${SU.LISTA.map(x => li(SU.enMapa(x), esc(x.n), `${fuera} aria-label="${esc(x.n)}, ver en Google Maps"`)).join('')}</ul></div>
   </div>
-  <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados el 7 de diciembre de 2026.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/privacidad', 'Política de privacidad')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}${li('#/equipo', 'Acceso del equipo')}</ul></div></div>`;
+  <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados el 28 de diciembre de 2026.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/privacidad', 'Política de privacidad')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}${li('#/equipo', 'Acceso del equipo')}</ul></div></div>`;
   document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
-const UTIL = { LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, saleTexto, cuandoSale, conVuelta, esEntrada, CIUDADES_SALIDA, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
+const UTIL = { HAY_SHOWS, LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, saleTexto, cuandoSale, conVuelta, esEntrada, CIUDADES_SALIDA, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
 const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR), CU = window.CUENTA({ ...UTIL, icp: window.icp, hora, hoy, baseDe }, { V, GC }); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
@@ -326,9 +329,9 @@ function home(q = {}) {
     { clip: 'argentina', y: 12, corto: 'Argentina en 12 cuotas', pildoras: ['Sin interés', plural(enCat('Argentina en 12 cuotas sin interés'), 'escapada', 'escapadas')], titulo: 'Argentina en <span class="n-p">12</span> cuotas', texto: 'Escapadas en pesos, sin interés.', cta: 'Ver escapadas', href: '#/buscar?cat=Argentina%20en%2012%20cuotas%20sin%20inter%C3%A9s' },
     { clip: 'caribe', y: 75, corto: 'Caribe', pildoras: ['Todo el año', plural(filtrar({ region: 'Caribe' }).length, 'viaje', 'viajes')], titulo: 'Un rato largo en el Caribe', texto: 'Playa, all inclusive y agua tibia.', cta: 'Ver el Caribe', href: '#/buscar?region=Caribe' },
     { clip: 'copenhague', y: 0, corto: 'Salidas grupales', pildoras: ['Con fecha fija', plural(enCat('Salidas Grupales'), 'viaje', 'viajes')], titulo: 'Viajá en grupo', texto: 'Con otros viajeros, una fecha y el recorrido ya armado.', cta: 'Ver salidas', href: '#/buscar?cat=Salidas%20Grupales' },
-    { clip: 'show', y: 35, corto: 'Experiencias', pildoras: ['Recitales', 'Festivales', 'Deporte'], titulo: 'Viajá a ver un show', texto: 'El recital o el partido, con el viaje ya armado.', cta: 'Ver experiencias', href: '#/buscar?region=Experiencias' },
+    HAY_SHOWS && { clip: 'show', y: 35, corto: 'Experiencias', pildoras: ['Recitales', 'Festivales', 'Deporte'], titulo: 'Viajá a ver un show', texto: 'El recital o el partido, con el viaje ya armado.', cta: 'Ver experiencias', href: '#/buscar?region=Experiencias' },
     { clip: 'amalfi', y: 30, corto: 'Regalá un viaje', pildoras: ['Desde USD 50', 'Llega por mail'], titulo: 'Regalá un viaje', texto: 'Vos ponés el monto. Quien la recibe elige el viaje.', cta: 'Armar una giftcard', href: '#/giftcards' },
-  ];
+  ].filter(Boolean);
   /* según lo que miró en este navegador: qué va primero, con qué región abre y qué viajes se le sugieren */
   const primeroGru = GUSTOS.grupales() && grupales.length, vistos = GUSTOS.vistos().map(i => porId[i]).filter(Boolean), sugeridos = parecidos(vistos);
   const secGrupales = grupales.length ? `<section class="vitrina" id="grupales"><div class="v-fondo"></div><div class="envase">
@@ -976,7 +979,7 @@ function router() {
   document.title = !partes.length ? TITULO : (partes[0] === 'ayuda' && partes[1] === 'quienes-somos' || partes[0] === 'quienes-somos' ? 'Quiénes somos' : t || (partes[0] === 'paquete' ? 'Este viaje ya no está publicado' : 'No encontramos esta página')) + ' | DeTurista.com';
   if (!window._mismoListado) { if (!vuelve) window.scrollTo({ top: 0, behavior: 'instant' }); if (window._yaEntro) $app.focus({ preventScroll: true }); window._yaEntro = true; } // al abrir la web el foco arranca arriba: así aparece «Saltar al contenido»
   if (vuelve) window.scrollTo({ top: vuelve.y, behavior: 'instant' });
-  window._mismoListado = false; anotarAltura(); fondoDelPie(); V.activarVideos($app); GL.limpiar(); EQ.limpiar();
+  window._mismoListado = false; anotarAltura(); fondoDelPie(); V.activarVideos($app); RV.activarCinta($app); GL.limpiar(); EQ.limpiar();
   const pn = $app.querySelector('.pp-nav'), pa = pn?.querySelector('[aria-current]'); if (pa) pn.scrollLeft = pa.offsetLeft - pn.offsetLeft - (pn.clientWidth - pa.offsetWidth) / 2;
 }
 if (!document.querySelector('.wa-flot')) document.body.insertAdjacentHTML('beforeend', `<a class="wa-flot" target="_blank" rel="noopener" href="${WA('Hola, quiero consultar por un viaje')}" aria-label="Escribinos por WhatsApp">${ic('whatsapp')}</a>`);

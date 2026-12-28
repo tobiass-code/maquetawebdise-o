@@ -1,6 +1,6 @@
 # Maqueta navegable de la web nueva
 
-Base de la web nueva de DeTurista con la estructura tipo Despegar (ver `../ESTRUCTURA.md`), los **datos reales** del relevamiento (109 paquetes, 935 salidas, precios, hoteles, vuelos e itinerarios) y el estilo de marca (morado #400E73, rosa #DE228F, Knockout en títulos, Poppins en textos, íconos de línea). Las fotos salen del Catálogo Meta.
+Base de la web nueva de DeTurista con la estructura tipo Despegar (ver `../ESTRUCTURA.md`), los **datos reales** del relevamiento (115 paquetes, 1.256 salidas, bajados el 28/12/2026, precios, hoteles, vuelos e itinerarios) y el estilo de marca (morado #400E73, rosa #DE228F, Knockout en títulos, Poppins en textos, íconos de línea). Las fotos salen del Catálogo Meta.
 
 **Link para verla:** https://deturista-rediseno-web.vercel.app (proyecto temporal de Vercel, separado del Hub; se actualiza con cada push a esta rama; lleva `noindex`, pero la abre cualquiera que tenga el link).
 
@@ -54,3 +54,8 @@ Sin degradados violetas (el morado va pleno), sin datos inventados (precios, cup
 
 - `scripts/construir.py` arma `datos.js` (no se edita a mano). `limpio.js` corre después, en el navegador: saca lo vencido, ordena títulos, tipos y fechas de eventos. Los dos se cargan en `index.html` y `app.html`.
 - `fondos.css` es la última hoja de estilos de la web: bandas de color, violeta con el patrón de la marca y visor de fotos.
+
+## Actualizar paquetes y precios
+1. `python3 relevamiento/scripts/actualizar.py <carpeta>` baja catálogo, salidas y precios (solo lectura). Después, `paginas.py <carpeta>` baja la página de cada paquete y las categorías.
+2. `python3 relevamiento/scripts/completar.py <carpeta> relevamiento/datos` completa región, destinos, categorías y «se compra online», que el catálogo público dejó de traer en diciembre de 2026. Los paquetes nuevos se suman a mano en `NUEVOS`.
+3. Copiar a `relevamiento/datos` y correr `web/scripts/construir.py` y `web/scripts/mapa.py`. Las coordenadas de ciudades nuevas van en `web/scripts/lugares.json`.

@@ -22,7 +22,7 @@ MAS = {'Samos': [37.75, 26.98], 'Izmir': [38.42, 27.14], 'Éfeso': [37.94, 27.34
  'Sidney': [-33.87, 151.21], 'Hue': [16.46, 107.6], 'Da Nang': [16.05, 108.21], 'Pompeya': [40.75, 14.5], 'Whistler': [50.12, -122.95], 'Whitehorse': [60.72, -135.06], 'Lecce': [40.35, 18.17],
  'Matera': [40.67, 16.6], 'Puerto Princesa': [9.74, 118.74], 'El Nido': [11.18, 119.39], 'Boracay': [11.97, 121.92], 'Nusa Dua': [-8.8, 115.23], 'Berna': [46.95, 7.45], 'Bolonia': [44.49, 11.34],
  'Mónaco': [43.74, 7.42], 'Córdoba (España)': [37.89, -4.78]}
-ALIAS = {'Seul': 'Seúl', 'Kioto': 'Kyoto', 'Efeso': 'Éfeso', 'Zona Taormina': 'Taormina', 'Xian': 'Xi´an', 'Xi an': 'Xi´an', 'Atitlan': 'Atitlan', 'Hanoi': 'Hanoi', 'Bahia de Ha Long': 'Ha-Long Bay', 'Ha Long': 'Ha-Long Bay',
+ALIAS = {'Seul': 'Seúl', 'Cairo': 'El Cairo', 'Liubliana': 'Ljubliana', 'San José': 'San José de Costa Rica', 'San Jose': 'San José de Costa Rica', 'Pekín': 'Beijing', 'Nakuru': 'Lago Nakuru', 'Kioto': 'Kyoto', 'Efeso': 'Éfeso', 'Zona Taormina': 'Taormina', 'Xian': 'Xi´an', 'Xi an': 'Xi´an', 'Atitlan': 'Atitlan', 'Hanoi': 'Hanoi', 'Bahia de Ha Long': 'Ha-Long Bay', 'Ha Long': 'Ha-Long Bay',
  'Ljubljana': 'Ljubliana', 'Durham': 'Durhan', 'Katmandu': 'Kathmandú', 'Ragusa': 'Ragusa (Sicilia)', 'Basel': 'Basilea', 'Berlin': 'Berlin', 'Baseterre': 'San Cristóbal', 'Road Harbour': 'Tórtola',
  'la Romana': 'La Romana', 'Antartida': 'Antártida Argentina', 'Parque Nacional de Pilanesberg': 'Pilanesberg', 'Mumbai': 'MUMBAI', 'Mesina': 'Taormina', 'Iguazu': 'Iguazú', 'Bali': 'Isla de Bali'}
 BIEN = {'Durhan': 'Durham', 'MUMBAI': 'Mumbai', 'Ljubliana': 'Liubliana', 'Xi´an': "Xi'an", 'Paris': 'París', 'Berlin': 'Berlín', 'Milan': 'Milán', 'Asis': 'Asís', 'Curacao': 'Curazao', 'Napoles': 'Nápoles',
@@ -50,6 +50,7 @@ def recorrido(p):
         dias.append((d['dia'], [x for x in ls if x not in SALIDAS or x in p['destinos'] and x != 'Buenos Aires']))
     fin = [l[-1] for _, l in dias if l]
     fuera = {e for e in ESCALAS if e not in p['destinos'] and fin.count(e) < 3}
+    if p['id'] == 2154: fuera |= {'Estambul', 'Isla de Bali'}  # escala, y Bali es la isla de Ubud
     par = []  # {l, d1, d2, paso}
     for d, ls in dias:
         ls = [x for x in ls if x not in fuera]

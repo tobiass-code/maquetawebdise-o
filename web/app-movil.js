@@ -8,7 +8,7 @@ const REG_IC = { Europa: 'europa', Argentina: 'argentina', 'Sudamérica': 'sudam
 const SERV = [['paquetes', 'Paquetes', 'valija'], ['vuelos', 'Vuelos', 'vuelo'], ['hoteles', 'Hoteles', 'hotel'], ['traslados', 'Traslados', 'traslado']];
 U.aviso = t => { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.innerHTML = t; document.body.append(d); setTimeout(() => d.remove(), 3000); };
 
-const FOTO_REG = r => { const [d, i] = { Europa: ['Santorini', 0], Argentina: ['El Calafate', 0], 'Sudamérica': ['Machu Picchu', 0], Brasil: ['Río de Janeiro', 0], Caribe: ['Aruba', 0], 'Norteamérica': ['Nueva York', 0], 'Exóticos': ['Bangkok', 0], Experiencias: ['Eventos Musicales', 0] }[r] || []; return (U.FOTOS[d] || [])[i]; };
+const FOTO_REG = r => { const [d, i] = { Europa: ['Santorini', 0], Argentina: ['El Calafate', 0], 'Sudamérica': ['Machu Picchu', 0], Brasil: ['Río de Janeiro', 0], Caribe: ['Aruba', 0], 'Norteamérica': ['Nueva York', 0], 'Exóticos': ['Bangkok', 0], Experiencias: [U.HAY_SHOWS ? 'Eventos Musicales' : 'Kathmandú', 0] }[r] || []; return (U.FOTOS[d] || [])[i]; };
 const cab = (t, volver) => `<header class="ap-cab">${volver ? `<button type="button" data-atras aria-label="Volver">${ic('atras')}</button>` : ''}<h1>${t}</h1></header>`;
 const precio = p => { const x = desde(p); return x.ars ? `<small>Por persona, desde</small><b>${ars(x.ars)}</b>` : '<b>Consultá el precio</b>'; };
 const servicios = act => `<nav class="ap-serv" aria-label="Qué buscás">${SERV.map(([k, t, i]) => `<a href="#/buscar${k === 'paquetes' ? '' : '?que=' + k}" ${k === act ? 'aria-current="page"' : ''}>${icp(i)}<span>${t}</span></a>`).join('')}</nav>`;
