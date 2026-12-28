@@ -224,7 +224,7 @@ function activarRiel(el) {
 
 /* «Escapadas por Argentina»: la card bajo el mouse crece y las demás se achican (el resto está en el CSS). Acá solo se elige desde dónde crece, para que no se corte en los bordes */
 function activarCrece(el) {
-  if (!el) return; [...el.children].forEach(c => c.addEventListener('mouseenter', () => { const e = el.getBoundingClientRect(), w = c.offsetWidth, x = e.left + c.offsetLeft - el.scrollLeft, sobra = w * .55; const izq = Math.min(1, Math.max(0, (x - e.left) / sobra)), der = Math.min(1, Math.max(0, (e.right - x - w) / sobra)); c.style.setProperty('--ox', (izq < .5 ? izq : der < .5 ? 1 - der : .5) * 100 + '%'); }));
+  if (!el) return; [...el.children].forEach(c => c.addEventListener('mouseenter', () => { const e = el.getBoundingClientRect(), w = c.offsetWidth, x = e.left + c.offsetLeft - el.scrollLeft, sobra = w * .14; const izq = Math.min(1, Math.max(0, (x - e.left) / sobra)), der = Math.min(1, Math.max(0, (e.right - x - w) / sobra)); c.style.setProperty('--ox', (izq < .5 ? izq : der < .5 ? 1 - der : .5) * 100 + '%'); }));
 }
 
 /* ---------- Experiencias: un slide solo para recitales, festivales y deporte. Las entradas eligen el viaje y la barrita marca cuánto falta para el próximo ---------- */
