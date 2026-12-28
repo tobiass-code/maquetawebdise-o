@@ -1,6 +1,6 @@
 /* Piezas de vitrina: banners que rotan, cards en 3D, regiones a pantalla completa y la card que se da vuelta y muestra las salidas.
    app.js le pasa sus utilidades y usa lo que devuelve. Los datos son siempre los del paquete: nada inventado. */
-window.VITRINA = h => {
+window.VITRINA = (h, ambiente = () => {}) => {
 const { HAY_SHOWS, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP, ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar, saleTexto, cuandoSale } = h;
 const MOV = window.MOV || {};
 const quieto = () => MOV.quieto ? MOV.quieto() : matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,7 +156,7 @@ function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y t
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
-  const f = p.f || fotoDe(p); if (!fondo || !f || !fondo.offsetParent) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
+  const f = p.f || fotoDe(p); if (f && fondo?.closest('.continuo, #segun')) return ambiente(fondo.closest('section'), urlFoto(f, 400)); if (!fondo || !f || !fondo.offsetParent) return; const v = fondo.lastElementChild; fondo.insertAdjacentHTML('beforeend', `<img src="${urlFoto(f, 400)}" alt="">`); const nuevo = fondo.lastElementChild; if (!quieto()) nuevo.animate({ opacity: [0, 1] }, { duration: 700 }); setTimeout(() => { if (v && fondo.lastElementChild !== v) v.remove(); }, 720);
 }
 /* «Paquetes por destino»: gira siempre, suave, card por card y sin botones. Con el mouse sobre una card se frena y esa pasa al frente.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
@@ -296,7 +296,7 @@ function activarRegiones(raiz) {
     const antes = i; i = (n + F.length) % F.length; if (antes === i) return;
     F.forEach((f, k) => { f.classList.toggle('activa', k === i); f.classList.toggle('sale', k === antes); }); [D, K].forEach(L => L.forEach((x, k) => { x.classList.toggle('activa', k === i); x.inert = k !== i; }));
     N.forEach((b, k) => { b.classList.toggle('activa', k === i); b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (foco) N[i].focus();
-    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0;
+    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0; { const im = F[i].querySelector('.im'); if (im) ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); }
     if (quieto()) return;
     F[i].animate({ clipPath: ['circle(0% at 78% 60%)', 'circle(120% at 78% 60%)'] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' });
     [...K[i].children].forEach((c, k) => c.animate({ opacity: [0, 1], transform: [`translateX(${60 + k * 24}px)`, 'none'] }, { duration: 620, delay: 160 + k * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));

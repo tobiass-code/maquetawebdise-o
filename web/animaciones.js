@@ -201,7 +201,7 @@ function pasar(pintar) {
   const mismo = !!window._mismoListado; const cambiar = () => { pintar(); montar(clave, mismo, antes == null); }; /* al recargar la confirmación no se festeja de nuevo */
   /* cambio de filtros, primera carga, hoja saliendo, dos pantallas seguidas, un script o «reducir movimiento»: directo */
   const seguidas = performance.now() - ultima < 350; ultima = performance.now(); if (seguidas) enPaso?.skipTransition();
-  if (mismo || antes == null || fantasma || seguidas || !(historial || performance.now() - toque < 1500) || !puede() || document.hidden) return cambiar();
+  if (mismo || antes == null || fantasma || seguidas || !(historial || performance.now() - toque < 1500) || !puede() || document.hidden || document.documentElement.classList.contains('fichero-abre')) return cambiar(); /* el fichero trae su propio paso */
   if (!document.startViewTransition) { cambiar(); animar($app, { opacity: [0, 1] }, T.media); return; }
   const id = idDe(clave.k) || idDe(antes); const compra = /^#\/(paquete|carrito|compra)/;
   const foto = seguro(fotoDe)(id, antes); const cj = compra.test(antes) && compra.test(clave.k) ? cajaVisible() : null;

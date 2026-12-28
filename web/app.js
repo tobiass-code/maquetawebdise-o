@@ -207,14 +207,14 @@ const EXTRAS = [['Giftcards', '#/giftcards', 'regalo'], ['Mapa de destinos', '#/
 const GRUPOS = [['Viajes', PESTANAS.slice(0, 3)], ['Destinos', PESTANAS.slice(3)], ['Revista', [['Detupaper', '#/revista', 'diario']]]]; // cómo viajar / a dónde
 function pintarEncabezado() {
   const h = (location.hash || '#/').replace(/\+/g, '%20');
-  const n = carrito.length;
+  const n = carrito.length; document.querySelector('.enc-velo')?.setAttribute('hidden', '');
+  const actual = (u, c) => h === u || (u.includes('?') && h.startsWith(u + '&')) ? `${c ? ' class="activa"' : ''} aria-current="page"` : '';
   document.getElementById('encabezado').innerHTML = `
   <div class="envase">
     <div class="enc-1">
       <a href="#/" class="logo" aria-label="DeTurista, inicio"><span class="sr">DeTurista</span></a>
+      <nav class="enc-nav" aria-label="Principal"><button type="button" data-destinos aria-expanded="false" aria-controls="enc-panel" class="${/^#\/(buscar\?region=|mundo)/.test(h) ? 'activa' : ''}">Destinos ${ic('flecha')}</button>${[...PESTANAS.slice(1, 3), EXTRAS[0]].map(([t, u]) => `<a href="${u}"${actual(u, 1)}>${t}</a>`).join('')}</nav>
       <div class="enc-acc">
-        ${EXTRAS.map(([t, u, i]) => `<a href="${u}" class="solo-esc">${icp(i)} ${t}</a>`).join('')}
-        <a href="#/contacto" class="solo-esc">${icp('charla')} Contacto</a>
         <a href="tel:08102202222" class="solo-esc enc-tel" aria-label="Llamar al 0810 220 2222">${icp('tel')} 0810 220 2222</a>
         <a href="tel:08102202222" class="solo-cel" aria-label="Llamar al 0810 220 2222">${icp('tel')}</a>
         <a href="#/carrito" class="carrito-boton" aria-label="Tu viaje, ${n ? plural(n, 'viaje elegido', 'viajes elegidos') : 'vacío'}">${icp('valija')}<span class="solo-esc">Tu viaje</span>${n ? `<span class="burbuja">${n}</span>` : ''}</a>
@@ -222,11 +222,22 @@ function pintarEncabezado() {
         <button class="solo-cel" data-accion="menu" aria-label="Abrir menú">${ic('menu')}</button>
       </div>
     </div>
-    <nav class="pestanas" aria-label="Tipos de viaje">
-      ${GRUPOS.map(([g, ls]) => `<div class="pe-grupo" role="group" aria-label="${g}"><span aria-hidden="true">${g}</span>${ls.map(([t, u, i]) => { const act = h === u || (u.includes('?') ? h.startsWith(u + '&') : u === '#/revista' && h.startsWith(u + '/')); return `<a href="${u}" ${act ? 'class="activa" aria-current="page"' : ''}>${icp(i)}${t}</a>`; }).join('')}</div>`).join('')}
-    </nav>
-  </div>`;
-  const a = document.querySelector('.pestanas .activa'); if (a) { const nav = a.closest('.pestanas'); nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16; }
+  </div>
+  <div class="enc-panel" id="enc-panel" hidden><div class="envase">
+    <nav class="ep-reg" aria-label="Destinos">${PESTANAS.slice(3).map(([t, u, i]) => `<a href="${u}"${actual(u)}>${icp(i)}${t}</a>`).join('')}</nav>
+    <nav class="ep-mas" aria-label="Más formas de elegir"><a href="#/buscar"${actual('#/buscar')}>${icp('todos')}Todos los paquetes</a><a href="#/mundo"${actual('#/mundo')}>${icp('mundo')}Mapa de destinos</a></nav>
+  </div></div>`;
+}
+{ /* «Destinos» abre un panel con las regiones y desenfoca lo de atrás: con un clic, el teclado o dejando el mouse */
+  const enc = document.getElementById('encabezado'); enc.insertAdjacentHTML('beforebegin', '<div class="enc-velo" hidden></div>'); const velo = document.querySelector('.enc-velo'); let reloj = 0, porMouse = 0;
+  const b = () => enc.querySelector('[data-destinos]'), abierto = () => b()?.getAttribute('aria-expanded') === 'true';
+  const poner = si => { clearTimeout(reloj); if (!b() || si === abierto()) return; b().setAttribute('aria-expanded', si); enc.querySelector('.enc-panel').hidden = velo.hidden = !si; if (si) porMouse = 0; };
+  const luego = (si, t) => { clearTimeout(reloj); reloj = setTimeout(() => { poner(si); if (si) porMouse = performance.now(); }, t); };
+  enc.addEventListener('click', e => { if (e.target.closest('[data-destinos]')) { if (abierto() && performance.now() - porMouse < 700) return; poner(!abierto()); } else if (e.target.closest('a')) poner(false); });
+  enc.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; if (e.target.closest('[data-destinos], .enc-panel')) { if (abierto()) clearTimeout(reloj); else luego(true, 160); } else luego(false, 220); });
+  enc.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') luego(false, 260); }); velo.addEventListener('click', () => poner(false)); addEventListener('scroll', () => { if (abierto()) poner(false); }, { passive: true });
+  enc.addEventListener('focusout', e => { if (abierto() && e.relatedTarget && !enc.contains(e.relatedTarget)) poner(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && abierto()) { poner(false); b().focus(); } });
 }
 document.querySelector('[data-saltar]')?.addEventListener('click', e => { e.preventDefault(); const m = document.getElementById('app'); m.focus({ preventScroll: true }); m.scrollIntoView(); }); // las rutas van con #: el salto no puede cambiar la dirección
 { // el alto real del encabezado: las anclas de la ficha se pegan justo debajo
@@ -245,13 +256,17 @@ function pintarPie() {
     <div class="pie-der"><a class="pie-tel" href="tel:08102202222">0810 220 2222</a><p>Lunes a viernes de 9 a 20<br>Sábados de 9 a 18</p><a href="mailto:info@deturista.com">info@deturista.com</a>
       <h3><a href="#/sucursales">Sucursales ${ic('flecha', 'ch')}</a></h3><ul>${SU.LISTA.map(x => li(SU.enMapa(x), esc(x.n), `${fuera} aria-label="${esc(x.n)}, ver en Google Maps"`)).join('')}</ul></div>
   </div>
+  <div class="envase pie-mas">
+    <nav aria-label="Viajes"><b>Viajes</b><ul>${PESTANAS.slice(0, 3).map(([t, u]) => li(u, t)).join('')}${li('#/vuelos', 'Vuelos')}${li('#/hoteles', 'Hoteles')}${li('#/traslados', 'Traslados')}</ul></nav>
+    <nav aria-label="Destinos, en el pie"><b>Destinos</b><ul>${PESTANAS.slice(3).map(([t, u]) => li(u, t)).join('')}</ul></nav>
+  </div>
   <div class="pie-legal"><div class="envase"><a href="#/" class="logo"><span class="sr">DeTurista</span></a><p>DeTurista es una marca de Aterrizando S.A. · Agencia de viajes habilitada, legajo 16952 · CUIT 30-71486922-8 · © 2026<br>Maqueta de trabajo: los precios son los publicados el 28 de diciembre de 2026.</p><ul>${li('#/ayuda/arrepentimiento', 'Botón de arrepentimiento')}${li('#/ayuda/terminos', 'Términos y condiciones')}${li('#/ayuda/privacidad', 'Política de privacidad')}${li('#/ayuda/defensa-del-consumidor', 'Defensa del consumidor')}${li('#/equipo', 'Acceso del equipo')}</ul></div></div>`;
   document.getElementById('f-boletin').addEventListener('submit', e => { e.preventDefault(); POP.suscripto('si'); aviso('¡Listo! Te vamos a escribir cuando haya viajes nuevos.'); e.target.reset(); });
 }
 
 /* ---------- piezas (vitrina.js y viaje.js) ---------- */
 const UTIL = { HAY_SHOWS, LINDO, P, porId, enRegion, esc, ic, ars, usd, plural, imagen, urlFoto, FOTOS, fotoDe, lugarFoto, desde, proxima, salidasVigentes, salidasDesde, precioSalida, cuotasDe, baseDe, notaBase, soloSingle, textoNoches, iconosIncluye, avisos, urlP: p => urlP(p), ruta, lugar, fechaCorta, fechaLarga, mesDe, nombreMes, REGIONES, NOMBRE_REGION, WA, filtrar: q => filtrar(q), HAB, ORDEN_HAB, HAB_DE, enBase, saleDe, saleTexto, cuandoSale, conVuelta, esEntrada, CIUDADES_SALIDA, fotosDe, introDe: p => introDe(p), frases: t => frases(t), acompanan, otroDia, paisajeDe: p => paisajeDe(['paquete', p.id], {}), aviso: t => aviso(t) };
-const V = window.VITRINA(UTIL), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR), CU = window.CUENTA({ ...UTIL, icp: window.icp, hora, hoy, baseDe }, { V, GC }); const { tarjeta, fila } = V;
+const V = window.VITRINA(UTIL, (s, u) => CAPAS?.poner(s, u)), VJ = window.VIAJE(UTIL), RV = window.REVISTA(UTIL, V), GC = window.GIFTCARDS(UTIL), US = window.USTEDES(UTIL, RV.cabezal), GL = window.GLOBO(UTIL), SU = window.SUCURSALES(UTIL), EQ = window.EQUIPO(UTIL), POP = window.POPUPS(UTIL), PDF = window.PDFS({ ...UTIL, VJ }), PR = window.PRODUCTOS(UTIL), SV = window.SERVICIOS(UTIL, PR), CAPAS = window.CAPAS?.(UTIL), CU = window.CUENTA({ ...UTIL, icp: window.icp, hora, hoy, baseDe }, { V, GC }); const { tarjeta, fila } = V;
 
 /* ---------- buscador ---------- */
 function opcionesBusqueda() {
@@ -408,7 +423,7 @@ function home(q = {}) {
   $app.innerHTML = html;
   /* el buscador va arriba de todo, con el mundo asomando debajo; los videos siguen después */
   const segun = document.getElementById('segun'), arranque = $app.querySelector('.arranque'), mundo = $app.querySelector('.mundo'), caja = document.createElement('div'); caja.className = 'busca-banda';
-  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`; mundo.prepend(caja);
+  caja.innerHTML = `<div class="envase buscador" data-buscador>${SV.pestanas(que)}<div class="b-hueco">${que === 'paquetes' ? buscadorHTML() : SV.form(que)}</div></div>`; mundo.prepend(caja); CAPAS.envolver(segun);
   new ResizeObserver(() => mundo.style.setProperty('--busca', caja.offsetHeight + 'px')).observe(caja);
   const pintarReg = r => {
     const prod = que !== 'paquetes', ps = prod ? PR.deRegion(que, r).slice(0, 9) : P.filter(p => p.region === r && proxima(p) && p.tipo !== 'Solo vuelo' && !/^vuelos/i.test(p.titulo)).sort((a, b) => (desde(a).ars || 0) - (desde(b).ars || 0)).slice(0, 9); const c = document.getElementById('car-reg');
@@ -420,7 +435,7 @@ function home(q = {}) {
     segun.innerHTML = que === 'paquetes' ? paquetes() : productos(que);
     V.activarRegiones(segun); segun.querySelectorAll('.riel').forEach(V.activarRiel);
     if (que === 'paquetes') { V.activarFlujo(document.getElementById('fl-grupales'), grupales, segun.querySelector('#grupales .v-fondo')); V.activarExperiencias(segun); }
-    const rs = que === 'paquetes' ? pestH : PR.regiones(que); pintarReg(rs.includes(GUSTOS.region()) ? GUSTOS.region() : rs[0]);
+    const rs = que === 'paquetes' ? pestH : PR.regiones(que); pintarReg(rs.includes(GUSTOS.region()) ? GUSTOS.region() : rs[0]); CAPAS.mirar(segun);
   };
   pintar(); if (que === 'paquetes') activarBuscador(caja);
   /* cambio de pestaña: lo de abajo se desenfoca, se va y vuelve con lo elegido. La dirección guarda la pestaña, para volver con «atrás» o compartirla */
