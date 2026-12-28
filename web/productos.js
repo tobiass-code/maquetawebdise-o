@@ -87,11 +87,6 @@ const TXT = {
   hoteles: { uno: 'hotel', mas: 'hoteles', cuenta: ['hotel', 'hoteles'], volanta: 'Los que usamos en nuestros paquetes', donde: 'Hoteles por destino', par: 'Hoteles parecidos', rec: 'Hoteles recomendados', porque: 'Los que más elegimos para los paquetes', arg: 'Hoteles por Argentina', argV: 'De la montaña a las cataratas', todos: 'Buscar otro hotel', nota: 'La foto es del destino, no del hotel. Las fotos del hotel y el precio llegan cuando se conecte el buscador.' },
   traslados: { uno: 'traslado', mas: 'traslados', cuenta: ['destino', 'destinos'], volanta: 'Del aeropuerto al hotel', donde: 'Traslados por destino', par: 'Traslados parecidos', rec: 'Traslados recomendados', porque: 'Los que más incluyen los paquetes', arg: 'Traslados por Argentina', argV: 'Te esperan cuando aterrizás', todos: 'Buscar otro traslado', nota: 'Son los traslados que incluyen los paquetes publicados. El precio aparece cuando se conecte el buscador.' },
 };
-/* para la sección de regiones a pantalla completa: las ciudades de cada región */
-function porCiudad(t, r) {
-  const m = new Map(); datos()[t].filter(x => x.reg === r).forEach(x => m.set(x.ciudad, [...(m.get(x.ciudad) || []), x]));
-  return [...m].map(([d, l]) => { const x = l[0]; return { d, n: l.length, peso: l.reduce((a, y) => a + y.peso, 0), href: t === 'hoteles' ? '#/hoteles?hasta=' + encodeURIComponent(d) : enlace(x), sub: t === 'vuelos' ? `${escalas(x.esc)} · ${plural(x.fechas.size, 'fecha', 'fechas')}` : t === 'hoteles' ? plural(l.length, 'hotel', 'hoteles') : `Desde ${mayor(x.aer)[0].split('|')[0]}` }; }).sort((a, b) => b.peso - a.peso).slice(0, 5);
-}
 const buscar = (t, ciudad) => datos()[t].filter(x => x.ciudad.toLowerCase() === String(ciudad || '').toLowerCase().trim());
-return { enlace, ficha, TODO, TXT, datos, deRegion, regiones, parecidos, elegidos, tarjeta, cinta, porCiudad, buscar, escalas, lineas: x => mayor(x.lineas), regimen: x => REGIMEN[mayor(x.regimen)[0]] || 'Régimen a elegir', cuantos: (t, r) => datos()[t].filter(x => x.reg === r).length };
+return { enlace, ficha, TODO, TXT, datos, deRegion, regiones, parecidos, elegidos, tarjeta, cinta, buscar, escalas, lineas: x => mayor(x.lineas), regimen: x => REGIMEN[mayor(x.regimen)[0]] || 'Régimen a elegir', cuantos: (t, r) => datos()[t].filter(x => x.reg === r).length };
 };

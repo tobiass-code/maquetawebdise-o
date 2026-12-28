@@ -66,6 +66,16 @@ function monumento(T, k) {
   return g;
 }
 
+/* los monumentos de verdad (modelados en Magnific, img/monumentos/, los arma scripts/monumentos.js) se bajan de a uno con el globo ya andando y reemplazan a los simples.
+   Archivo: puntos y caras (2 × uint32), posiciones (int16 × 3, base en y=0), caras (uint16) y color de cada punto (uint8 × 3) */
+const HUNDE = { glaciar: .17 }, AGRANDA = { piramides: 1.25, coliseo: 1.2 }, bajados = {};
+const bajarModelo = k => bajados[k] ||= fetch(`img/monumentos/${k}.bin`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { delete bajados[k]; throw e; });
+function modelo(T, k, b) {
+  const [v, n] = new Uint32Array(b, 0, 2), g = new T.BufferGeometry(), c = new Uint8Array(b, 8 + v * 6 + n * 2, v * 3), luz = Uint16Array.from({ length: 256 }, (_, i) => { i /= 255; return 65535 * (i <= .04045 ? i / 12.92 : ((i + .055) / 1.055) ** 2.4); });
+  g.setAttribute('position', new T.BufferAttribute(new Int16Array(b, 8, v * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(Uint16Array.from(c, x => luz[x]), 3, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, 8 + v * 6, n), 1)); g.computeVertexNormals();
+  const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, color: new T.Color(1.45, 1.42, 1.38) })), e = AGRANDA[k] || 1; m.scale.setScalar(e); m.position.y = -(HUNDE[k] || 0) * e; return m;
+}
+
 let base, relieve = null; const traer = () => base ||= Promise.all([import('./lib/three-globo.min.js'), window.TIERRA ? 0 : new Promise((si, no) => { const s = document.createElement('script'); s.src = 'mapa.js'; s.onload = si; s.onerror = no; document.head.append(s); }), cargarFoto(`img/relieve-${innerWidth < 900 ? 2048 : 4096}.webp`).then(f => { relieve = f; }, () => {})]).then(([T]) => T).catch(e => { base = null; throw e; });
 /* el mapa con relieve y mar (img/relieve-*.webp, lo arma scripts/relieve.py); las fronteras se dibujan encima, finitas */
 const cargarFoto = u => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = u; });
@@ -122,6 +132,7 @@ function escena(T, caja, rot, mostrar, media) { // «media»: solo la mitad de a
   const pos = (la, lo, r = 1) => new T.Vector3(Math.cos(la * RAD) * Math.cos(lo * RAD), Math.sin(la * RAD), -Math.cos(la * RAD) * Math.sin(lo * RAD)).multiplyScalar(r); const ARR = new T.Vector3(0, 1, 0);
   const rosa = new T.MeshBasicMaterial({ color: '#DE228F' }), esf = new T.SphereGeometry(1, 12, 8); const pts = LUGARES.map(x => { const m = new T.Mesh(esf, rosa); m.position.copy(pos(x.la, x.lo, 1.004)); const s = (.0095 + Math.min(x.ps.length, 12) * .0012) * (media ? .5 : 1); m.scale.setScalar(s); m.userData.s = s; G.add(m); return m; });
   const mon = new Map(); conMonu.forEach(x => { const g = monumento(T, MONU[x.n] || MONU[x.l]); const p = pos(x.la, x.lo, .998); g.position.copy(p); g.quaternion.setFromUnitVectors(ARR, p.clone().normalize()); g.rotateY(.5); g.scale.setScalar(CHICO); g.userData = { va: CHICO }; G.add(g); const r = document.createElement('span'); r.textContent = x.n; rot.append(r); mon.set(LUGARES.indexOf(x), { g, r, arriba: pos(x.la, x.lo, 1.0) }); });
+  (async () => { for (const x of conMonu) { const k = MONU[x.n] || MONU[x.l]; let b; try { b = await bajarModelo(k); } catch { continue; } if (suelto || !cv.isConnected) return; const g = mon.get(LUGARES.indexOf(x)).g; g.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); g.clear(); g.add(modelo(T, k, b)); await new Promise(r => setTimeout(r, 60)); } })();
   const nota = document.createElement('span'); nota.className = 'gl-nota'; nota.hidden = true; rot.append(nota);
   let BUE = pos(-34.6, -58.38), vale = LUGARES.map(() => true); let tubo = null, tT = 0, viaje = null; const sale = new T.Mesh(esf, new T.MeshBasicMaterial({ color: '#24073F' })), punta = new T.Mesh(esf, rosa), deAqui = document.createElement('span'); deAqui.className = 'gl-sale'; deAqui.textContent = 'Buenos Aires'; deAqui.style.opacity = 0; rot.append(deAqui); sale.visible = punta.visible = false; sale.scale.setScalar(.016 * FINO); punta.scale.setScalar(.013 * FINO); G.add(sale, punta);
   /* giro del globo que deja un punto al frente; «alza» lo sube hacia el horizonte para que el monumento se vea parado */

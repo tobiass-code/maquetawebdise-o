@@ -43,7 +43,7 @@
 .pre-f b { font-size: 17px !important; letter-spacing: 0; } .fl-card a.redondo { text-decoration: none; }
 .regiones button.g-ver { border: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #segun .envase, #segun .v-fondo, #segun .regiones { transition: none !important; } }
-.g-pie small { display: block; } .tar-p .tres dd { font-size: 14.5px; letter-spacing: -.01em; } .tar-p .tres div + div { padding-left: 10px; } .tar-p .tres div { flex: 0 1 auto; padding-right: 10px; } .tar-p .tres div:last-child { padding-right: 0; }
+ .tar-p .tres dd { font-size: 14.5px; letter-spacing: -.01em; } .tar-p .tres div + div { padding-left: 10px; } .tar-p .tres div { flex: 0 1 auto; padding-right: 10px; } .tar-p .tres div:last-child { padding-right: 0; }
 /* arranque: el buscador arriba, sobre el video del banner */
 .arranque { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 6; --busca: 206px; } .arranque > * { grid-area: 1 / 1; } .arranque .busca-banda { align-self: start; padding: 22px 0 0; }
 .arranque .hero.rota .r-cont { padding-top: calc(var(--busca) + 34px); padding-bottom: 34px; } .arranque .r-fondo::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--busca) + 60px); background: linear-gradient(rgba(10, 10, 14, .62), rgba(10, 10, 14, .4) 55%, transparent); }

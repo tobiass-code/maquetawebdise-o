@@ -85,9 +85,7 @@ dl.tres { display: flex; margin: 0; gap: 0; } .tres div { flex: 1; display: flex
 .g-cont { width: 100%; display: grid; grid-template-columns: minmax(0, 480px) minmax(0,1fr); grid-template-rows: 1fr auto; gap: 20px 40px; padding-top: 56px; padding-bottom: 36px; align-items: center; } .regiones .volanta { color: #fff; }
 .g-izq { display: grid; } .g-nombres { display: grid; } .g-nombres button { background: none; border: 0; color: #fff; text-align: left; font-family: Knockout, Impact, sans-serif; text-transform: uppercase; font-size: clamp(54px, 5.7vw, 84px); line-height: .9; padding: 0; opacity: .3; transform-origin: left; transform: scale(.62); height: .62em; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .4s, height .5s cubic-bezier(.2,.7,.2,1); white-space: nowrap; } .g-nombres button:hover { opacity: .7; } .g-nombres button.activa { opacity: 1; transform: none; height: .98em; }
 .g-dato { grid-area: 3/1; visibility: hidden; } .g-dato.activa { visibility: visible; } .g-dato p { font-size: 17px; max-width: 360px; margin: 16px 0 20px; } .g-ver { background: var(--reg); color: #fff; transition: background .5s; } .g-ver:hover { background: #fff; color: var(--negro); }
-.g-der { display: grid; min-width: 0; margin-right: calc((min(100vw, var(--ancho)) - 100vw) / 2 - 24px); } .g-cards { grid-area: 1/1; min-width: 0; display: flex; align-items: flex-end; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; visibility: hidden; padding: 8px 24px 8px 4px; } .g-cards.activa { visibility: visible; } .g-cards::-webkit-scrollbar { display: none; }
-.g-card { position: relative; flex: none; width: 210px; height: 310px; border-radius: 18px; overflow: hidden; scroll-snap-align: start; } .g-card:first-child { width: 290px; height: 420px; } .g-card::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(10,12,16,.82)); } .g-card .im { transition: transform .6s cubic-bezier(.2,.7,.2,1); } .g-card:hover .im { transform: scale(1.06); } .g-pie { position: absolute; z-index: 1; left: 18px; right: 14px; bottom: 16px; } .g-pie b { display: block; font: 400 34px/.92 Knockout, Impact, sans-serif; text-transform: uppercase; } .g-card:first-child b { font-size: 50px; } .g-pie small { font-size: 12.5px; }
-.g-mando { grid-column: 1/-1; display: flex; gap: 12px; align-items: center; } .g-mando .r-num { margin-left: 8px; }
+.g-der { display: grid; min-width: 0; margin-right: calc((min(100vw, var(--ancho)) - 100vw) / 2 - 24px); }  
 
 @media (max-width: 1100px) { .fila { grid-template-columns: 220px minmax(0,1fr) 190px; } .fila .cuerpo-fila { padding: 8px 18px; } .cambio { grid-template-columns: 300px minmax(0,1fr); } }
 @media (max-width: 900px) {
@@ -97,7 +95,7 @@ dl.tres { display: flex; margin: 0; gap: 0; } .tres div { flex: 1; display: flex
   .fila { grid-template-columns: minmax(0,1fr); } .fila .foto { min-height: 0; aspect-ratio: 16/10; } .fila .cuerpo-fila { padding: 14px 8px 12px; } .fila .lado { padding: 12px 8px 4px; border-left: 0; } .fila .lado .boton { flex: 1 1 100%; }
   .vitrina { padding: 44px 0 36px; } .fl-card { --w: min(300px, 78vw); } .flujo.foto .fl-card { --w: min(290px, 72vw); } .fl-escena { height: 545px; } .flujo.foto .fl-escena { height: 430px; } .fl-frente { margin-top: -160px; } .fl-gigante { font-size: clamp(54px, 19vw, 120px); margin-bottom: 34px; } .fl-texto h3 { font-size: 18px; padding: 0 8px; } .fl-acc { gap: 16px; }
   .cambio { grid-template-columns: minmax(0,1fr); border-radius: 20px; padding: 10px; } .cambio-foto { min-height: 270px; padding: 18px; } .cambio-cuerpo { padding: 16px 8px 6px; } .cambio-lista { flex: none; max-height: 420px; min-height: 0; } .cambio footer { flex-wrap: wrap; } .cambio footer .boton { width: 100%; } .c-fechas { grid-template-columns: minmax(0,1fr); }
-  .regiones { min-height: 0; } .g-cont { grid-template-columns: minmax(0,1fr); padding-top: 44px; } .g-nombres button { font-size: clamp(56px, 17vw, 90px); } .g-der { margin-right: -16px; } .g-card { width: 170px; height: 250px; } .g-card:first-child { width: 230px; height: 330px; } .g-fondo::after { background: rgba(10,12,16,.5); }
+  .regiones { min-height: 0; } .g-cont { grid-template-columns: minmax(0,1fr); padding-top: 44px; } .g-nombres button { font-size: clamp(56px, 17vw, 90px); } .g-der { margin-right: -16px; }   .g-fondo::after { background: rgba(10,12,16,.5); }
 }
 
 /* ===== El viaje por dentro ===== */
@@ -294,7 +292,6 @@ body.con-barra:has(#barra a[target=_blank]:only-of-type:not(.wa-ic)) .wa-flot { 
 @media (max-width: 900px) { .cu-mas { min-height: 44px; } }
 
 /* regiones: solo la tarjeta grande invita a entrar */
-.g-ir { display: none; align-items: center; gap: 6px; margin-top: 10px; font: 600 14px Poppins, sans-serif; } .g-card:first-child .g-ir { display: inline-flex; } .g-card:first-child:hover .g-ir { text-decoration: underline; text-underline-offset: 4px; }
 .flujo.espera .fl-gigante { opacity: 0; }
 
 /* mapa: de dónde sos y a dónde vas */

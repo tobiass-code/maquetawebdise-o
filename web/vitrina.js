@@ -147,11 +147,12 @@ function activarPortada(raiz) {
 
 /* ---------- 2 · cards en 3D ---------- */
 /* tipo «blanca»: card con ficha y precio. tipo «foto»: foto alta y el destino gigante por delante */
+const nombreFoto = p => { const l = lugarFoto(p); return /^eventos/i.test(l) ? lugar(p) : l; }; // el nombre grande es el del lugar de la foto
 function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y traslados (productos.js)
   return `<div class="flujo ${tipo}" id="${id}" data-tipo="${tipo}" data-cambia aria-roledescription="carrusel">
     <div class="fl-escena">${ps.map((p, i) => otra ? otra(p, i) : tipo === 'blanca'
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
-    : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}<p class="fl-gigante" style="--n:${Math.max(...lugar(p).split(/\s+/).map(x => x.length))}" aria-hidden="true">${esc(lugar(p))}</p></article>`).join('')}</div>
+    : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}<p class="fl-gigante" style="--n:${Math.max(...nombreFoto(p).split(/\s+/).map(x => x.length))}" aria-hidden="true">${esc(nombreFoto(p))}</p></article>`).join('')}</div>
     ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
 }
 /* fondo desenfocado con la foto del viaje del medio */
@@ -161,9 +162,9 @@ function pasarFondo(fondo, p) {
 /* «Paquetes por destino» y «Salidas grupales»: gira siempre, suave, card por card y sin botones. Con el mouse encima solo se frena: nada se agranda ni se achica. Un clic en una del costado la trae al frente; en la del medio, abre el viaje.
    En el celular se desliza con el dedo (o se toca una del costado) y descansa 5 s; con el teclado, ← y →. Con las animaciones apagadas no se mueve solo. */
 const PASO = 3200; // ms por card
-function activarFlujo(el, ps, fondo) {
+function activarFlujo(el, ps, fondo, alPasar) { // «alPasar(viaje, card, tocada)»: avisa cuál quedó adelante
   if (!el || !ps.length) return; const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')], G = C.map(c => c.querySelector('.fl-gigante')), foto = el.dataset.tipo === 'foto', n = C.length, tope = Math.min(3, n / 2);
-  let t = 0, v = 0, meta = null, mira = -1, medio = -1, seVe = false, toca = 0, antes = 0, cuadro = 0, dedo = false;
+  let t = 0, v = 0, meta = null, pedida = -1, mira = -1, medio = -1, seVe = false, toca = 0, antes = 0, cuadro = 0, dedo = false;
   const vuelta = x => ((x % n) + n + n / 2) % n - n / 2;
   const pintar = () => {
     const u = t - Math.floor(t), pos = Math.floor(t) + u - .7 * Math.sin(2 * Math.PI * u) / (2 * Math.PI); // nunca se detiene: solo afloja al llegar a cada card
@@ -173,7 +174,7 @@ function activarFlujo(el, ps, fondo) {
       c.style.setProperty('--d', d.toFixed(4)); c.style.setProperty('--a', Math.min(a, 3).toFixed(4)); c.style.setProperty('--s', Math.max(-1, Math.min(1, d)).toFixed(4)); c.style.opacity = ver; c.style.zIndex = Math.round(500 - a * 100);
       c.style.setProperty('--x', (.72 * d + Math.sign(d) * abre).toFixed(4)); c.style.pointerEvents = ver < .5 ? 'none' : ''; });
     const m = ((Math.round(pos) % n) + n) % n; if (m === medio) return; medio = m;
-    C.forEach((c, k) => { c.classList.toggle('activa', k === m); if (foto) c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = k === m ? 0 : -1; }); }); T.forEach((x, k) => { x.classList.toggle('activa', k === m); x.inert = k !== m; }); pasarFondo(fondo, ps[m]);
+    C.forEach((c, k) => { c.classList.toggle('activa', k === m); if (foto) c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = k === m ? 0 : -1; }); }); T.forEach((x, k) => { x.classList.toggle('activa', k === m); x.inert = k !== m; }); pasarFondo(fondo, ps[m]); alPasar?.(ps[m], C[m], m === pedida); if (m === pedida) pedida = -1;
     if (foto && !quieto()) { G.forEach(x => x.getAnimations().forEach(y => y.cancel())); [G[m], T[m]].forEach(x => x?.animate([{ opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' })); } // el nombre y la ficha entran en foco
   };
   const paso = ahora => {
@@ -191,7 +192,7 @@ function activarFlujo(el, ps, fondo) {
   else C.forEach((c, k) => { c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mira = k; }); c.addEventListener('pointerleave', () => { if (mira === k) mira = -1; }); });
   let tipo = 'mouse'; el.addEventListener('pointerdown', e => { tipo = e.pointerType; if (tipo !== 'mouse') { dedo = true; descansa(); } });
   ['pointerup', 'pointercancel'].forEach(x => el.addEventListener(x, () => { if (dedo) { dedo = false; descansa(); } }));
-  el.addEventListener('click', e => { const f = e.target.closest('.fl-lado'); if (f) return ir(+f.dataset.irA); const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && k !== medio) { e.preventDefault(); e.stopPropagation(); ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) foto ? (location.hash = urlP(ps[k])) : c.querySelector('h3 a').click(); });
+  el.addEventListener('click', e => { const f = e.target.closest('.fl-lado'); if (f) return ir(+f.dataset.irA); const c = e.target.closest('.fl-card'); if (!c) return; const k = +c.dataset.i; if (e.detail && k !== medio) { e.preventDefault(); e.stopPropagation(); pedida = k; ir(vuelta(k - medio)); } else if (!e.target.closest('a, button')) foto ? (location.hash = urlP(ps[k])) : c.querySelector('h3 a').click(); });
   new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; if (seVe) andar(); else mira = -1; }, { threshold: .15 }).observe(el);
   pintar();
 }
@@ -266,51 +267,39 @@ function seccion(q, ps) {
   }
   return '';
 }
-const REG_HOME = REGIONES.filter(r => r !== 'Experiencias'); // Experiencias tiene su propio slide
 /* fondo de cada ciudad: una foto apaisada, elegida a mano, distinta de la de la card y de la de la región. Las que no están acá usan la segunda */
 const APAISADA = { Aruba: 4, Bariloche: 3, Beijing: 3, 'Búzios': 2, 'Cayo Hueso': 3, 'Costa Mujeres': 2, Cusco: 2, 'El Cairo': 2, 'El Calafate': 3, 'Iguazú': 2, Johannesburgo: 2, Kyoto: 3, 'Las Vegas': 3, Londres: 4, 'Los Angeles': 3, 'Maceió': 4, 'Machu Picchu': 4, Maragogi: 4, Mendoza: 4, Miami: 4, Miches: 3, 'Milán': 2, 'Nueva York': 4, Orlando: 3, Osaka: 3, 'Porto de Galinhas': 3, 'Puerto Plata': 2, 'Punta Cana': 4, Recife: 3, 'Riviera Maya': 2, 'Río de Janeiro': 3, 'San Andrés': 4, 'San Francisco': 2, 'Seúl': 2, Ushuaia: 2 };
 const fondoCiudad = d => { const f = FOTOS[d] || []; return f[APAISADA[d] ?? 1] || f[0]; };
-function regiones(t, PR) { // con «t» (vuelos, hoteles o traslados) muestra las ciudades de ese producto
-  const R = t ? PR.regiones(t).map(r => ({ r, n: PR.cuantos(t, r), fondo: FONDO[r].find(d => FOTOS[d]), cs: PR.porCiudad(t, r) })) : REG_HOME.map(r => { const ps = filtrar({ region: r }); const m = new Map(); ps.filter(p => p.tipo !== 'Evento').forEach(p => p.destinos.forEach(d => { if (FOTOS[d] && !p.ciudades_salida.includes(d)) m.set(d, [...(m.get(d) || []), p]); })); const fondo = FONDO[r].find(d => FOTOS[d]); return { r, n: ps.length, fondo, ds: [...m].filter(([d]) => !DE_PASO.includes(d)).sort((a, b) => b[1].length - a[1].length).slice(0, 5) }; });
-  return `<section class="regiones" aria-roledescription="carrusel" aria-label="${t ? PR.TXT[t].mas[0].toUpperCase() + PR.TXT[t].mas.slice(1) : 'Viajes'} por región" style="--reg:${COLOR[R[0].r]}">
-    <div class="g-fondos">${R.map((x, i) => `<div class="g-fondo ${i ? '' : 'activa'}">${imagen((FOTOS[x.fondo] || [])[0], '100vw')}</div>`).join('')}</div>
-    <div class="envase g-cont"><div class="g-izq"><p class="volanta">¿A dónde vamos?</p>
-        <div class="g-nombres" role="tablist" aria-label="Regiones">${R.map((x, i) => `<button role="tab" id="g-t${i}" aria-controls="g-p${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-reg="${i}" data-color="${COLOR[x.r]}" class="${i ? '' : 'activa'}">${ic('flecha', 'g-flecha')}${x.r}</button>`).join('')}</div>
-        ${R.map((x, i) => `<div class="g-dato ${i ? '' : 'activa'}" ${i ? 'inert' : ''}><p>${t ? '' : FRASE[x.r]}</p>${t ? `<button type="button" class="boton g-ver" data-ver-region="${x.r}">Ver ${plural(x.n, ...PR.TXT[t].cuenta)} ${ic('flecha', 'ch')}</button>` : `<a class="boton g-ver" href="#/buscar?region=${encodeURIComponent(x.r)}">Ver ${plural(x.n, 'viaje', 'viajes')} ${ic('flecha', 'ch')}</a>`}</div>`).join('')}</div>
-      <div class="g-der">${R.map((x, i) => `<div class="g-cards ${i ? '' : 'activa'}" id="g-p${i}" role="tabpanel" aria-labelledby="g-t${i}" ${i ? 'inert' : ''}>${x.cs ? x.cs.map((c, k) => `<a class="g-card" data-ciudad="${esc(c.d)}" href="${esc(c.href)}">${imagen(FOTOS[c.d][c.d === x.fondo ? 1 % FOTOS[c.d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(c.d)}</b><small>${c.sub}</small><em class="g-ir">Ver ${c.n > 1 ? PR.TXT[t].mas : t === 'vuelos' ? 'vuelos' : 'el ' + PR.TXT[t].uno} ${ic('flecha', 'ch')}</em></span></a>`).join('') : x.ds.map(([d, ps], k) => { const m = Math.min(...ps.map(p => desde(p).ars || Infinity)); return `<a class="g-card" data-ciudad="${esc(d)}" href="#/buscar?q=${encodeURIComponent(d)}">${imagen(FOTOS[d][d === x.fondo ? 1 % FOTOS[d].length : 0], k ? '220px' : '300px')}<span class="g-pie"><b>${esc(d)}</b><small>${plural(ps.length, 'viaje', 'viajes')} · desde ${ars(m)}</small><em class="g-ir">Ver ${ps.length > 1 ? 'los viajes' : 'el viaje'} ${ic('flecha', 'ch')}</em></span></a>`; }).join('')}</div>`).join('')}</div>
-      <div class="g-mando">${flechas('Región anterior', 'Región siguiente')}<span class="r-num"><b>01</b> — ${dos(R.length)}</span></div></div></section>`;
+/* «Paquetes por destino»: los nombres de las regiones a la izquierda, las cards en 3D con su precio a la derecha y, de fondo, el lugar de la card que está adelante.
+   La usan también vuelos, hoteles y traslados. «rs»: las regiones; el contenido de cada una lo pone app.js */
+function destinos(rs, { volanta, titulo, nota = '' }) {
+  return `<section class="regiones" id="precios"><div class="g-fondos"><div class="g-fondo activa"></div></div>
+    <div class="envase g-cont"><div class="g-izq"><p class="volanta">${volanta}</p><h2 class="titulo-k">${titulo}</h2>
+        <div class="g-nombres" role="tablist" aria-label="Regiones">${rs.map((r, i) => `<button role="tab" id="g-t${i}" aria-controls="car-reg" aria-selected="false" tabindex="-1" data-tab="${r}">${ic('flecha', 'g-flecha')}${r}</button>`).join('')}</div>
+        <div class="g-dato"><p></p><a class="boton g-ver" id="ver-reg" href="#/buscar"></a></div></div>
+      <div class="g-der"><div id="car-reg" role="tabpanel"></div></div>${nota ? `<p class="g-nota">${nota}</p>` : ''}</div></section>`;
 }
-function activarRegiones(raiz) {
-  const el = raiz.querySelector('.regiones'); if (!el) return; const g = c => [...el.querySelectorAll(c)]; const F = g('.g-fondo'), N = g('[data-reg]'), D = g('.g-dato'), K = g('.g-cards'); let i = 0, turno = 0;
-  const ir = (n, foco) => {
-    const antes = i; i = (n + F.length) % F.length; if (antes === i) return;
-    F.forEach((f, k) => { f.classList.toggle('activa', k === i); f.classList.toggle('sale', k === antes); }); [D, K].forEach(L => L.forEach((x, k) => { x.classList.toggle('activa', k === i); x.inert = k !== i; }));
-    N.forEach((b, k) => { b.classList.toggle('activa', k === i); b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (foco) N[i].focus();
-    el.style.setProperty('--reg', N[i].dataset.color); el.style.setProperty('--gi', i); el.querySelector('.g-mando b').textContent = dos(i + 1); K[i].scrollLeft = 0; { const im = [...F[i].querySelectorAll('.im')].pop(); turno++; if (im) ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); }
-    if (quieto()) return;
-    F[i].animate({ clipPath: ['circle(0% at 78% 60%)', 'circle(120% at 78% 60%)'] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' });
-    [...K[i].children].forEach((c, k) => c.animate({ opacity: [0, 1], transform: [`translateX(${60 + k * 24}px)`, 'none'] }, { duration: 620, delay: 160 + k * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+function activarDestinos(el) {
+  const N = [...el.querySelectorAll('[data-tab]')], caja = el.querySelector('.g-fondo'), car = el.querySelector('#car-reg'), dato = el.querySelector('.g-dato'); let turno = 0, puesta = '', cerca = false, espera = null;
+  /* el lugar de la card del frente pasa al fondo, con la foto ya cargada para que no parpadee. Si la persona la tocó, se abre desde la card; si pasó sola, se funde */
+  const pasar = async (p, c, toque) => {
+    if (!cerca) { espera = [p, c, false]; return; } const f = p.f || fondoCiudad(lugarFoto(p)) || fotoDe(p); if (!f || f.u === puesta) return; const n = ++turno, tmp = document.createElement('div'); tmp.innerHTML = imagen(f, '100vw'); const im = tmp.firstElementChild; im.loading = 'eager';
+    try { await im.decode(); } catch { return; } if (n !== turno || !el.isConnected) return; puesta = f.u; const viejas = [...caja.children], fin = () => viejas.forEach(v => v.remove()); caja.append(im); if (quieto() || !viejas.length) return fin();
+    if (toque) { const q = c.getBoundingClientRect(), z = caja.getBoundingClientRect(), x = Math.round(q.left - z.left + q.width / 2), y = Math.round(q.top - z.top + q.height / 2); im.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.round(Math.hypot(z.width, z.height))}px at ${x}px ${y}px)`] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' }).finished.then(fin, fin); }
+    else im.animate({ opacity: [0, 1] }, { duration: 1100, easing: 'ease-in-out' }).finished.then(fin, fin);
   };
-  /* la card que pasa al frente trae su lugar al fondo: se abre desde la card, con la foto ya cargada para que no parpadee */
-  const pedir = d => { const f = fondoCiudad(d); if (!f) return null; const c = document.createElement('div'); c.innerHTML = imagen(f, '100vw'); const im = c.firstElementChild; im.loading = 'eager'; return im; };
-  const fondoDe = async (c, im = pedir(c.dataset.ciudad)) => {
-    if (!im) return; const n = ++turno, caja = F[i], q = c.getBoundingClientRect(), z = caja.getBoundingClientRect(); im.classList.add('g-otra'); try { await im.decode(); } catch { return; } if (n !== turno || caja !== F[i] || !el.isConnected) return;
-    const viejas = [...caja.querySelectorAll('.im')]; caja.append(im); ambiente(el, im.src.replace(/([?&]w=)\d+/, '$1400')); const fin = () => viejas.forEach(v => v.remove()); if (quieto()) return fin();
-    const x = Math.round(q.left - z.left + q.width / 2), y = Math.round(q.top - z.top + q.height / 2); im.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.round(Math.hypot(z.width, z.height))}px at ${x}px ${y}px)`] }, { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' }).finished.then(fin, fin);
+  new IntersectionObserver(es => { cerca = es.at(-1).isIntersecting; if (cerca && espera) { const e = espera; espera = null; pasar(...e); } }, { rootMargin: '400px' }).observe(el);
+  el.querySelector('.g-nombres').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const b = N[(N.indexOf(document.activeElement) + d + N.length) % N.length]; b.click(); b.focus(); });
+  let vez = 0;
+  return (r, ps, { frase, cta, href, otra }) => {
+    const n = ++vez, primera = !car.firstElementChild;
+    N.forEach(b => { const si = b.dataset.tab === r; b.classList.toggle('activa', si); b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si) car.setAttribute('aria-labelledby', b.id); }); el.style.setProperty('--reg', COLOR[r]);
+    dato.querySelector('p').textContent = frase; const a = dato.querySelector('a'); a.innerHTML = `${esc(cta)} ${ic('flecha', 'ch')}`; a.href = href;
+    const poner = () => { if (n !== vez || !el.isConnected) return; car.innerHTML = ps.length ? flujo('fl-precios', ps, 'blanca', otra) : ''; activarFlujo(car.firstElementChild, ps, el.querySelector('.g-fondos'), pasar); };
+    if (primera || quieto()) return poner();
+    /* las cards se van en desenfoque y vuelven en foco con las de la región nueva */
+    car.animate({ opacity: [1, 0], filter: ['blur(0)', 'blur(14px)'] }, { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.then(x => { poner(); x.cancel(); if (n === vez) car.animate({ opacity: [0, 1], filter: ['blur(14px)', 'blur(0)'] }, { duration: 420, easing: 'ease-out' }); }, () => {});
   };
-  el.style.setProperty('--gi', 0);
-  el.addEventListener('click', e => { const b = e.target.closest('[data-reg]'), f = e.target.closest('[data-ir-a]'); if (b) ir(+b.dataset.reg); else if (f) ir(i + +f.dataset.irA); });
-  /* tocar una tarjeta chica la trae al lugar grande; recién desde ahí se entra. Las que estaban antes pasan al final.
-     Con teclado (detail 0) o para abrir en otra pestaña, el enlace funciona directo */
-  K.forEach(caja => caja.addEventListener('click', e => {
-    const c = e.target.closest('.g-card'); if (!c || c === caja.firstElementChild || !e.detail || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault();
-    const cs = [...caja.children], n = cs.indexOf(c); const eran = cs.map(x => x.getBoundingClientRect());
-    cs.slice(0, n).forEach(x => caja.append(x)); caja.scrollLeft = 0; const im = c.querySelector('img'); if (im) im.sizes = '300px'; fondoDe(c);
-    if (quieto()) return;
-    cs.forEach((x, k) => { x.getAnimations().forEach(a => a.cancel()); const a = eran[k], b = x.getBoundingClientRect();
-      x.animate(k < n ? [{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }] : [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 560, delay: k < n ? 160 : 0, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }); });
-  }));
-  el.querySelector('.g-nombres').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); } });
 }
-return { activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, regiones, activarRegiones, experiencias, activarExperiencias, riel, activarRiel, tres };
+return { FRASE, activarVideos, seccion, tarjeta, fila, portada, activarPortada, flujo, activarFlujo, destinos, activarDestinos, experiencias, activarExperiencias, riel, activarRiel, tres };
 };
