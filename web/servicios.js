@@ -74,22 +74,29 @@ function filas(tipo, q) {
 const TIT = { vuelos: q => `${q.desde} a ${q.hasta}`, hoteles: q => `Hoteles en ${q.hasta}`, traslados: q => `${q.desde} a ${q.hasta}` };
 const VACIO = { vuelos: ['Vuelos', 'Elegí ciudad y fechas, y compará horarios, escalas y equipaje.'], hoteles: ['Hoteles', 'Elegí ciudad y fechas, y compará categoría, zona y régimen.'], traslados: ['Traslados', 'Del aeropuerto al hotel, y de vuelta.'] };
 
-function pagina($app, tipo, q, tarjeta) {
+/* el cuadro grande de cada pestaña, en la portada y en su página. Los videos son los mismos de la portada */
+const PORTADA = {
+  vuelos: { clip: 'copenhague', y: 0, corto: 'Vuelos', pildoras: ['Ida y vuelta', 'Solo ida'], titulo: 'El viaje empieza en el avión', texto: 'Elegí de dónde salís, a dónde vas y cuándo. Comparás horarios, escalas y equipaje.', cta: 'Ver destinos', href: '#/vuelos' },
+  hoteles: { clip: 'caribe', y: 75, corto: 'Hoteles', pildoras: ['Todas las categorías'], titulo: 'Dormí donde te guste despertarte', texto: 'Elegí la ciudad y las fechas. Comparás categoría, zona y régimen.', cta: 'Ver hoteles', href: '#/hoteles' },
+  traslados: { clip: 'paris', y: 85, corto: 'Traslados', pildoras: ['Aeropuerto', 'Hotel'], titulo: 'Llegás y te están esperando', texto: 'Del aeropuerto al hotel, y de vuelta.', cta: 'Ver traslados', href: '#/traslados' },
+};
+function pagina($app, tipo, q, tarjeta, V) {
   const hay = q.hasta && (tipo === 'hoteles' || q.desde), n = +q.pax || 2;
   const lugar = plano(q.hasta), paq = (hay ? P.filter(p => h.salidasVigentes(p).length && p.destinos.some(d => plano(d) === lugar || (lugar.length > 3 && plano(d).includes(lugar)))) : []).slice(0, 6);
   const resumen = [fecha(q.ida) && (fecha(q.vuelta) && q.tramo !== 'ida' && tipo !== 'traslados' ? `${fecha(q.ida)} al ${fecha(q.vuelta)}` : fecha(q.ida)), tipo === 'traslados' && q.hora, tipo === 'hoteles' ? plural(n, 'persona', 'personas') : plural(n, 'pasajero', 'pasajeros'), tipo === 'hoteles' && q.hab && plural(+q.hab, 'habitación', 'habitaciones')].filter(Boolean).join(' · ');
   const wa = WA(hay ? `Hola, busco ${tipo === 'vuelos' ? 'un vuelo de' : tipo === 'hoteles' ? 'hotel:' : 'un traslado de'} ${TIT[tipo](q)}. ${resumen}` : `Hola, quiero consultar por ${tipo}`);
   $app.innerHTML = `
-  <div class="s-cab"><div class="envase buscador">${pestanas(tipo, true)}<div class="b-hueco">${form(tipo, q)}</div></div></div>
+  <div class="s-cab ${hay ? '' : 's-video'}">${hay ? '' : `<div class="s-fondo" style="--y:${PORTADA[tipo].y}%"><picture><source media="(max-width: 759px)" srcset="video/h-${PORTADA[tipo].clip}-cel.webp"><img class="im" src="video/h-${PORTADA[tipo].clip}.webp" alt=""></picture><video class="vid" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-video="h-${PORTADA[tipo].clip}"></video></div><button class="vid-pausa redondo" aria-label="Pausar el video" hidden></button>`}<div class="envase buscador">${hay ? '' : `<h1 class="titulo-k">${VACIO[tipo][0]}</h1><p>${VACIO[tipo][1]}</p>`}${pestanas(tipo, true)}<div class="b-hueco">${form(tipo, q)}</div></div></div>
+  ${hay ? '' : `<section class="seccion beige"><div class="envase"><div class="cab-seccion"><div><p class="volanta">${PR.TXT[tipo].porque}</p><h2 class="titulo-k">${PR.TXT[tipo].rec}</h2></div></div>${V.riel(PR.elegidos(tipo), PR.tarjeta)}<p class="p-nota">${PR.TXT[tipo].nota}</p></div></section>`}
   <div class="envase s-cuerpo">
-    <h1 class="titulo-k">${esc(hay ? TIT[tipo](q) : VACIO[tipo][0])}</h1><p class="suave">${esc(hay ? resumen : VACIO[tipo][1])}</p>
+    ${hay ? `<h1 class="titulo-k">${esc(TIT[tipo](q))}</h1><p class="suave">${esc(resumen)}</p>` : ''}
     ${hay ? `<p class="s-ejemplo">${ic('info')}<span><b>Ejemplo de diseño.</b> ${PR.buscar(tipo, q.hasta).length && tipo !== 'traslados' ? `${tipo === 'vuelos' ? 'Las aerolíneas' : 'Los hoteles'} son de nuestros paquetes. ` : ''}Los ${tipo === 'hoteles' ? 'precios, las fotos y la disponibilidad' : 'horarios y precios'} los trae el buscador cuando se conecte.</span></p>
     <div class="s-cols"><aside class="s-filtros" aria-label="Filtros de ejemplo">${FILTROS[tipo].map(([t, l]) => `<fieldset><legend>${t}</legend>${l.map(x => `<label><input type="checkbox" data-ejemplo> ${x}</label>`).join('')}</fieldset>`).join('')}</aside><div class="s-lista">${filas(tipo, q)}</div></div>` : ''}
     <div class="ayuda-fila"><div><b>¿Preferís que lo busque un asesor?</b><div class="chico suave">Pasanos los datos y te mandamos opciones.</div></div><a class="boton wa chico" href="${wa}" target="_blank" rel="noopener">${ic('whatsapp')} Hablar con un asesor</a></div>
     ${paq.length ? `<section class="s-paq"><h2 class="titulo-k">También podés ir con todo resuelto</h2><p class="suave">Paquetes publicados que pasan por ${esc(q.hasta)}.</p><div class="carrusel de-tres" data-cambia>${paq.map(tarjeta).join('')}</div></section>` : ''}
   </div>`;
-  activarForm($app.querySelector('.serv-form'));
+  activarForm($app.querySelector('.serv-form')); $app.querySelectorAll('.riel').forEach(V.activarRiel);
   $app.querySelector('.s-cuerpo').addEventListener('click', e => { const x = e.target.closest('[data-ejemplo]'); if (x) { if (x.type === 'checkbox') x.checked = false; aviso('Es un ejemplo de diseño: se activa cuando se conecte el buscador.'); } });
 }
-return { TIPOS, pestanas, form, activarPortada, pagina, titulo: (t, q) => q.hasta && (t === 'hoteles' || q.desde) ? (t === 'hoteles' ? '' : TIPOS[t][1] + ' ') + TIT[t](q) : VACIO[t][0] };
+return { PORTADA, TIPOS, pestanas, form, activarPortada, pagina, titulo: (t, q) => q.hasta && (t === 'hoteles' || q.desde) ? (t === 'hoteles' ? '' : TIPOS[t][1] + ' ') + TIT[t](q) : VACIO[t][0] };
 };

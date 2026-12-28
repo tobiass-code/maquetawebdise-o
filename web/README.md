@@ -49,3 +49,8 @@ Sin degradados violetas (el morado va pleno), sin datos inventados (precios, cup
 - `videos.js`: los videos de Detupaper (`#/revista/videos`). Se suman pegando el link (TikTok, Instagram, YouTube) o con un MP4 propio; las instrucciones están arriba del archivo. El reproductor de afuera recién se carga al darle play.
 - `equipo.js` + `equipo.css`: **Quiénes somos** (`#/quienes-somos`). Fondo claro, cards moradas; texto y filtros (sucursal y área, combinables) a la izquierda y retratos a la derecha: en columnas que se mueven lento, o quietos si entran todos. Al filtrar, el muro se desenfoca y vuelve con lo elegido. Fuera de Pilar el área sale del puesto (`areaDe`). `equipo-datos.js` es la lista, tal como está en la página pública actual. Las fotos (`img/equipo/NN.webp`, 560×700, NN = su orden en la lista) son las publicadas en deturista.com, recortadas y sin fondo (el morado con el logo repetido, `img/equipo/patron.webp`, sale de `equipo.css`) y con los ojos a la misma altura. La versión anterior, con las sucursales en 3D y personajes ilustrados, está en el historial de git.
 - `servicios.js` y `servicios.css`: pestañas del buscador (Paquetes, Vuelos, Hoteles, Traslados), sus formularios y los resultados de ejemplo.
+
+## Datos y fondos
+
+- `scripts/construir.py` arma `datos.js` (no se edita a mano). `limpio.js` corre después, en el navegador: saca lo vencido, ordena títulos, tipos y fechas de eventos. Los dos se cargan en `index.html` y `app.html`.
+- `fondos.css` es la última hoja de estilos de la web: bandas de color, violeta con el patrón de la marca y visor de fotos.

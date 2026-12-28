@@ -60,8 +60,12 @@ function abrir(boton) {
   const p = porId[+boton.dataset.salidas]; const host = boton.closest('[data-cambia]'); if (!p || !host || host._abre) return; host._abre = true; // el cambio tarda un cuadro: un segundo clic no abre otro panel
   const foto = boton.closest('.tarjeta, .fila, .fl-card, .flujo')?.querySelector('.fl-card.activa .foto, .foto'); const x = host.scrollLeft; let panel;
   conPaso(() => { host._abre = false; if (!host.isConnected) return; host.insertAdjacentHTML('afterend', panelSalidas(p)); panel = host.nextElementSibling; host.hidden = true;
-    panel.querySelector('[data-volver]').onclick = volver; panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); volver(); } });
+    history.pushState({ ...history.state, panel: 1 }, ''); addEventListener('popstate', atras); // «atrás» cierra el panel, como espera el gesto del celular
+    const salir = () => { if (history.state?.panel) history.back(); else volver(); };
+    panel.querySelector('[data-volver]').onclick = salir; panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); salir(); } });
+    panel.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && history.state?.panel) { e.preventDefault(); location.replace(a.href); } });
     panel.focus({ preventScroll: true }); const r = panel.getBoundingClientRect(); if (r.top < 170 || r.top > innerHeight * .6) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, foto, () => panel?.querySelector('.cambio-foto'));
+  function atras() { removeEventListener('popstate', atras); volver(); }
   function volver() { if (!panel?.isConnected) return; conPaso(() => { if (!panel.isConnected) return; host.hidden = false; panel.remove(); host.scrollLeft = x; boton.focus({ preventScroll: true }); const r = host.getBoundingClientRect(); if (r.top < 100) scrollBy({ top: r.top - 190, behavior: 'instant' }); }, panel.querySelector('.cambio-foto'), () => foto?.isConnected ? foto : null); }
 }
 document.addEventListener('click', e => { const at = e.target.closest?.('[data-a-min], [data-a-mes]'); if (at) { const L = at.closest('.cambio').querySelector('.cambio-lista'); const d = at.dataset.aMes ? L.querySelector(`[data-mes="${at.dataset.aMes}"]`) : L.querySelector('.mejor'); if (d) L.scrollTo({ top: d.getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop - (at.dataset.aMes ? 0 : 44), behavior: quieto() ? 'auto' : 'smooth' }); at.closest('.c-atajos').querySelectorAll('.chip').forEach(c => { c.classList.toggle('activo', c === at); c.setAttribute('aria-pressed', c === at); }); return; }
@@ -108,8 +112,8 @@ function activarPortada(raiz) {
   const el = raiz.querySelector('.rota'); if (!el) return; const DURA = 6000, CRECE = 720, SUAVE = 'cubic-bezier(.65,0,.25,1)';
   const F = [...el.querySelectorAll('.r-fondo')], T = [...el.querySelectorAll('.r-texto')], K = [...el.querySelectorAll('.r-card')]; const tiempo = el.querySelector('.r-tiempo i'), barra = el.querySelector('.r-barra i'), num = el.querySelector('.r-num b'), bp = el.querySelector('[data-pausa]'); const N = F.length;
   let i = 0, parado = quieto(), reloj = null, encima = false, vivas = [];
-  const correr = () => { reloj?.cancel(); reloj = tiempo.animate({ transform: ['scaleX(0)', 'none'] }, { duration: DURA, fill: 'both' }); reloj.onfinish = () => { if (el.isConnected) ir(i + 1); }; estado(); };
-  const estado = () => { if (!reloj) return; parado || encima || document.hidden || scrollY > innerHeight * .8 ? reloj.pause() : reloj.playState !== 'finished' && reloj.play(); };
+  const correr = () => { if (N < 2) return; reloj?.cancel(); reloj = tiempo.animate({ transform: ['scaleX(0)', 'none'] }, { duration: DURA, fill: 'both' }); reloj.onfinish = () => { if (el.isConnected) ir(i + 1); }; estado(); };
+  const estado = () => { if (!reloj) return; parado || encima || el.parentElement.querySelector('.busca-banda :focus') || document.hidden || scrollY > innerHeight * .8 ? reloj.pause() : reloj.playState !== 'finished' && reloj.play(); };
   const pinta = () => { el.classList.toggle('quieta', parado); F.forEach(f => f.querySelector('video')?._ver?.()); bp.innerHTML = parado ? SEGUIR : PAUSA; bp.setAttribute('aria-label', parado ? 'Reanudar los banners' : 'Pausar los banners'); };
   const mover = (x, cuadros, op) => { const a = x.animate(cuadros, op); vivas.push(a); return a; };
   function ir(n) {
@@ -265,6 +269,9 @@ function seccion(q, ps) {
     const meses = new Map(); ps.forEach(p => new Set(salidasVigentes(p).map(s => mesDe(s.fecha)).filter(Boolean)).forEach(m => meses.set(m, (meses.get(m) || 0) + 1)));
     return `<section class="sec sec-gru"><div class="envase"><div class="sec-t"><h1 class="titulo-k">Salidas <br>grupales</h1><p>Un grupo, una fecha y el recorrido ya armado. Algunas salen con acompañante desde Argentina; en otras te espera un guía en destino. Fijate en cada viaje.</p></div><div class="sec-foto">${imagen((FOTOS.Estambul || [])[1], '(max-width:900px) 100vw, 50vw', true)}${video('grupales')}${PAUSAR}</div></div>
       <div class="envase"><nav class="sec-meses" aria-label="Mes de salida">${[...meses].sort().map(([m, n]) => { const [a, ...b] = nombreMes(m).split(' '); return `<a href="${con({ cat: q.cat, ...(q.mes === m ? {} : { mes: m }) })}" ${q.mes === m ? 'aria-current="true"' : ''}><b>${a}</b><small>${b.filter(x => x !== 'de').join(' ')} · ${plural(n, 'viaje', 'viajes')}</small></a>`; }).join('')}</nav></div></section>`;
+  }
+  if (q.cat === 'Travel Sale' && !q.region) {
+    return `<section class="sec sec-sale"><div class="sale-foto">${imagen((FOTOS.Aruba || [])[0], '(max-width:900px) 100vw, 55vw', true)}</div><div class="envase"><h1 class="titulo-k"><span>Travel</span> <span>Sale</span></h1><p><b>${plural(vivos.length, 'viaje', 'viajes')} con fecha y precio.</b> ${vivos.length ? `Desde ${ars(minimo(vivos))} por persona.` : ''}</p></div></section>`;
   }
   if (!q.region && !q.cat) {
     const pu = [...REGIONES.filter(r => FRASE[r]).map(r => [NOMBRE_REGION[r] || r, con({ region: r }), (FOTOS[FONDO[r].find(d => FOTOS[d])] || [])[0], filtrar({ region: r }).length]), ['Salidas grupales', con({ cat: 'Salidas Grupales' }), (FOTOS.Estambul || [])[1], filtrar({ cat: 'Salidas Grupales' }).length]];
