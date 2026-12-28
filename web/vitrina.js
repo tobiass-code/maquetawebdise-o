@@ -151,8 +151,8 @@ function flujo(id, ps, tipo, otra) { // «otra»: la card de vuelos, hoteles y t
   return `<div class="flujo ${tipo}" id="${id}" data-tipo="${tipo}" data-cambia aria-roledescription="carrusel">
     <div class="fl-escena">${ps.map((p, i) => otra ? otra(p, i) : tipo === 'blanca'
     ? `<article class="fl-card" data-i="${i}">${fotoCard(p, '330px')}<div class="fl-cuerpo"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3><p class="fl-pin">${icLugar(p.destinos[0], p.region)}${esc(ruta(p))}</p>${tres(p)}<div class="pie-card">${precio(p)}<button class="redondo negro" data-salidas="${p.id}" aria-label="Ver las salidas de ${esc(p.titulo)}">${ic('avion')}</button></div></div></article>`
-    : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}</article>`).join('')}</div>
-    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><p class="fl-gigante" style="--n:${lugar(p).length}" aria-hidden="true">${esc(lugar(p))}</p><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
+    : `<article class="fl-card" data-i="${i}">${fotoCard(p, '360px')}<p class="fl-gigante" style="--n:${Math.max(...lugar(p).split(/\s+/).map(x => x.length))}" aria-hidden="true">${esc(lugar(p))}</p></article>`).join('')}</div>
+    ${tipo === 'foto' ? `<div class="fl-frente">${ps.map((p, i) => `<div class="fl-texto" data-i="${i}"><h3><a href="${urlP(p)}">${esc(p.titulo)}</a></h3>${tres(p)}<div class="fl-acc">${precio(p)}${masInfo(p, 'Ver salidas').replace('oscuro', 'blanco')}</div></div>`).join('')}</div><button class="redondo fl-lado" data-ir-a="-1" aria-label="Ver la salida anterior">${ic('atras')}</button><button class="redondo fl-lado der" data-ir-a="1" aria-label="Ver la salida siguiente">${ic('flecha')}</button>` : ''}</div>`;
 }
 /* fondo desenfocado con la foto del viaje del medio */
 function pasarFondo(fondo, p) {
@@ -194,7 +194,7 @@ function activarCinta(el, ps, fondo) {
 function activarFlujo(el, ps, fondo, inicio = 0) {
   if (!el || !ps.length) return; if (el.dataset.tipo === 'blanca') return activarCinta(el, ps, fondo); const C = [...el.querySelectorAll('.fl-card')], T = [...el.querySelectorAll('.fl-texto')]; const n = C.length; let i = inicio;
   /* el nombre gigante entra con un fundido, de desenfocado a nítido: al llegar a la sección y en cada cambio */
-  let visto = quieto() || el.dataset.tipo !== 'foto'; const G = T.map(t => t.querySelector('.fl-gigante'));
+  let visto = quieto() || el.dataset.tipo !== 'foto'; const G = C.map(c => c.querySelector('.fl-gigante'));
   const enfocar = () => { if (quieto() || !G[i]) return; G.forEach(x => x.getAnimations().forEach(a => a.cancel())); if (visto) G[i].animate([{ opacity: 0, filter: 'blur(12px)', transform: 'scale(1.04)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
   const pintar = () => {
     C.forEach((c, k) => { let d = ((k - i) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d); c.style.setProperty('--d', d); c.style.setProperty('--a', Math.min(a, 3)); c.style.setProperty('--s', Math.sign(d)); c.style.zIndex = 10 - a; c.classList.toggle('activa', !d); c.classList.toggle('lejos', a > 2); c.querySelectorAll('a, button').forEach(x => { x.tabIndex = d ? -1 : 0; }); d ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); });
@@ -210,7 +210,7 @@ function activarFlujo(el, ps, fondo, inicio = 0) {
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') toca = Date.now() + 5000; });
   new IntersectionObserver(es => { seVe = es.at(-1).isIntersecting; }, { threshold: .5 }).observe(el);
   if (!quieto()) { const reloj = setInterval(() => { if (!el.isConnected) return clearInterval(reloj); if (encima || !seVe || document.hidden || Date.now() < toca || el.querySelector(':focus-visible') || document.body.style.overflow === 'hidden') { falta = 2000; return; } if ((falta -= 250) <= 0) { falta = 2000; mover(1); } }, 250); }
-  if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-texto.activa .fl-gigante')); }
+  if (!visto) { el.classList.add('espera'); const ob = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; ob.disconnect(); visto = true; el.classList.remove('espera'); enfocar(); }, { threshold: .6 }); ob.observe(el.querySelector('.fl-card.activa .fl-gigante')); }
 }
 
 /* fila de cards con flechas a los costados; el lado donde sigue habiendo viajes termina en un difuminado */
