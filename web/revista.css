@@ -104,5 +104,3 @@ body.leyendo > .aviso-maqueta, body.leyendo > .encabezado, body.leyendo > .pie, 
 @media (max-width: 900px) { .vd { padding-block: 24px 48px; } .vd-sub { margin-bottom: 20px; } .vd-fila { margin-top: 28px; padding-top: 22px; } }
 @media (max-width: 700px) { .vd-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } .vd-card b { font-size: 14.5px; margin-top: 9px; } }
 /* en la portada, solo la entrada */
-.pp-entrada { background: #fff; border-block: 1px solid var(--borde); } .pp-entrada .envase { display: flex; align-items: center; gap: 16px 32px; padding-block: 26px; } .pp-entrada p { margin: 0; flex: 1; font-size: 15px; color: var(--gris); } .pp-entrada nav { display: flex; gap: 8px; } .pp-entrada nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--borde); border-radius: 10px; font-weight: 600; font-size: 14.5px; color: var(--negro); text-decoration: none; } .pp-entrada nav a:hover { border-color: var(--negro); }
-@media (max-width: 900px) { .pp-entrada .envase { display: grid; padding-block: 24px; } .pp-entrada nav { flex-wrap: wrap; } .pp-entrada nav a { padding: 0 13px; } }

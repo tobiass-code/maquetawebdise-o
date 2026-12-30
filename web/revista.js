@@ -180,7 +180,8 @@ document.addEventListener('click', e => {
 
 /* primero la nota de lo que la persona estuvo mirando; si no miró nada, el orden de siempre */
 const ORDEN = [2, 0, 3, 1, 4, 5].map(i => NOTAS[i]);
-const ordenadas = () => { const v = GUSTOS.vistos(), p = n => (n.region === GUSTOS.region() ? GUSTOS.puntos(n.region) : 0) + n.paquetes.filter(x => v.includes(x)).length * 3; return [...ORDEN].sort((x, y) => p(y) - p(x)); };
+const puntaje = n => { const v = GUSTOS.vistos(); return (n.region === GUSTOS.region() ? GUSTOS.puntos(n.region) : 0) + n.paquetes.filter(x => v.includes(x)).length * 3; };
+const ordenadas = () => [...ORDEN].sort((x, y) => puntaje(y) - puntaje(x));
 function indice() {
   const [c, a, d, b, e, f] = ordenadas();
   return `${cabezal()}<div class="envase pp-indice"><h1 class="solo-lector">Detupaper, la revista de DeTurista</h1>
@@ -189,15 +190,17 @@ function indice() {
     ${tiraNews}<div class="pp-mas">${nota(b, 'chica')}${nota(e, 'chica')}${nota(f, 'chica')}</div></div>`;
 }
 function pagina(id) {
-  const n = porNota[id]; if (!n) return null; const i = NOTAS.indexOf(n); const otras = [1, 2, 3].map(k => NOTAS[(i + k) % NOTAS.length]);
+  const n = porNota[id]; if (!n) return null; GUSTOS.leyo(id); const i = NOTAS.indexOf(n); const otras = [1, 2, 3].map(k => NOTAS[(i + k) % NOTAS.length]);
   const ps = n.paquetes.map(x => porId[x]).filter(Boolean);
   return `<div class="pp-barra"><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>${n.seccion} · ${esc(n.lugar)}</p><a class="pp-cerrar" href="#/revista">Cerrar ${ic('cerrar', 'ch')}</a><i></i></div><p class="pp-borrador">Borrador: falta la revisión del equipo antes de publicar.</p>${n.cuerpo(n)}
     <div class="envase pp-fuentes"><b>Fuentes</b> ${n.fuentes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</div>
     <section class="seccion"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Viajes que pasan por ahí</h2></div></div>${ps.length > 2 ? `<div class="carrusel" data-cambia>${ps.map(V.tarjeta).join('')}</div>` : ps.map(V.fila).join('')}</div></section>
     <section class="seccion lila"><div class="envase"><div class="cab-seccion"><div><h2 class="titulo-k">Seguí leyendo</h2></div><a class="enlace" href="#/revista">Ver todas ${ic('flecha', 'ch')}</a></div><div class="pp-mas">${otras.map(o => nota(o, 'chica')).join('')}</div></div></section>`;
 }
-/* en la portada de la web va solo la entrada: el contenido vive en su categoría */
-const inicio = () => { const n = ordenadas()[0]; return `<section class="pp-entrada" aria-label="Detupaper"><a class="pe-nota" href="${url(n)}">${im(n.tapa, '100vw')}<div class="envase"><p>${n.seccion} · ${esc(n.lugar)}</p><h2>${n.titulo}</h2><span>Leer la nota ${ic('flecha', 'ch')}</span></div></a><div class="envase pe-pie"><a href="#/revista" class="pp-logo"><span class="sr">Detupaper</span></a><p>Cosas para saber de los lugares, antes de elegir el viaje.</p><nav aria-label="Secciones de Detupaper"><a href="#/revista">Notas</a><a href="#/revista/videos">Videos</a><a href="#/revista/ustedes">Ustedes</a><a href="#/revista/newsletter">Newsletter</a></nav></div></section>`; };
+/* al final del inicio va una sola nota: la que más tiene que ver con lo que la persona miró y todavía no leyó. Si no miró nada (o no hay nota de eso), una al azar por visita */
+const AZAR = NOTAS.map(() => Math.random());
+const recomendada = () => { const l = GUSTOS.leidas(), nuevas = NOTAS.filter(n => !l.includes(n.id)), de = nuevas.length ? nuevas : NOTAS; return [...de].sort((x, y) => puntaje(y) - puntaje(x) || AZAR[NOTAS.indexOf(x)] - AZAR[NOTAS.indexOf(y)])[0]; };
+const inicio = () => { const n = recomendada(); return `<section class="pp-entrada" aria-label="Para leer"><a class="pe-nota" href="${url(n)}">${im(n.tapa, '100vw')}<div class="envase"><p class="pe-por">${puntaje(n) ? 'Por lo que estuviste mirando' : 'Para leer antes de viajar'}</p><p>${n.seccion} · ${esc(n.lugar)}</p><h2>${n.titulo}</h2><span>Leer la nota ${ic('flecha', 'ch')}</span></div></a></section>`; };
 const deViaje = p => { const n = NOTAS.find(x => x.paquetes.includes(p.id)); return n ? `<section class="bloque" id="leer"><h2 class="titulo-k">Para leer antes de viajar</h2>${nota(n, 'enficha')}</section>` : ''; };
 return { activarCinta, cabezal, newsletter, activarNews, indice, videos, videoCards: n => VID.slice(0, n).map(videoCard).join(''), pagina, inicio, deViaje, NOTAS, porNota };
 };
